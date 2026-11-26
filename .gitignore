@@ -1,15 +1,48 @@
+# ---------- Android / Gradle ----------
+.gradle/
+.kotlin/
+build/
+/captures
+.externalNativeBuild
+.cxx
+*.apk.tmp
+*.ap_
+*.aab.tmp
+
+# Configuración local y secretos (NO subir)
+local.properties
+keystore.properties
+*.env
+.env
+
+# NOTA: los .jks NO se ignoran a propósito (la pauta exige subir el keystore).
+
+# ---------- IDE (Android Studio / IntelliJ / VS Code) ----------
 *.iml
-.gradle
-/local.properties
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/shelf
+backend/**/.idea/
+.vscode/
+
+# ---------- Java / Maven (backend) ----------
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+hs_err_pid*
+
+# ---------- Bases de datos locales ----------
+*.db
+*.mv.db
+*.trace.db
+backend/**/data/
+
+# ---------- SO ----------
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+Thumbs.db

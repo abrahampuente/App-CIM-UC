@@ -1,0 +1,120 @@
+PROMPT MAESTRO — Proyecto CIMUCE (Evaluación Parcial 4, DSY1105)
+
+## 1. Contexto
+App Android "CIM UC Explora" (paquete cl.uc.cimuce), ya construida en Kotlin + Jetpack Compose + Material 3 + Navigation Compose, con MVVM y StateFlow. Tiene las pantallas Onboarding (Matchmaking por perfil), Inicio, Explorar (chips por tipo y área, búsqueda), Detalle (con bottom sheet relacional de integrantes), Novedades y Contacto, más un Modo Feria con QR simulado. Hoy los datos vienen de un ProyectoRepository en memoria. Las imágenes son drawables locales en res/drawable-nodpi (img_madera_1 a img_madera_6).
+
+Ahora debe cumplir la pauta de la Evaluación Parcial 4:
+- IE 3.1.1 App con todas las pantallas, formularios y flujos sin errores.
+- IE 3.1.2 Microservicios Spring Boot con base de datos activa y endpoints funcionales.
+- IE 3.1.3 Integración app ↔ microservicios con CRUD completo desde la interfaz.
+- IE 3.1.4 API externa consumida con Retrofit, integrada visualmente y sin interferir con los microservicios propios.
+- IE 3.2.1 Pruebas unitarias (JUnit + MockK) con cobertura ≥ 80 % de la lógica (ViewModel y Repository).
+- IE 3.3.1 APK release firmado con .jks y su configuración en build.gradle.kts.
+- IE 3.3.2 GitHub con commits técnicos (Trello queda FUERA de alcance).
+
+Requerimientos adicionales del equipo:
+- QR REAL con CameraX + ML Kit Barcode Scanning, manteniendo el flujo visual actual del Modo Feria.
+- Persistencia local con Room (offline-first).
+
+La regla original de "solo datos ficticios" (NF3) se mantiene: el backend usa datos sintéticos propios, sin bases productivas ni datos personales reales.
+
+## 2. Reglas de autonomía (obligatorias)
+Trabaja de forma autónoma y valida todo por tu cuenta:
+- Después de cada cambio: compila (./gradlew assembleDebug), corre los tests (./gradlew testDebugUnitTest y mvn test en cada microservicio), levanta los servicios y prueba los endpoints con curl. Si algo falla, diagnostica y corrige sin preguntarme, hasta que todo quede en verde.
+- Toma tú las decisiones técnicas razonables y déjalas registradas en CLAUDE.md, en la sección "Decisiones".
+- Haz commits locales al cerrar cada fase, usando Conventional Commits (feat:, fix:, test:, docs:, chore:).
+- Al final de cada fase entrega: resumen breve, archivos tocados, comandos de verificación ejecutados con su resultado, y pendientes.
+
+SOLO detente a pedirme confirmación en estos casos:
+1. Contraseñas, alias o datos del keystore (.jks), y cualquier credencial, token o API key.
+2. Configurar un remoto de git, hacer push, crear repositorios o reescribir historial.
+3. Instalar software en el sistema (JDK, Docker, MySQL) o cambiar configuraciones del sistema.
+4. Borrar archivos que no hayas creado tú en esta sesión.
+5. Subir de versión mayor AGP, Kotlin o Gradle (NO actualices AGP; si una dependencia lo exige, busca una versión compatible).
+6. Cualquier cosa que exponga datos personales reales.
+
+## 3. Arquitectura objetivo
+Monorepo:
+```
+/ (proyecto Android actual)
+/backend/ms-catalogo      (Spring Boot, puerto 8081)
+/backend/ms-vinculacion   (Spring Boot, puerto 8082)
+/backend/docker-compose.yml
+/backend/postman/CIMUCE.postman_collection.json
+/qr-codes/                (PNG de prueba para el escáner)
+/keystore/                (fase de firma)
+README.md, CLAUDE.md
+```
+
+Backend (ambos microservicios):
+- Java 21 (o 17 si es el JDK disponible), Spring Boot 3.x, Maven Wrapper, Spring Web, Spring Data JPA, Validation, Actuator y springdoc-openapi (Swagger UI).
+- Base de datos: MySQL 8 con el perfil "mysql" (vía docker-compose) y H2 en modo archivo con el perfil "h2" por defecto, para que funcione sin Docker en el laboratorio. Usa una base de datos separada por microservicio.
+- Capas controller / service / repository / dto / entity / exception, con DTOs separados de las entidades.
+- Bean Validation en los DTOs de entrada y @RestControllerAdvice con respuestas de error JSON uniformes ({timestamp, status, error, mensaje, campos}).
+- Seed de datos sintéticos al iniciar (los mismos 26 ítems, 8 integrantes y 4 novedades del ProyectoRepository actual).
+- Tests: JUnit 5 + Mockito para los services y @WebMvcTest para los controllers.
+
+Android:
+- Retrofit + OkHttp (logging interceptor solo en debug) + kotlinx.serialization (o Gson si encaja mejor con lo existente).
+- Base URL en BuildConfig: http://10.0.2.2:8081/ y http://10.0.2.2:8082/ para el emulador; para un dispositivo físico, se configura en local.properties con la IP del PC. Agrega network_security_config que permita cleartext SOLO para 10.0.2.2, localhost y la IP configurada.
+- Room con KSP (versión de KSP alineada con la versión exacta de Kotlin del proyecto).
+- DataStore para el perfil del usuario y un dispositivoId (UUID generado una sola vez; no hay login).
+- DI manual con un AppContainer (sin Hilt), para mantenerlo simple y testeable.
+- Patrón offline-first: la UI observa Flows de Room; el repositorio refresca desde la API y guarda en Room; las escrituras se hacen en Room con un flag pendienteSync y se sincronizan con el backend al recuperar conexión o al refrescar.
+- Si en el primer arranque la API no responde y Room está vacío, se carga el seed local actual. La app NUNCA debe mostrarse vacía ni caerse por falta de backend.
+- Las imágenes siguen siendo locales: la API envía una imagenKey ("img_madera_3") que la app mapea a su drawable.
+- Estado de UI con sealed interface UiState (Cargando / Exito / Error), con mensajes amigables y botón "Reintentar".
+
+## 4. Contratos de API (base /api/v1)
+ms-catalogo (8081):
+- GET    /proyectos?tipo=&area=&q=
+- GET    /proyectos/{id}
+- POST   /proyectos | PUT /proyectos/{id} | DELETE /proyectos/{id}
+- GET    /proyectos/{id}/integrantes
+- GET    /proyectos/recomendados?perfil=EMPRESA|ACADEMIA|SECTOR_PUBLICO
+- GET    /proyectos/qr/{codigoQr}      (resuelve un QR "CIMUC-P-001" a su proyecto)
+- GET    /integrantes | GET /integrantes/{id} | GET /integrantes/{id}/proyectos
+- GET    /novedades
+
+ms-vinculacion (8082):
+- POST   /solicitudes | GET /solicitudes?dispositivoId= | GET /solicitudes/{id} | PUT /solicitudes/{id} | DELETE /solicitudes/{id}
+  Campos: nombre, organizacion, email, perfil, mensaje, idProyecto (opcional), estado (PENDIENTE | EN_REVISION | RESPONDIDA), dispositivoId y fechas.
+- GET    /favoritos?dispositivoId= | POST /favoritos | DELETE /favoritos/{dispositivoId}/{idProyecto}
+- POST   /escaneos | GET /escaneos?dispositivoId=   (registro de proyectos escaneados en la feria)
+
+API externa (Open-Meteo, sin API key):
+- GET https://api.open-meteo.com/v1/forecast?latitude=-33.45&longitude=-70.67&current=temperature_2m,relative_humidity_2m&timezone=America/Santiago
+
+## 5. Plan por fases (cada una llega en un prompt aparte)
+0. Auditoría del proyecto y preparación de git.
+1. Microservicio ms-catalogo.
+2. Microservicio ms-vinculacion + docker-compose + colección Postman.
+3. Capa de red Android (Retrofit) + Room offline-first, migrando ProyectoRepository.
+4. CRUD desde la UI: solicitudes (crear, listar, editar, eliminar) y favoritos sincronizados.
+5. API externa Open-Meteo integrada en Inicio.
+6. QR real: CameraX + ML Kit, manteniendo el flujo del Modo Feria.
+7. Pruebas unitarias + Kover con cobertura ≥ 80 % verificada.
+8. APK release firmado.
+9. README final y revisión de entrega.
+
+## 6. FASE 0
+1. Guarda este documento como CLAUDE.md.
+2. Audita el proyecto: estructura de paquetes, versiones (AGP, Kotlin, Compose BOM, Gradle, JDK), dependencias, si existe repositorio git, y si están instalados Java, Maven, Docker y MySQL en el sistema (solo verifica, no instales nada).
+3. Verifica que ./gradlew assembleDebug compile. Si hay errores, corrígelos.
+4. Si no existe git, inicialízalo. Crea o ajusta el .gitignore (Android + Java/Maven + IDE; excluye local.properties, keystore.properties, *.db y /build). NO ignores el .jks, porque la pauta exige subirlo.
+5. Entrégame un diagnóstico: versiones, riesgos de compatibilidad (por ejemplo KSP vs. Kotlin, o el JDK para Spring Boot) y cualquier cosa que necesites que yo instale. Haz el commit "chore: auditoría inicial y CLAUDE.md".
+
+## 7. Estado del entorno (auditoría Fase 0, 2026-11-26)
+- AGP 9.4.1 (Kotlin integrado de AGP 9: no se aplica el plugin `org.jetbrains.kotlin.android`), Kotlin 2.2.10 (plugin compose), Gradle 9.6.0, Compose BOM 2026.02.01, Navigation 2.9.6, Lifecycle 2.9.4.
+- compileSdk/targetSdk 37, minSdk 26, Java 11 como source/target.
+- Gradle corre con el JBR de Android Studio (OpenJDK 25). JDK del sistema: Oracle JDK 21.0.9 (`C:\Program Files\Java\jdk-21`), JAVA_HOME no definido.
+- Maven: no instalado → se usa Maven Wrapper (`mvnw`) en cada microservicio.
+- Docker 29.7.2 + Compose v5.4.0 instalados; el daemon (Docker Desktop) no estaba corriendo durante la auditoría.
+- MySQL local: no instalado → MySQL solo vía docker-compose; H2 archivo como perfil por defecto.
+- Git: repo existente en `main`, remoto `origin` ya configurado (no se hace push sin autorización).
+
+## Decisiones
+- D0.1 Backend en Java 21 (JDK 21 disponible) con Spring Boot 3.x y Maven Wrapper (no hay Maven global).
+- D0.2 H2 en modo archivo es el perfil por defecto; MySQL 8 solo con perfil `mysql` y docker-compose.
+- D0.3 KSP: con Kotlin 2.2.10 usar la línea KSP2 compatible con AGP 9 Kotlin integrado (KSP ≥ 2.3.x, que ya no está atada a la versión exacta de Kotlin; si falla, `2.2.10-2.0.2`). No se sube Kotlin ni AGP.
+- D0.4 `.gitignore` excluye local.properties, keystore.properties, *.db, build/ y archivos de IDE; los `.jks` NO se ignoran (la pauta exige subirlos).
