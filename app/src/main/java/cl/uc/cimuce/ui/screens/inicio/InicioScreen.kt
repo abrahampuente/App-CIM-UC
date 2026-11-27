@@ -96,12 +96,24 @@ fun InicioScreen(
     onAbrirDetalle: (Int) -> Unit,
     onVerNovedades: () -> Unit,
     onEscanearFeria: () -> Proyecto?,
-    viewModel: InicioViewModel = viewModel(factory = AppViewModelProvider.Factory)
+    viewModel: InicioViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    climaViewModel: ClimaViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     LaunchedEffect(perfil) { viewModel.actualizarPerfil(perfil) }
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val catalogo by viewModel.estadoCatalogo.collectAsStateWithLifecycle()
     val refrescando by viewModel.refrescandoManual.collectAsStateWithLifecycle()
+    val clima by climaViewModel.estado.collectAsStateWithLifecycle()
+    // El clima se refresca al abrir Inicio, con el pull-to-refresh y al cambiar de ciudad.
+    LaunchedEffect(Unit) { climaViewModel.alAbrir() }
+    val seccionClima: @Composable () -> Unit = {
+        SeccionClima(
+            estado = clima,
+            onCiudad = climaViewModel::seleccionarCiudad,
+            onReintentar = climaViewModel::refrescar,
+            modifier = Modifier.padding(horizontal = MargenLateral)
+        )
+    }
 
     // Modo Feria: escaneando → resultado (título guardado, o "" si ya no quedan ítems).
     var escaneando by rememberSaveable { mutableStateOf(false) }
@@ -110,7 +122,10 @@ fun InicioScreen(
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(
             isRefreshing = refrescando,
-            onRefresh = viewModel::refrescar,
+            onRefresh = {
+                viewModel.refrescar()
+                climaViewModel.refrescar()
+            },
             modifier = Modifier.fillMaxSize()
         ) {
             when (val e = estado) {
@@ -122,10 +137,11 @@ fun InicioScreen(
                     onVerNovedades = onVerNovedades,
                     banner = if (catalogo.sinConexion) {
                         { BannerSinConexion(viewModel::refrescar, Modifier.padding(horizontal = MargenLateral)) }
-                    } else null
+                    } else null,
+                    clima = seccionClima
                 )
-                UiState.Cargando -> InicioCargando(onBuscar)
-                is UiState.Error -> InicioError(e.mensaje, onBuscar, viewModel::refrescar)
+                UiState.Cargando -> InicioCargando(onBuscar, seccionClima)
+                is UiState.Error -> InicioError(e.mensaje, onBuscar, viewModel::refrescar, seccionClima)
             }
         }
         FloatingActionButton(
@@ -165,7 +181,8 @@ fun InicioContenido(
     onAbrirTipo: (TipoContenido) -> Unit,
     onAbrirDetalle: (Int) -> Unit,
     onVerNovedades: () -> Unit,
-    banner: (@Composable () -> Unit)? = null
+    banner: (@Composable () -> Unit)? = null,
+    clima: (@Composable () -> Unit)? = null
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(Crema),
@@ -175,6 +192,8 @@ fun InicioContenido(
     ) {
         item { Header(onBuscar) }
         banner?.let { contenido -> item(key = "banner") { contenido() } }
+        // API externa (Open-Meteo): entre el header y "Recomendados para ti".
+        clima?.let { contenido -> item(key = "clima") { contenido() } }
 
         // 2. Matchmaking: recomendados según el perfil elegido en el onboarding.
         if (estado.perfil != null && estado.recomendados.isNotEmpty()) {
@@ -272,13 +291,14 @@ fun InicioContenido(
 
 /** Primer arranque sin datos aún: header real (el buscador funciona) y bloques de carga. */
 @Composable
-private fun InicioCargando(onBuscar: (String) -> Unit) {
+private fun InicioCargando(onBuscar: (String) -> Unit, clima: @Composable () -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(Crema),
         contentPadding = PaddingValues(bottom = 100.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp)
     ) {
         item { Header(onBuscar) }
+        item { clima() } // independiente del catálogo: puede estar listo antes
         item {
             Column(Modifier.padding(horizontal = MargenLateral)) {
                 BloqueCargando(Modifier.width(180.dp).height(14.dp), RoundedCornerShape(7.dp))
@@ -296,9 +316,10 @@ private fun InicioCargando(onBuscar: (String) -> Unit) {
 }
 
 @Composable
-private fun InicioError(mensaje: String, onBuscar: (String) -> Unit, onReintentar: () -> Unit) {
+private fun InicioError(mensaje: String, onBuscar: (String) -> Unit, onReintentar: () -> Unit, clima: @Composable () -> Unit) {
     LazyColumn(Modifier.fillMaxSize().background(Crema)) {
         item { Header(onBuscar) }
+        item { Box(Modifier.padding(top = 28.dp)) { clima() } }
         item { EstadoError(mensaje, onReintentar) }
     }
 }

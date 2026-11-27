@@ -1,5 +1,9 @@
 package cl.uc.cimuce.di
 
+import cl.uc.cimuce.data.remote.externo.ClienteOpenMeteo
+import cl.uc.cimuce.data.clima.CacheClimaDataStore
+import cl.uc.cimuce.data.clima.ClimaRepositoryImpl
+import cl.uc.cimuce.data.clima.ClimaRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +40,9 @@ interface AppContainer {
     val favoritoRepository: FavoritoRepository
     val feriaRepository: FeriaRepository
     val vinculacionRepository: VinculacionRepository
+
+    /** API externa Open-Meteo: cliente y caché propios, independiente de los microservicios. */
+    val climaRepository: ClimaRepository
 
     /** Vive mientras viva el proceso (sincronizaciones que no dependen de una pantalla). */
     val scopeApp: CoroutineScope
@@ -80,6 +87,14 @@ class AppContainerImpl(context: Context) : AppContainer {
             escaneoDao = database.escaneoDao(),
             favoritos = favoritoRepository,
             enTransaccion = { bloque -> database.withTransaction { bloque() } }
+        )
+    }
+
+    override val climaRepository: ClimaRepository by lazy {
+        ClimaRepositoryImpl(
+            api = ClienteOpenMeteo.crearApi(),
+            cache = CacheClimaDataStore(appContext),
+            json = ClienteOpenMeteo.json
         )
     }
 
