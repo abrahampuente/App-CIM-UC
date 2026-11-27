@@ -28,7 +28,7 @@ public final class VinculacionMapper {
     public static SolicitudResponse toResponse(Solicitud s) {
 <span class="fc" id="L29">        return new SolicitudResponse(s.getIdSolicitud(), s.getNombre(), s.getOrganizacion(), s.getEmail(),</span>
 <span class="fc" id="L30">                s.getPerfil(), s.getMensaje(), s.getIdProyecto(), s.getEstado(), s.getDispositivoId(),</span>
-<span class="fc" id="L31">                s.getFechaCreacion(), s.getFechaActualizacion());</span>
+<span class="fc" id="L31">                s.getFechaCreacion(), s.getFechaActualizacion(), s.getIdCliente());</span>
     }
 
     public static FavoritoResponse toResponse(Favorito f) {

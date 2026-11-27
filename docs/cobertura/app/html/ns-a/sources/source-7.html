@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > FeriaRepository</title>
+  <title>app Coverage Report > FavoritoRepository</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,7 +22,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     <a href="../index.html">cl.uc.cimuce.data.repository</a>
 </div>
 
-<h1>Coverage Summary for Class: FeriaRepository (cl.uc.cimuce.data.repository)</h1>
+<h1>Coverage Summary for Class: FavoritoRepository (cl.uc.cimuce.data.repository)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -33,7 +33,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">FeriaRepository</td>
+  <td class="name">FavoritoRepository</td>
     <td class="coverageStat"/>
 </tr>
 
@@ -46,37 +46,58 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.repository
 &nbsp;
-&nbsp;import cl.uc.cimuce.data.local.dao.EscaneoDao
-&nbsp;import cl.uc.cimuce.data.local.entity.EscaneoEntity
-&nbsp;import cl.uc.cimuce.data.local.entity.EstadoSyncEscaneo
-&nbsp;import cl.uc.cimuce.data.model.Proyecto
+&nbsp;import cl.uc.cimuce.data.local.dao.FavoritoDao
+&nbsp;import cl.uc.cimuce.data.local.entity.EstadoSyncFavorito
+&nbsp;import cl.uc.cimuce.data.local.entity.FavoritoEntity
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;import kotlinx.coroutines.flow.map
 &nbsp;
-&nbsp;/** Modo Feria: cada QR escaneado queda registrado y su proyecto pasa a &quot;Mis guardados&quot;. */
-&nbsp;interface FeriaRepository {
-&nbsp;    /** Devuelve true si el escaneo agregó el proyecto a favoritos (false si ya estaba). */
-&nbsp;    suspend fun registrarEscaneo(proyecto: Proyecto): Boolean
+&nbsp;/**
+&nbsp; * Favoritos (&quot;Mis guardados&quot;) en Room. En la Fase 3 solo son locales: cada cambio deja un estado
+&nbsp; * PENDIENTE_* que la Fase 4 sincronizará con ms-vinculacion.
+&nbsp; */
+&nbsp;interface FavoritoRepository {
+&nbsp;    /** Ids de proyectos guardados, del más reciente al más antiguo. */
+&nbsp;    val favoritos: Flow&lt;List&lt;Int&gt;&gt;
+&nbsp;
+&nbsp;    suspend fun alternar(idProyecto: Int)
+&nbsp;
+&nbsp;    /** Agrega el favorito si no estaba visible; devuelve true si lo agregó. */
+&nbsp;    suspend fun agregarSiFalta(idProyecto: Int): Boolean
 &nbsp;}
 &nbsp;
-&nbsp;class FeriaRepositoryImpl(
-&nbsp;    private val escaneoDao: EscaneoDao,
-&nbsp;    private val favoritos: FavoritoRepository,
-&nbsp;    /** Ejecuta el bloque en una transacción de Room (en tests, directamente). */
-&nbsp;    private val enTransaccion: suspend (suspend () -&gt; Boolean) -&gt; Boolean,
+&nbsp;class FavoritoRepositoryImpl(
+&nbsp;    private val dao: FavoritoDao,
 &nbsp;    private val reloj: () -&gt; Long = System::currentTimeMillis
-&nbsp;) : FeriaRepository {
+&nbsp;) : FavoritoRepository {
 &nbsp;
-&nbsp;    override suspend fun registrarEscaneo(proyecto: Proyecto): Boolean {
-&nbsp;        val codigo = requireNotNull(proyecto.codigoQr) { &quot;El proyecto ${proyecto.idProyecto} no tiene código QR&quot; }
-&nbsp;        return enTransaccion {
-&nbsp;            escaneoDao.insertar(
-&nbsp;                EscaneoEntity(
-&nbsp;                    codigoQr = codigo,
-&nbsp;                    idProyecto = proyecto.idProyecto,
-&nbsp;                    fechaEscaneo = reloj(),
-&nbsp;                    estadoSync = EstadoSyncEscaneo.PENDIENTE_CREAR
-&nbsp;                )
-&nbsp;            )
-&nbsp;            favoritos.agregarSiFalta(proyecto.idProyecto)
+&nbsp;    override val favoritos: Flow&lt;List&lt;Int&gt;&gt; = dao.observarVisibles().map { lista -&gt; lista.map { it.idProyecto } }
+&nbsp;
+&nbsp;    override suspend fun alternar(idProyecto: Int) {
+&nbsp;        val actual = dao.obtener(idProyecto)
+&nbsp;        when (actual?.estadoSync) {
+&nbsp;            null -&gt; dao.guardar(FavoritoEntity(idProyecto, reloj(), EstadoSyncFavorito.PENDIENTE_AGREGAR))
+&nbsp;            // Nunca llegó al servidor: basta con borrarlo localmente.
+&nbsp;            EstadoSyncFavorito.PENDIENTE_AGREGAR -&gt; dao.eliminar(idProyecto)
+&nbsp;            // Está en el servidor: se marca para eliminarlo allá al sincronizar.
+&nbsp;            EstadoSyncFavorito.SINCRONIZADO -&gt; dao.cambiarEstado(idProyecto, EstadoSyncFavorito.PENDIENTE_ELIMINAR)
+&nbsp;            // Se había quitado pero aún no se sincronizaba: vuelve a quedar como estaba en el servidor.
+&nbsp;            EstadoSyncFavorito.PENDIENTE_ELIMINAR -&gt; dao.cambiarEstado(idProyecto, EstadoSyncFavorito.SINCRONIZADO)
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    override suspend fun agregarSiFalta(idProyecto: Int): Boolean {
+&nbsp;        val actual = dao.obtener(idProyecto)
+&nbsp;        return when (actual?.estadoSync) {
+&nbsp;            null -&gt; {
+&nbsp;                dao.guardar(FavoritoEntity(idProyecto, reloj(), EstadoSyncFavorito.PENDIENTE_AGREGAR))
+&nbsp;                true
+&nbsp;            }
+&nbsp;            EstadoSyncFavorito.PENDIENTE_ELIMINAR -&gt; {
+&nbsp;                dao.cambiarEstado(idProyecto, EstadoSyncFavorito.SINCRONIZADO)
+&nbsp;                true
+&nbsp;            }
+&nbsp;            else -&gt; false
 &nbsp;        }
 &nbsp;    }
 &nbsp;}
@@ -103,7 +124,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-27 01:01</div>
+    <div style="float:right;">generated on 2026-11-27 03:12</div>
 </div>
 </body>
 </html>

@@ -100,13 +100,13 @@
 <counter type="METHOD" missed="0" covered="1"/>
 </class>
 <class name="cl/uc/cimuce/data/sync/VinculacionRepositoryImpl" sourcefilename="VinculacionRepositoryImpl.kt">
-<method name="&lt;init&gt;" desc="(Lcl/uc/cimuce/data/remote/VinculacionApi;Lcl/uc/cimuce/data/local/dao/SolicitudDao;Lcl/uc/cimuce/data/local/dao/FavoritoDao;Lcl/uc/cimuce/data/local/dao/EscaneoDao;Lcl/uc/cimuce/data/prefs/PreferenciasRepository;Lcl/uc/cimuce/data/sync/Transaccionador;Lcl/uc/cimuce/data/sync/ProgramadorSincronizacion;Lkotlinx/serialization/json/Json;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function0;)V">
-<counter type="INSTRUCTION" missed="0" covered="79"/>
+<method name="&lt;init&gt;" desc="(Lcl/uc/cimuce/data/remote/VinculacionApi;Lcl/uc/cimuce/data/local/dao/SolicitudDao;Lcl/uc/cimuce/data/local/dao/FavoritoDao;Lcl/uc/cimuce/data/local/dao/EscaneoDao;Lcl/uc/cimuce/data/prefs/PreferenciasRepository;Lcl/uc/cimuce/data/sync/Transaccionador;Lcl/uc/cimuce/data/sync/ProgramadorSincronizacion;Lkotlinx/serialization/json/Json;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V">
+<counter type="INSTRUCTION" missed="0" covered="86"/>
 <counter type="BRANCH" missed="0" covered="0"/>
-<counter type="LINE" missed="0" covered="16"/>
+<counter type="LINE" missed="0" covered="17"/>
 </method>
 <method name="revertirAlServidor" desc="(Lcl/uc/cimuce/data/local/entity/SolicitudEntity;JLjava/lang/String;Lcl/uc/cimuce/data/sync/VinculacionRepositoryImpl$Pasada;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;">
-<counter type="INSTRUCTION" missed="3" covered="91"/>
+<counter type="INSTRUCTION" missed="3" covered="93"/>
 <counter type="BRANCH" missed="1" covered="1"/>
 <counter type="LINE" missed="1" covered="6"/>
 </method>
@@ -115,28 +115,33 @@
 <counter type="BRANCH" missed="0" covered="4"/>
 <counter type="LINE" missed="0" covered="4"/>
 </method>
+<method name="empujarActualizacion" desc="(Lcl/uc/cimuce/data/local/entity/SolicitudEntity;JLcl/uc/cimuce/data/sync/VinculacionRepositoryImpl$Pasada;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;">
+<counter type="INSTRUCTION" missed="0" covered="199"/>
+<counter type="BRANCH" missed="0" covered="6"/>
+<counter type="LINE" missed="0" covered="7"/>
+</method>
 <method name="observarSolicitud" desc="(J)Lkotlinx/coroutines/flow/Flow;">
 <counter type="INSTRUCTION" missed="0" covered="7"/>
 <counter type="BRANCH" missed="0" covered="2"/>
 <counter type="LINE" missed="0" covered="1"/>
 </method>
 <method name="crearSolicitud" desc="(Lcl/uc/cimuce/data/model/DatosSolicitud;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;">
-<counter type="INSTRUCTION" missed="0" covered="195"/>
+<counter type="INSTRUCTION" missed="0" covered="201"/>
 <counter type="BRANCH" missed="0" covered="0"/>
-<counter type="LINE" missed="0" covered="14"/>
+<counter type="LINE" missed="0" covered="15"/>
 </method>
 <method name="empujarSolicitudes" desc="(Lcl/uc/cimuce/data/sync/VinculacionRepositoryImpl$Pasada;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;">
-<counter type="INSTRUCTION" missed="34" covered="508"/>
-<counter type="BRANCH" missed="5" covered="27"/>
-<counter type="LINE" missed="1" covered="22"/>
+<counter type="INSTRUCTION" missed="40" covered="537"/>
+<counter type="BRANCH" missed="5" covered="25"/>
+<counter type="LINE" missed="1" covered="25"/>
 </method>
 <method name="actualizarSolicitud" desc="(JLcl/uc/cimuce/data/model/DatosSolicitud;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;">
-<counter type="INSTRUCTION" missed="0" covered="143"/>
+<counter type="INSTRUCTION" missed="0" covered="144"/>
 <counter type="BRANCH" missed="1" covered="7"/>
 <counter type="LINE" missed="0" covered="18"/>
 </method>
 <method name="marcarRechazo" desc="(Lcl/uc/cimuce/data/local/entity/SolicitudEntity;Lcl/uc/cimuce/data/remote/ApiError;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;">
-<counter type="INSTRUCTION" missed="0" covered="94"/>
+<counter type="INSTRUCTION" missed="0" covered="95"/>
 <counter type="BRANCH" missed="2" covered="6"/>
 <counter type="LINE" missed="0" covered="7"/>
 </method>
@@ -160,6 +165,11 @@
 <counter type="BRANCH" missed="1" covered="7"/>
 <counter type="LINE" missed="0" covered="14"/>
 </method>
+<method name="mismosDatos" desc="(Lcl/uc/cimuce/data/local/entity/SolicitudEntity;Lcl/uc/cimuce/data/local/entity/SolicitudEntity;)Z">
+<counter type="INSTRUCTION" missed="0" covered="35"/>
+<counter type="BRANCH" missed="4" covered="6"/>
+<counter type="LINE" missed="0" covered="2"/>
+</method>
 <method name="hayPendientesReintentables" desc="(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;">
 <counter type="INSTRUCTION" missed="2" covered="50"/>
 <counter type="BRANCH" missed="4" covered="4"/>
@@ -181,12 +191,12 @@
 <counter type="LINE" missed="0" covered="14"/>
 </method>
 <method name="reconciliarSolicitudes" desc="(Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;">
-<counter type="INSTRUCTION" missed="0" covered="259"/>
-<counter type="BRANCH" missed="1" covered="15"/>
-<counter type="LINE" missed="0" covered="14"/>
+<counter type="INSTRUCTION" missed="0" covered="319"/>
+<counter type="BRANCH" missed="1" covered="25"/>
+<counter type="LINE" missed="0" covered="16"/>
 </method>
 <method name="eliminarSolicitud" desc="(JLkotlin/coroutines/Continuation;)Ljava/lang/Object;">
-<counter type="INSTRUCTION" missed="0" covered="94"/>
+<counter type="INSTRUCTION" missed="0" covered="95"/>
 <counter type="BRANCH" missed="0" covered="4"/>
 <counter type="LINE" missed="0" covered="5"/>
 </method>
@@ -200,10 +210,10 @@
 <counter type="BRANCH" missed="0" covered="6"/>
 <counter type="LINE" missed="0" covered="8"/>
 </method>
-<counter type="INSTRUCTION" missed="52" covered="2916"/>
-<counter type="BRANCH" missed="28" covered="134"/>
-<counter type="LINE" missed="2" covered="179"/>
-<counter type="METHOD" missed="0" covered="20"/>
+<counter type="INSTRUCTION" missed="58" covered="3257"/>
+<counter type="BRANCH" missed="32" covered="154"/>
+<counter type="LINE" missed="2" covered="195"/>
+<counter type="METHOD" missed="0" covered="22"/>
 </class>
 <class name="cl/uc/cimuce/data/sync/VinculacionRepositoryImpl$Pasada" sourcefilename="VinculacionRepositoryImpl.kt">
 <method name="&lt;init&gt;" desc="()V">
@@ -243,6 +253,17 @@
 <counter type="LINE" missed="0" covered="1"/>
 </method>
 <counter type="INSTRUCTION" missed="0" covered="12"/>
+<counter type="BRANCH" missed="0" covered="0"/>
+<counter type="LINE" missed="0" covered="1"/>
+<counter type="METHOD" missed="0" covered="1"/>
+</class>
+<class name="cl/uc/cimuce/data/sync/VinculacionRepositoryImpl$empujarActualizacion$r$1" sourcefilename="VinculacionRepositoryImpl.kt">
+<method name="invokeSuspend" desc="(Ljava/lang/Object;)Ljava/lang/Object;">
+<counter type="INSTRUCTION" missed="0" covered="27"/>
+<counter type="BRANCH" missed="0" covered="0"/>
+<counter type="LINE" missed="0" covered="1"/>
+</method>
+<counter type="INSTRUCTION" missed="0" covered="27"/>
 <counter type="BRANCH" missed="0" covered="0"/>
 <counter type="LINE" missed="0" covered="1"/>
 <counter type="METHOD" missed="0" covered="1"/>
@@ -292,17 +313,6 @@
 <counter type="METHOD" missed="0" covered="1"/>
 </class>
 <class name="cl/uc/cimuce/data/sync/VinculacionRepositoryImpl$empujarSolicitudes$r$2" sourcefilename="VinculacionRepositoryImpl.kt">
-<method name="invokeSuspend" desc="(Ljava/lang/Object;)Ljava/lang/Object;">
-<counter type="INSTRUCTION" missed="0" covered="27"/>
-<counter type="BRANCH" missed="0" covered="0"/>
-<counter type="LINE" missed="0" covered="1"/>
-</method>
-<counter type="INSTRUCTION" missed="0" covered="27"/>
-<counter type="BRANCH" missed="0" covered="0"/>
-<counter type="LINE" missed="0" covered="1"/>
-<counter type="METHOD" missed="0" covered="1"/>
-</class>
-<class name="cl/uc/cimuce/data/sync/VinculacionRepositoryImpl$empujarSolicitudes$r$3" sourcefilename="VinculacionRepositoryImpl.kt">
 <method name="invokeSuspend" desc="(Ljava/lang/Object;)Ljava/lang/Object;">
 <counter type="INSTRUCTION" missed="0" covered="24"/>
 <counter type="BRANCH" missed="0" covered="0"/>
@@ -425,7 +435,6 @@
 <counter type="LINE" missed="3" covered="4"/>
 </sourcefile>
 <sourcefile name="VinculacionRepositoryImpl.kt">
-<line nr="50" mi="0" ci="3" mb="0" cb="0"/>
 <line nr="51" mi="0" ci="3" mb="0" cb="0"/>
 <line nr="52" mi="0" ci="3" mb="0" cb="0"/>
 <line nr="53" mi="0" ci="3" mb="0" cb="0"/>
@@ -434,204 +443,221 @@
 <line nr="56" mi="0" ci="3" mb="0" cb="0"/>
 <line nr="57" mi="0" ci="3" mb="0" cb="0"/>
 <line nr="58" mi="0" ci="3" mb="0" cb="0"/>
-<line nr="59" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="62" mi="0" ci="10" mb="0" cb="0"/>
-<line nr="63" mi="0" ci="7" mb="0" cb="0"/>
-<line nr="65" mi="0" ci="8" mb="0" cb="0"/>
+<line nr="59" mi="0" ci="3" mb="0" cb="0"/>
+<line nr="60" mi="0" ci="6" mb="0" cb="0"/>
+<line nr="62" mi="0" ci="7" mb="0" cb="0"/>
+<line nr="65" mi="0" ci="10" mb="0" cb="0"/>
 <line nr="66" mi="0" ci="7" mb="0" cb="0"/>
-<line nr="68" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="70" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="71" mi="0" ci="8" mb="0" cb="0"/>
-<line nr="74" mi="0" ci="7" mb="0" cb="2"/>
-<line nr="79" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="80" mi="0" ci="40" mb="0" cb="0"/>
-<line nr="81" mi="0" ci="55" mb="0" cb="0"/>
-<line nr="82" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="83" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="84" mi="0" ci="11" mb="0" cb="0"/>
-<line nr="85" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="68" mi="0" ci="8" mb="0" cb="0"/>
+<line nr="69" mi="0" ci="7" mb="0" cb="0"/>
+<line nr="71" mi="0" ci="6" mb="0" cb="0"/>
+<line nr="73" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="74" mi="0" ci="8" mb="0" cb="0"/>
+<line nr="77" mi="0" ci="7" mb="0" cb="2"/>
+<line nr="82" mi="0" ci="6" mb="0" cb="0"/>
+<line nr="83" mi="0" ci="40" mb="0" cb="0"/>
+<line nr="84" mi="0" ci="57" mb="0" cb="0"/>
+<line nr="85" mi="0" ci="5" mb="0" cb="0"/>
 <line nr="86" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="87" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="88" mi="0" ci="41" mb="0" cb="0"/>
-<line nr="89" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="90" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="91" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="94" mi="0" ci="20" mb="0" cb="0"/>
-<line nr="98" mi="0" ci="26" mb="0" cb="2"/>
-<line nr="99" mi="0" ci="8" mb="1" cb="3"/>
-<line nr="100" mi="0" ci="4" mb="0" cb="0"/>
-<line nr="103" mi="0" ci="6" mb="0" cb="2"/>
-<line nr="104" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="105" mi="0" ci="24" mb="0" cb="0"/>
-<line nr="106" mi="0" ci="10" mb="0" cb="0"/>
-<line nr="107" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="108" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="109" mi="0" ci="11" mb="0" cb="0"/>
-<line nr="110" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="87" mi="0" ci="11" mb="0" cb="0"/>
+<line nr="88" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="89" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="90" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="91" mi="0" ci="41" mb="0" cb="0"/>
+<line nr="92" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="93" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="94" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="95" mi="0" ci="4" mb="0" cb="0"/>
+<line nr="98" mi="0" ci="20" mb="0" cb="0"/>
+<line nr="102" mi="0" ci="26" mb="0" cb="2"/>
+<line nr="103" mi="0" ci="8" mb="1" cb="3"/>
+<line nr="104" mi="0" ci="4" mb="0" cb="0"/>
+<line nr="107" mi="0" ci="6" mb="0" cb="2"/>
+<line nr="108" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="109" mi="0" ci="24" mb="0" cb="0"/>
+<line nr="110" mi="0" ci="11" mb="0" cb="0"/>
 <line nr="111" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="112" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="113" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="114" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="115" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="116" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="119" mi="0" ci="26" mb="0" cb="0"/>
-<line nr="123" mi="0" ci="20" mb="0" cb="2"/>
-<line nr="124" mi="0" ci="3" mb="0" cb="2"/>
-<line nr="125" mi="0" ci="18" mb="0" cb="0"/>
-<line nr="127" mi="0" ci="36" mb="0" cb="0"/>
-<line nr="128" mi="0" ci="17" mb="0" cb="0"/>
-<line nr="133" mi="0" ci="36" mb="0" cb="0"/>
-<line nr="137" mi="0" ci="9" mb="0" cb="0"/>
-<line nr="138" mi="0" ci="18" mb="0" cb="2"/>
-<line nr="142" mi="0" ci="12" mb="0" cb="0"/>
-<line nr="143" mi="0" ci="14" mb="0" cb="2"/>
-<line nr="144" mi="5" ci="22" mb="1" cb="1"/>
-<line nr="145" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="146" mi="0" ci="13" mb="0" cb="2"/>
-<line nr="147" mi="0" ci="10" mb="0" cb="2"/>
-<line nr="148" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="154" mi="0" ci="12" mb="0" cb="0"/>
-<line nr="157" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="158" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="159" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="160" mi="0" ci="8" mb="0" cb="0"/>
-<line nr="161" mi="0" ci="6" mb="0" cb="2"/>
-<line nr="164" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="165" mi="0" ci="2" mb="0" cb="2"/>
-<line nr="166" mi="0" ci="8" mb="0" cb="2"/>
-<line nr="167" mi="0" ci="3" mb="0" cb="0"/>
-<line nr="172" mi="0" ci="169" mb="0" cb="0"/>
-<line nr="173" mi="0" ci="11" mb="0" cb="0"/>
-<line nr="174" mi="0" ci="4" mb="0" cb="0"/>
-<line nr="176" mi="0" ci="22" mb="0" cb="0"/>
-<line nr="177" mi="0" ci="25" mb="0" cb="0"/>
-<line nr="178" mi="0" ci="30" mb="0" cb="2"/>
-<line nr="179" mi="0" ci="30" mb="0" cb="2"/>
-<line nr="180" mi="0" ci="31" mb="0" cb="2"/>
-<line nr="182" mi="4" ci="14" mb="2" cb="2"/>
-<line nr="183" mi="0" ci="18" mb="0" cb="0"/>
-<line nr="185" mi="0" ci="8" mb="0" cb="2"/>
-<line nr="186" mi="0" ci="29" mb="1" cb="3"/>
-<line nr="187" mi="2" ci="10" mb="2" cb="2"/>
-<line nr="188" mi="0" ci="3" mb="0" cb="0"/>
-<line nr="190" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="194" mi="0" ci="23" mb="0" cb="2"/>
-<line nr="195" mi="1" ci="3" mb="1" cb="1"/>
-<line nr="197" mi="0" ci="7" mb="1" cb="3"/>
-<line nr="198" mi="0" ci="11" mb="1" cb="3"/>
-<line nr="199" mi="0" ci="61" mb="0" cb="0"/>
-<line nr="200" mi="0" ci="41" mb="0" cb="2"/>
-<line nr="201" mi="0" ci="40" mb="0" cb="2"/>
-<line nr="205" mi="2" ci="7" mb="1" cb="1"/>
+<line nr="112" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="113" mi="0" ci="11" mb="0" cb="0"/>
+<line nr="114" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="115" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="116" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="117" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="118" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="119" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="120" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="123" mi="0" ci="26" mb="0" cb="0"/>
+<line nr="127" mi="0" ci="20" mb="0" cb="2"/>
+<line nr="128" mi="0" ci="3" mb="0" cb="2"/>
+<line nr="129" mi="0" ci="18" mb="0" cb="0"/>
+<line nr="131" mi="0" ci="37" mb="0" cb="0"/>
+<line nr="132" mi="0" ci="17" mb="0" cb="0"/>
+<line nr="137" mi="0" ci="36" mb="0" cb="0"/>
+<line nr="141" mi="0" ci="9" mb="0" cb="0"/>
+<line nr="142" mi="0" ci="18" mb="0" cb="2"/>
+<line nr="146" mi="0" ci="12" mb="0" cb="0"/>
+<line nr="147" mi="0" ci="14" mb="0" cb="2"/>
+<line nr="148" mi="5" ci="22" mb="1" cb="1"/>
+<line nr="149" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="150" mi="0" ci="13" mb="0" cb="2"/>
+<line nr="151" mi="0" ci="10" mb="0" cb="2"/>
+<line nr="152" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="158" mi="0" ci="12" mb="0" cb="0"/>
+<line nr="161" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="162" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="163" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="164" mi="0" ci="8" mb="0" cb="0"/>
+<line nr="165" mi="0" ci="6" mb="0" cb="2"/>
+<line nr="168" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="169" mi="0" ci="2" mb="0" cb="2"/>
+<line nr="170" mi="0" ci="8" mb="0" cb="2"/>
+<line nr="171" mi="0" ci="3" mb="0" cb="0"/>
+<line nr="176" mi="0" ci="169" mb="0" cb="0"/>
+<line nr="177" mi="0" ci="11" mb="0" cb="0"/>
+<line nr="178" mi="0" ci="4" mb="0" cb="0"/>
+<line nr="180" mi="0" ci="22" mb="0" cb="0"/>
+<line nr="181" mi="0" ci="25" mb="0" cb="0"/>
+<line nr="182" mi="0" ci="30" mb="0" cb="2"/>
+<line nr="183" mi="0" ci="30" mb="0" cb="2"/>
+<line nr="184" mi="0" ci="31" mb="0" cb="2"/>
+<line nr="186" mi="4" ci="14" mb="2" cb="2"/>
+<line nr="187" mi="0" ci="18" mb="0" cb="0"/>
+<line nr="189" mi="0" ci="8" mb="0" cb="2"/>
+<line nr="190" mi="0" ci="29" mb="1" cb="3"/>
+<line nr="191" mi="2" ci="10" mb="2" cb="2"/>
+<line nr="192" mi="0" ci="3" mb="0" cb="0"/>
+<line nr="194" mi="0" ci="6" mb="0" cb="0"/>
+<line nr="198" mi="0" ci="23" mb="0" cb="2"/>
+<line nr="199" mi="1" ci="3" mb="1" cb="1"/>
+<line nr="201" mi="0" ci="7" mb="1" cb="3"/>
+<line nr="202" mi="0" ci="11" mb="1" cb="3"/>
+<line nr="205" mi="0" ci="70" mb="0" cb="2"/>
 <line nr="206" mi="0" ci="67" mb="0" cb="0"/>
-<line nr="207" mi="0" ci="44" mb="0" cb="2"/>
-<line nr="208" mi="0" ci="12" mb="0" cb="4"/>
-<line nr="210" mi="0" ci="43" mb="0" cb="0"/>
-<line nr="213" mi="0" ci="29" mb="0" cb="0"/>
-<line nr="214" mi="0" ci="8" mb="0" cb="0"/>
-<line nr="216" mi="0" ci="40" mb="0" cb="0"/>
-<line nr="222" mi="0" ci="3" mb="0" cb="0"/>
-<line nr="223" mi="0" ci="2" mb="1" cb="1"/>
-<line nr="224" mi="31" ci="0" mb="0" cb="0"/>
-<line nr="225" mi="0" ci="61" mb="0" cb="0"/>
-<line nr="226" mi="0" ci="35" mb="0" cb="2"/>
-<line nr="227" mi="0" ci="3" mb="0" cb="2"/>
-<line nr="228" mi="0" ci="38" mb="0" cb="2"/>
-<line nr="229" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="239" mi="0" ci="28" mb="0" cb="2"/>
-<line nr="240" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="242" mi="0" ci="12" mb="2" cb="4"/>
-<line nr="243" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="244" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="245" mi="0" ci="42" mb="0" cb="0"/>
-<line nr="246" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="251" mi="0" ci="56" mb="0" cb="0"/>
-<line nr="252" mi="0" ci="3" mb="1" cb="1"/>
-<line nr="253" mi="0" ci="38" mb="0" cb="0"/>
-<line nr="254" mi="0" ci="9" mb="0" cb="0"/>
-<line nr="255" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="256" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="258" mi="3" ci="0" mb="0" cb="0"/>
-<line nr="262" mi="0" ci="26" mb="0" cb="2"/>
-<line nr="263" mi="1" ci="3" mb="1" cb="1"/>
-<line nr="264" mi="0" ci="11" mb="1" cb="2"/>
-<line nr="266" mi="0" ci="67" mb="0" cb="0"/>
-<line nr="267" mi="0" ci="35" mb="0" cb="2"/>
-<line nr="268" mi="0" ci="12" mb="2" cb="5"/>
-<line nr="270" mi="0" ci="32" mb="0" cb="0"/>
-<line nr="272" mi="0" ci="31" mb="0" cb="0"/>
-<line nr="273" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="278" mi="0" ci="64" mb="0" cb="0"/>
-<line nr="279" mi="0" ci="34" mb="0" cb="2"/>
-<line nr="280" mi="0" ci="3" mb="0" cb="2"/>
-<line nr="281" mi="0" ci="37" mb="0" cb="2"/>
-<line nr="282" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="291" mi="0" ci="26" mb="0" cb="2"/>
-<line nr="292" mi="1" ci="3" mb="1" cb="1"/>
-<line nr="293" mi="0" ci="66" mb="0" cb="0"/>
-<line nr="295" mi="0" ci="42" mb="0" cb="2"/>
-<line nr="296" mi="0" ci="12" mb="2" cb="4"/>
-<line nr="297" mi="0" ci="31" mb="0" cb="0"/>
-<line nr="298" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="305" mi="0" ci="24" mb="0" cb="0"/>
-<line nr="306" mi="0" ci="18" mb="0" cb="0"/>
-<line nr="307" mi="0" ci="39" mb="0" cb="0"/>
-<line nr="308" mi="0" ci="39" mb="0" cb="0"/>
-<line nr="309" mi="0" ci="39" mb="0" cb="0"/>
-<line nr="310" mi="0" ci="102" mb="0" cb="0"/>
+<line nr="207" mi="0" ci="3" mb="0" cb="2"/>
+<line nr="208" mi="0" ci="15" mb="0" cb="0"/>
+<line nr="209" mi="0" ci="5" mb="0" cb="2"/>
+<line nr="210" mi="0" ci="35" mb="0" cb="0"/>
+<line nr="214" mi="0" ci="18" mb="0" cb="0"/>
+<line nr="215" mi="0" ci="4" mb="0" cb="0"/>
+<line nr="216" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="218" mi="0" ci="35" mb="0" cb="0"/>
+<line nr="219" mi="0" ci="45" mb="0" cb="0"/>
+<line nr="222" mi="0" ci="44" mb="0" cb="2"/>
+<line nr="227" mi="2" ci="7" mb="1" cb="1"/>
+<line nr="228" mi="0" ci="39" mb="0" cb="0"/>
+<line nr="232" mi="0" ci="3" mb="0" cb="0"/>
+<line nr="233" mi="0" ci="2" mb="1" cb="1"/>
+<line nr="234" mi="37" ci="0" mb="0" cb="0"/>
+<line nr="235" mi="0" ci="67" mb="0" cb="0"/>
+<line nr="236" mi="0" ci="35" mb="0" cb="2"/>
+<line nr="237" mi="0" ci="3" mb="0" cb="2"/>
+<line nr="238" mi="0" ci="38" mb="0" cb="2"/>
+<line nr="239" mi="0" ci="6" mb="0" cb="0"/>
+<line nr="249" mi="0" ci="58" mb="0" cb="0"/>
+<line nr="250" mi="0" ci="42" mb="0" cb="2"/>
+<line nr="251" mi="0" ci="12" mb="0" cb="4"/>
+<line nr="253" mi="0" ci="41" mb="0" cb="0"/>
+<line nr="256" mi="0" ci="27" mb="0" cb="0"/>
+<line nr="257" mi="0" ci="8" mb="0" cb="0"/>
+<line nr="259" mi="0" ci="38" mb="0" cb="0"/>
+<line nr="266" mi="0" ci="18" mb="3" cb="3"/>
+<line nr="267" mi="0" ci="17" mb="1" cb="3"/>
+<line nr="270" mi="0" ci="28" mb="0" cb="2"/>
+<line nr="271" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="273" mi="0" ci="12" mb="2" cb="4"/>
+<line nr="274" mi="0" ci="6" mb="0" cb="0"/>
+<line nr="275" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="276" mi="0" ci="43" mb="0" cb="0"/>
+<line nr="277" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="282" mi="0" ci="56" mb="0" cb="0"/>
+<line nr="283" mi="0" ci="3" mb="1" cb="1"/>
+<line nr="284" mi="0" ci="40" mb="0" cb="0"/>
+<line nr="285" mi="0" ci="9" mb="0" cb="0"/>
+<line nr="286" mi="0" ci="6" mb="0" cb="0"/>
+<line nr="287" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="289" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="293" mi="0" ci="26" mb="0" cb="2"/>
+<line nr="294" mi="1" ci="3" mb="1" cb="1"/>
+<line nr="295" mi="0" ci="11" mb="1" cb="2"/>
+<line nr="297" mi="0" ci="67" mb="0" cb="0"/>
+<line nr="298" mi="0" ci="35" mb="0" cb="2"/>
+<line nr="299" mi="0" ci="12" mb="2" cb="5"/>
+<line nr="301" mi="0" ci="32" mb="0" cb="0"/>
+<line nr="303" mi="0" ci="31" mb="0" cb="0"/>
+<line nr="304" mi="0" ci="6" mb="0" cb="0"/>
+<line nr="309" mi="0" ci="64" mb="0" cb="0"/>
+<line nr="310" mi="0" ci="34" mb="0" cb="2"/>
+<line nr="311" mi="0" ci="3" mb="0" cb="2"/>
+<line nr="312" mi="0" ci="37" mb="0" cb="2"/>
 <line nr="313" mi="0" ci="6" mb="0" cb="0"/>
-<line nr="314" mi="0" ci="9" mb="0" cb="2"/>
-<line nr="315" mi="0" ci="32" mb="0" cb="2"/>
-<line nr="316" mi="0" ci="18" mb="0" cb="0"/>
-<line nr="317" mi="0" ci="19" mb="0" cb="0"/>
-<line nr="318" mi="0" ci="19" mb="0" cb="0"/>
-<line nr="325" mi="0" ci="13" mb="0" cb="0"/>
-<line nr="326" mi="0" ci="19" mb="0" cb="2"/>
-<line nr="327" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="328" mi="0" ci="10" mb="0" cb="2"/>
-<line nr="329" mi="0" ci="7" mb="0" cb="0"/>
-<line nr="330" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="331" mi="0" ci="17" mb="0" cb="2"/>
-<line nr="332" mi="0" ci="4" mb="0" cb="2"/>
-<line nr="333" mi="0" ci="10" mb="0" cb="0"/>
-<line nr="334" mi="0" ci="44" mb="0" cb="2"/>
-<line nr="339" mi="0" ci="42" mb="0" cb="2"/>
-<line nr="340" mi="0" ci="13" mb="0" cb="0"/>
-<line nr="341" mi="0" ci="17" mb="1" cb="3"/>
-<line nr="342" mi="0" ci="57" mb="0" cb="0"/>
-<line nr="346" mi="0" ci="19" mb="0" cb="0"/>
-<line nr="347" mi="0" ci="10" mb="0" cb="2"/>
-<line nr="348" mi="0" ci="4" mb="0" cb="0"/>
-<line nr="349" mi="0" ci="5" mb="0" cb="2"/>
-<line nr="350" mi="0" ci="41" mb="0" cb="0"/>
-<line nr="353" mi="0" ci="13" mb="0" cb="0"/>
-<line nr="354" mi="0" ci="16" mb="0" cb="2"/>
-<line nr="355" mi="0" ci="49" mb="0" cb="0"/>
-<line nr="359" mi="0" ci="13" mb="0" cb="0"/>
-<line nr="360" mi="0" ci="9" mb="0" cb="0"/>
-<line nr="361" mi="0" ci="10" mb="0" cb="2"/>
-<line nr="362" mi="0" ci="6" mb="0" cb="2"/>
-<line nr="363" mi="0" ci="27" mb="0" cb="0"/>
-<line nr="364" mi="0" ci="7" mb="0" cb="0"/>
-<line nr="365" mi="0" ci="3" mb="0" cb="0"/>
-<line nr="366" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="367" mi="0" ci="3" mb="0" cb="0"/>
-<line nr="368" mi="0" ci="8" mb="0" cb="0"/>
-<line nr="369" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="374" mi="0" ci="12" mb="0" cb="0"/>
-<line nr="375" mi="0" ci="17" mb="1" cb="3"/>
-<line nr="376" mi="0" ci="53" mb="0" cb="0"/>
-<line nr="380" mi="2" ci="19" mb="3" cb="3"/>
-<line nr="381" mi="0" ci="14" mb="1" cb="1"/>
-<line nr="382" mi="0" ci="17" mb="0" cb="0"/>
-<counter type="INSTRUCTION" missed="52" covered="3468"/>
-<counter type="BRANCH" missed="28" covered="140"/>
-<counter type="LINE" missed="2" covered="208"/>
+<line nr="322" mi="0" ci="26" mb="0" cb="2"/>
+<line nr="323" mi="1" ci="3" mb="1" cb="1"/>
+<line nr="324" mi="0" ci="66" mb="0" cb="0"/>
+<line nr="326" mi="0" ci="42" mb="0" cb="2"/>
+<line nr="327" mi="0" ci="12" mb="2" cb="4"/>
+<line nr="328" mi="0" ci="31" mb="0" cb="0"/>
+<line nr="329" mi="0" ci="6" mb="0" cb="0"/>
+<line nr="336" mi="0" ci="24" mb="0" cb="0"/>
+<line nr="337" mi="0" ci="18" mb="0" cb="0"/>
+<line nr="338" mi="0" ci="39" mb="0" cb="0"/>
+<line nr="339" mi="0" ci="39" mb="0" cb="0"/>
+<line nr="340" mi="0" ci="39" mb="0" cb="0"/>
+<line nr="341" mi="0" ci="102" mb="0" cb="0"/>
+<line nr="344" mi="0" ci="6" mb="0" cb="0"/>
+<line nr="345" mi="0" ci="9" mb="0" cb="2"/>
+<line nr="346" mi="0" ci="32" mb="0" cb="2"/>
+<line nr="347" mi="0" ci="18" mb="0" cb="0"/>
+<line nr="348" mi="0" ci="19" mb="0" cb="0"/>
+<line nr="349" mi="0" ci="19" mb="0" cb="0"/>
+<line nr="356" mi="0" ci="13" mb="0" cb="0"/>
+<line nr="357" mi="0" ci="19" mb="0" cb="2"/>
+<line nr="360" mi="0" ci="28" mb="0" cb="4"/>
+<line nr="361" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="362" mi="0" ci="10" mb="0" cb="2"/>
+<line nr="363" mi="0" ci="7" mb="0" cb="0"/>
+<line nr="364" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="365" mi="0" ci="18" mb="0" cb="6"/>
+<line nr="366" mi="0" ci="18" mb="0" cb="2"/>
+<line nr="367" mi="0" ci="4" mb="0" cb="2"/>
+<line nr="368" mi="0" ci="12" mb="0" cb="0"/>
+<line nr="369" mi="0" ci="47" mb="0" cb="2"/>
+<line nr="374" mi="0" ci="46" mb="0" cb="2"/>
+<line nr="375" mi="0" ci="13" mb="0" cb="0"/>
+<line nr="376" mi="0" ci="17" mb="1" cb="3"/>
+<line nr="377" mi="0" ci="61" mb="0" cb="0"/>
+<line nr="381" mi="0" ci="19" mb="0" cb="0"/>
+<line nr="382" mi="0" ci="10" mb="0" cb="2"/>
+<line nr="383" mi="0" ci="4" mb="0" cb="0"/>
+<line nr="384" mi="0" ci="5" mb="0" cb="2"/>
+<line nr="385" mi="0" ci="41" mb="0" cb="0"/>
+<line nr="388" mi="0" ci="13" mb="0" cb="0"/>
+<line nr="389" mi="0" ci="16" mb="0" cb="2"/>
+<line nr="390" mi="0" ci="49" mb="0" cb="0"/>
+<line nr="394" mi="0" ci="13" mb="0" cb="0"/>
+<line nr="395" mi="0" ci="9" mb="0" cb="0"/>
+<line nr="396" mi="0" ci="10" mb="0" cb="2"/>
+<line nr="397" mi="0" ci="6" mb="0" cb="2"/>
+<line nr="398" mi="0" ci="27" mb="0" cb="0"/>
+<line nr="399" mi="0" ci="7" mb="0" cb="0"/>
+<line nr="400" mi="0" ci="3" mb="0" cb="0"/>
+<line nr="401" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="402" mi="0" ci="3" mb="0" cb="0"/>
+<line nr="403" mi="0" ci="8" mb="0" cb="0"/>
+<line nr="404" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="409" mi="0" ci="12" mb="0" cb="0"/>
+<line nr="410" mi="0" ci="17" mb="1" cb="3"/>
+<line nr="411" mi="0" ci="53" mb="0" cb="0"/>
+<line nr="415" mi="2" ci="19" mb="3" cb="3"/>
+<line nr="416" mi="0" ci="14" mb="1" cb="1"/>
+<line nr="417" mi="0" ci="17" mb="0" cb="0"/>
+<counter type="INSTRUCTION" missed="58" covered="3809"/>
+<counter type="BRANCH" missed="32" covered="160"/>
+<counter type="LINE" missed="2" covered="224"/>
 </sourcefile>
-<counter type="INSTRUCTION" missed="87" covered="3579"/>
-<counter type="BRANCH" missed="28" covered="144"/>
-<counter type="LINE" missed="5" covered="218"/>
-<counter type="METHOD" missed="2" covered="48"/>
+<counter type="INSTRUCTION" missed="93" covered="3920"/>
+<counter type="BRANCH" missed="32" covered="164"/>
+<counter type="LINE" missed="5" covered="234"/>
+<counter type="METHOD" missed="2" covered="50"/>
 <counter type="CLASS" missed="0" covered="25"/>
 </package>
 <package name="cl/uc/cimuce/data/clima">
@@ -1930,14 +1956,14 @@
 <counter type="METHOD" missed="0" covered="1"/>
 </class>
 <class name="cl/uc/cimuce/data/local/entity/SolicitudEntity" sourcefilename="VinculacionEntities.kt">
-<method name="&lt;init&gt;" desc="(JLjava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcl/uc/cimuce/data/model/PerfilUsuario;Ljava/lang/String;Ljava/lang/Integer;Lcl/uc/cimuce/data/model/EstadoSolicitud;Ljava/lang/String;JJLcl/uc/cimuce/data/local/entity/EstadoSyncSolicitud;Ljava/lang/String;Ljava/util/Map;)V">
-<counter type="INSTRUCTION" missed="0" covered="87"/>
+<method name="&lt;init&gt;" desc="(JLjava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcl/uc/cimuce/data/model/PerfilUsuario;Ljava/lang/String;Ljava/lang/Integer;Lcl/uc/cimuce/data/model/EstadoSolicitud;Ljava/lang/String;JJLcl/uc/cimuce/data/local/entity/EstadoSyncSolicitud;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)V">
+<counter type="INSTRUCTION" missed="0" covered="94"/>
 <counter type="BRANCH" missed="0" covered="0"/>
-<counter type="LINE" missed="0" covered="15"/>
+<counter type="LINE" missed="0" covered="16"/>
 </method>
-<counter type="INSTRUCTION" missed="0" covered="87"/>
+<counter type="INSTRUCTION" missed="0" covered="94"/>
 <counter type="BRANCH" missed="0" covered="0"/>
-<counter type="LINE" missed="0" covered="15"/>
+<counter type="LINE" missed="0" covered="16"/>
 <counter type="METHOD" missed="0" covered="1"/>
 </class>
 <sourcefile name="Relaciones.kt">
@@ -1972,15 +1998,16 @@
 <line nr="47" mi="0" ci="5" mb="0" cb="0"/>
 <line nr="49" mi="0" ci="7" mb="0" cb="0"/>
 <line nr="51" mi="0" ci="7" mb="0" cb="0"/>
-<line nr="59" mi="0" ci="7" mb="0" cb="0"/>
-<line nr="60" mi="0" ci="7" mb="0" cb="0"/>
-<line nr="61" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="62" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="64" mi="0" ci="5" mb="0" cb="0"/>
-<line nr="65" mi="0" ci="5" mb="0" cb="0"/>
-<counter type="INSTRUCTION" missed="0" covered="210"/>
+<line nr="56" mi="0" ci="7" mb="0" cb="0"/>
+<line nr="64" mi="0" ci="7" mb="0" cb="0"/>
+<line nr="65" mi="0" ci="7" mb="0" cb="0"/>
+<line nr="66" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="67" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="69" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="70" mi="0" ci="5" mb="0" cb="0"/>
+<counter type="INSTRUCTION" missed="0" covered="217"/>
 <counter type="BRANCH" missed="0" covered="0"/>
-<counter type="LINE" missed="0" covered="28"/>
+<counter type="LINE" missed="0" covered="29"/>
 </sourcefile>
 <sourcefile name="CatalogoEntities.kt">
 <line nr="18" mi="0" ci="2" mb="0" cb="0"/>
@@ -2016,9 +2043,9 @@
 <counter type="BRANCH" missed="0" covered="0"/>
 <counter type="LINE" missed="0" covered="29"/>
 </sourcefile>
-<counter type="INSTRUCTION" missed="0" covered="367"/>
+<counter type="INSTRUCTION" missed="0" covered="374"/>
 <counter type="BRANCH" missed="0" covered="0"/>
-<counter type="LINE" missed="0" covered="61"/>
+<counter type="LINE" missed="0" covered="62"/>
 <counter type="METHOD" missed="0" covered="12"/>
 <counter type="CLASS" missed="0" covered="12"/>
 </package>
@@ -2106,6 +2133,11 @@
 <counter type="METHOD" missed="0" covered="3"/>
 </class>
 <class name="cl/uc/cimuce/data/mapper/VinculacionMappersKt" sourcefilename="VinculacionMappers.kt">
+<method name="aEntity" desc="(Lcl/uc/cimuce/data/remote/dto/SolicitudDto;JJLjava/lang/String;)Lcl/uc/cimuce/data/local/entity/SolicitudEntity;">
+<counter type="INSTRUCTION" missed="2" covered="178"/>
+<counter type="BRANCH" missed="0" covered="16"/>
+<counter type="LINE" missed="1" covered="17"/>
+</method>
 <method name="instanteAMillis" desc="(Ljava/lang/String;J)J">
 <counter type="INSTRUCTION" missed="0" covered="39"/>
 <counter type="BRANCH" missed="0" covered="6"/>
@@ -2117,57 +2149,57 @@
 <counter type="LINE" missed="0" covered="9"/>
 </method>
 <method name="aRequest" desc="(Lcl/uc/cimuce/data/local/entity/SolicitudEntity;Z)Lcl/uc/cimuce/data/remote/dto/SolicitudRequestDto;">
-<counter type="INSTRUCTION" missed="0" covered="33"/>
+<counter type="INSTRUCTION" missed="0" covered="35"/>
 <counter type="BRANCH" missed="0" covered="4"/>
-<counter type="LINE" missed="0" covered="9"/>
-</method>
-<method name="aEntity" desc="(Lcl/uc/cimuce/data/remote/dto/SolicitudDto;JJ)Lcl/uc/cimuce/data/local/entity/SolicitudEntity;">
-<counter type="INSTRUCTION" missed="2" covered="180"/>
-<counter type="BRANCH" missed="1" covered="13"/>
-<counter type="LINE" missed="0" covered="14"/>
+<counter type="LINE" missed="0" covered="10"/>
 </method>
 <counter type="INSTRUCTION" missed="2" covered="289"/>
-<counter type="BRANCH" missed="1" covered="25"/>
-<counter type="LINE" missed="0" covered="33"/>
+<counter type="BRANCH" missed="0" covered="28"/>
+<counter type="LINE" missed="1" covered="37"/>
 <counter type="METHOD" missed="0" covered="4"/>
 </class>
 <sourcefile name="VinculacionMappers.kt">
 <line nr="15" mi="0" ci="39" mb="0" cb="6"/>
-<line nr="18" mi="0" ci="57" mb="0" cb="0"/>
-<line nr="19" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="20" mi="0" ci="3" mb="0" cb="0"/>
-<line nr="21" mi="0" ci="2" mb="0" cb="0"/>
 <line nr="22" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="23" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="24" mi="0" ci="43" mb="0" cb="6"/>
-<line nr="25" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="26" mi="2" ci="8" mb="1" cb="1"/>
-<line nr="27" mi="0" ci="49" mb="0" cb="6"/>
+<line nr="23" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="24" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="25" mi="0" ci="43" mb="0" cb="0"/>
+<line nr="26" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="27" mi="0" ci="3" mb="0" cb="0"/>
 <line nr="28" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="29" mi="0" ci="4" mb="0" cb="0"/>
-<line nr="30" mi="0" ci="4" mb="0" cb="0"/>
-<line nr="31" mi="0" ci="1" mb="0" cb="0"/>
-<line nr="34" mi="0" ci="3" mb="0" cb="0"/>
+<line nr="29" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="30" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="31" mi="0" ci="43" mb="0" cb="6"/>
+<line nr="32" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="33" mi="0" ci="10" mb="0" cb="2"/>
+<line nr="34" mi="0" ci="49" mb="0" cb="6"/>
 <line nr="35" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="36" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="37" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="38" mi="0" ci="3" mb="0" cb="0"/>
-<line nr="39" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="40" mi="0" ci="10" mb="0" cb="2"/>
-<line nr="41" mi="0" ci="7" mb="0" cb="2"/>
-<line nr="42" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="45" mi="0" ci="3" mb="0" cb="0"/>
-<line nr="46" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="36" mi="0" ci="4" mb="0" cb="0"/>
+<line nr="37" mi="0" ci="4" mb="0" cb="0"/>
+<line nr="38" mi="0" ci="1" mb="0" cb="0"/>
+<line nr="39" mi="0" ci="6" mb="0" cb="2"/>
+<line nr="42" mi="0" ci="3" mb="0" cb="0"/>
+<line nr="43" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="44" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="45" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="46" mi="0" ci="3" mb="0" cb="0"/>
 <line nr="47" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="48" mi="0" ci="15" mb="0" cb="0"/>
-<line nr="49" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="48" mi="0" ci="10" mb="0" cb="2"/>
+<line nr="49" mi="0" ci="7" mb="0" cb="2"/>
 <line nr="50" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="51" mi="0" ci="7" mb="0" cb="2"/>
-<line nr="52" mi="0" ci="2" mb="0" cb="0"/>
-<line nr="53" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="51" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="54" mi="0" ci="3" mb="0" cb="0"/>
+<line nr="55" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="56" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="57" mi="0" ci="15" mb="0" cb="0"/>
+<line nr="58" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="59" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="60" mi="0" ci="7" mb="0" cb="2"/>
+<line nr="61" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="62" mi="0" ci="2" mb="0" cb="0"/>
 <counter type="INSTRUCTION" missed="2" covered="289"/>
-<counter type="BRANCH" missed="1" covered="25"/>
-<counter type="LINE" missed="0" covered="33"/>
+<counter type="BRANCH" missed="0" covered="28"/>
+<counter type="LINE" missed="1" covered="37"/>
 </sourcefile>
 <sourcefile name="CatalogoMappers.kt">
 <line nr="22" mi="0" ci="30" mb="0" cb="6"/>
@@ -2259,8 +2291,8 @@
 <counter type="LINE" missed="0" covered="10"/>
 </sourcefile>
 <counter type="INSTRUCTION" missed="2" covered="718"/>
-<counter type="BRANCH" missed="1" covered="39"/>
-<counter type="LINE" missed="0" covered="112"/>
+<counter type="BRANCH" missed="0" covered="42"/>
+<counter type="LINE" missed="1" covered="116"/>
 <counter type="METHOD" missed="0" covered="18"/>
 <counter type="CLASS" missed="0" covered="3"/>
 </package>
@@ -4518,9 +4550,9 @@
 <counter type="METHOD" missed="3" covered="12"/>
 <counter type="CLASS" missed="2" covered="5"/>
 </package>
-<counter type="INSTRUCTION" missed="286" covered="13589"/>
-<counter type="BRANCH" missed="76" covered="548"/>
-<counter type="LINE" missed="20" covered="1439"/>
-<counter type="METHOD" missed="13" covered="328"/>
+<counter type="INSTRUCTION" missed="292" covered="13937"/>
+<counter type="BRANCH" missed="79" covered="571"/>
+<counter type="LINE" missed="21" covered="1460"/>
+<counter type="METHOD" missed="13" covered="330"/>
 <counter type="CLASS" missed="6" covered="156"/>
 </report>

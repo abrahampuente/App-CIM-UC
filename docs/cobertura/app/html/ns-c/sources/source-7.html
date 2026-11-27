@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > ProgramadorSincronizacion</title>
+  <title>app Coverage Report > Transaccionador</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,7 +22,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     <a href="../index.html">cl.uc.cimuce.data.sync</a>
 </div>
 
-<h1>Coverage Summary for Class: ProgramadorSincronizacion (cl.uc.cimuce.data.sync)</h1>
+<h1>Coverage Summary for Class: Transaccionador (cl.uc.cimuce.data.sync)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -33,7 +33,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">ProgramadorSincronizacion</td>
+  <td class="name">Transaccionador</td>
     <td class="coverageStat"/>
 </tr>
 
@@ -46,62 +46,16 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.sync
 &nbsp;
-&nbsp;import android.content.Context
-&nbsp;import androidx.work.BackoffPolicy
-&nbsp;import androidx.work.Constraints
-&nbsp;import androidx.work.CoroutineWorker
-&nbsp;import androidx.work.ExistingWorkPolicy
-&nbsp;import androidx.work.NetworkType
-&nbsp;import androidx.work.OneTimeWorkRequestBuilder
-&nbsp;import androidx.work.WorkManager
-&nbsp;import androidx.work.WorkerParameters
-&nbsp;import cl.uc.cimuce.CimuceApplication
-&nbsp;import cl.uc.cimuce.data.remote.Resultado
-&nbsp;import cl.uc.cimuce.data.remote.TipoError
-&nbsp;import java.util.concurrent.TimeUnit
+&nbsp;import androidx.room.withTransaction
+&nbsp;import cl.uc.cimuce.data.local.CimuceDatabase
 &nbsp;
-&nbsp;/** Agenda un envío de pendientes que sobrevive a que la app pase a segundo plano. */
-&nbsp;interface ProgramadorSincronizacion {
-&nbsp;    fun programar()
+&nbsp;/** Ejecuta un bloque en una transacción de Room; en los tests se reemplaza por una ejecución directa. */
+&nbsp;interface Transaccionador {
+&nbsp;    suspend fun &lt;R&gt; ejecutar(bloque: suspend () -&gt; R): R
 &nbsp;}
 &nbsp;
-&nbsp;/**
-&nbsp; * OneTimeWorkRequest único (KEEP: nunca hay dos en cola), solo con red (CONNECTED)
-&nbsp; * y reintentos con backoff exponencial mientras el servidor no responda.
-&nbsp; */
-&nbsp;class ProgramadorWorkManager(private val context: Context) : ProgramadorSincronizacion {
-&nbsp;
-&nbsp;    override fun programar() {
-&nbsp;        val solicitud = OneTimeWorkRequestBuilder&lt;SincronizacionWorker&gt;()
-&nbsp;            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-&nbsp;            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_INICIAL_S, TimeUnit.SECONDS)
-&nbsp;            .build()
-&nbsp;        WorkManager.getInstance(context.applicationContext)
-&nbsp;            .enqueueUniqueWork(NOMBRE_TRABAJO, ExistingWorkPolicy.KEEP, solicitud)
-&nbsp;    }
-&nbsp;
-&nbsp;    companion object {
-&nbsp;        const val NOMBRE_TRABAJO = &quot;sincronizacion-vinculacion&quot;
-&nbsp;        private const val BACKOFF_INICIAL_S = 15L
-&nbsp;    }
-&nbsp;}
-&nbsp;
-&nbsp;class SincronizacionWorker(contexto: Context, parametros: WorkerParameters) : CoroutineWorker(contexto, parametros) {
-&nbsp;
-&nbsp;    override suspend fun doWork(): Result {
-&nbsp;        val repositorio = (applicationContext as CimuceApplication).container.vinculacionRepository
-&nbsp;        return resultadoDeTrabajo(repositorio.sincronizar())
-&nbsp;    }
-&nbsp;
-&nbsp;    companion object {
-&nbsp;        private val REINTENTABLES = setOf(TipoError.SIN_CONEXION, TipoError.SERVIDOR)
-&nbsp;
-&nbsp;        /** Sin red o servidor caído: WorkManager reintenta con backoff exponencial; lo demás no se arregla reintentando. */
-&nbsp;        fun resultadoDeTrabajo(resultado: Resultado&lt;Unit&gt;): Result = when (resultado) {
-&nbsp;            is Resultado.Exito -&gt; Result.success()
-&nbsp;            is Resultado.Error -&gt; if (resultado.error.tipo in REINTENTABLES) Result.retry() else Result.success()
-&nbsp;        }
-&nbsp;    }
+&nbsp;class TransaccionadorRoom(private val database: CimuceDatabase) : Transaccionador {
+&nbsp;    override suspend fun &lt;R&gt; ejecutar(bloque: suspend () -&gt; R): R = database.withTransaction { bloque() }
 &nbsp;}
 </code>
 </pre>
@@ -126,7 +80,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-27 01:01</div>
+    <div style="float:right;">generated on 2026-11-27 03:12</div>
 </div>
 </body>
 </html>

@@ -52,7 +52,13 @@ import jakarta.validation.constraints.Size;
         @Schema(example = &quot;3f2b8c1e-9a4d-4e7b-8c21-5d6f7a8b9c0d&quot;)
         @NotBlank(message = &quot;es obligatorio&quot;)
         @Pattern(regexp = Formatos.REGEX_UUID, message = Formatos.MENSAJE_UUID)
-        String dispositivoId
+        String dispositivoId,
+
+        @Schema(example = &quot;8d1f0c2a-4b7e-4f19-9a3c-2e6b5d7f8a90&quot;,
+                description = &quot;Opcional. Clave de idempotencia generada por el cliente: un POST repetido con el mismo &quot;
+                        + &quot;(dispositivoId, idCliente) devuelve la solicitud ya creada (200) en vez de crear otra. Se ignora en PUT.&quot;)
+        @Pattern(regexp = Formatos.REGEX_UUID, message = Formatos.MENSAJE_UUID)
+        String idCliente
 ) {
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

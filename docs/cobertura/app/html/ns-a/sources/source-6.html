@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > CatalogoRepository</title>
+  <title>app Coverage Report > FeriaRepository</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,7 +22,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     <a href="../index.html">cl.uc.cimuce.data.repository</a>
 </div>
 
-<h1>Coverage Summary for Class: CatalogoRepository (cl.uc.cimuce.data.repository)</h1>
+<h1>Coverage Summary for Class: FeriaRepository (cl.uc.cimuce.data.repository)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -33,7 +33,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">CatalogoRepository</td>
+  <td class="name">FeriaRepository</td>
     <td class="coverageStat"/>
 </tr>
 
@@ -46,55 +46,39 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.repository
 &nbsp;
-&nbsp;import cl.uc.cimuce.data.model.Integrante
-&nbsp;import cl.uc.cimuce.data.model.Novedad
-&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario
+&nbsp;import cl.uc.cimuce.data.local.dao.EscaneoDao
+&nbsp;import cl.uc.cimuce.data.local.entity.EscaneoEntity
+&nbsp;import cl.uc.cimuce.data.local.entity.EstadoSyncEscaneo
 &nbsp;import cl.uc.cimuce.data.model.Proyecto
-&nbsp;import cl.uc.cimuce.data.model.TipoContenido
-&nbsp;import cl.uc.cimuce.data.remote.ApiError
-&nbsp;import cl.uc.cimuce.data.remote.Resultado
-&nbsp;import kotlinx.coroutines.flow.Flow
-&nbsp;import kotlinx.coroutines.flow.StateFlow
 &nbsp;
-&nbsp;/** De dónde vienen los datos que muestra la UI en este momento. */
-&nbsp;enum class OrigenDatos { DESCONOCIDO, SERVIDOR, CACHE, SEED }
-&nbsp;
-&nbsp;/** Estado del último refresco del catálogo; ultimoError != null → banner &quot;Sin conexión&quot;. */
-&nbsp;data class EstadoCatalogo(
-&nbsp;    val refrescando: Boolean = false,
-&nbsp;    val ultimoError: ApiError? = null,
-&nbsp;    val origen: OrigenDatos = OrigenDatos.DESCONOCIDO
-&nbsp;) {
-&nbsp;    val sinConexion: Boolean get() = ultimoError != null
-&nbsp;
-&nbsp;    /** Aún no hay datos ni un resultado definitivo del primer refresco. */
-&nbsp;    val esperandoPrimeraCarga: Boolean get() = refrescando || origen == OrigenDatos.DESCONOCIDO
+&nbsp;/** Modo Feria: cada QR escaneado queda registrado y su proyecto pasa a &quot;Mis guardados&quot;. */
+&nbsp;interface FeriaRepository {
+&nbsp;    /** Devuelve true si el escaneo agregó el proyecto a favoritos (false si ya estaba). */
+&nbsp;    suspend fun registrarEscaneo(proyecto: Proyecto): Boolean
 &nbsp;}
 &nbsp;
-&nbsp;/**
-&nbsp; * Catálogo offline-first: la UI observa Flows de Room; [refrescar] descarga del backend y reemplaza las tablas.
-&nbsp; * Si Room está vacío y la API falla, se carga el seed local para que la app nunca quede vacía.
-&nbsp; */
-&nbsp;interface CatalogoRepository {
-&nbsp;    val estado: StateFlow&lt;EstadoCatalogo&gt;
+&nbsp;class FeriaRepositoryImpl(
+&nbsp;    private val escaneoDao: EscaneoDao,
+&nbsp;    private val favoritos: FavoritoRepository,
+&nbsp;    /** Ejecuta el bloque en una transacción de Room (en tests, directamente). */
+&nbsp;    private val enTransaccion: suspend (suspend () -&gt; Boolean) -&gt; Boolean,
+&nbsp;    private val reloj: () -&gt; Long = System::currentTimeMillis
+&nbsp;) : FeriaRepository {
 &nbsp;
-&nbsp;    fun observarTodos(): Flow&lt;List&lt;Proyecto&gt;&gt;
-&nbsp;    fun observarFiltrados(tipo: TipoContenido?, area: String?, texto: String): Flow&lt;List&lt;Proyecto&gt;&gt;
-&nbsp;    fun observarProyecto(idProyecto: Int): Flow&lt;Proyecto?&gt;
-&nbsp;    fun observarConteos(): Flow&lt;Map&lt;TipoContenido, Int&gt;&gt;
-&nbsp;    fun observarRecientes(limite: Int): Flow&lt;List&lt;Proyecto&gt;&gt;
-&nbsp;    fun observarRecomendados(perfil: PerfilUsuario): Flow&lt;List&lt;Proyecto&gt;&gt;
-&nbsp;    fun observarIntegrantesDe(idProyecto: Int): Flow&lt;List&lt;Integrante&gt;&gt;
-&nbsp;    fun observarProyectosDeIntegrante(idIntegrante: Int): Flow&lt;List&lt;Proyecto&gt;&gt;
-&nbsp;    fun observarNovedades(): Flow&lt;List&lt;Novedad&gt;&gt;
-&nbsp;
-&nbsp;    suspend fun refrescar(): Resultado&lt;Unit&gt;
-&nbsp;
-&nbsp;    /**
-&nbsp;     * Proyecto de un código QR del Modo Feria: primero en Room (funciona sin conexión); si no está,
-&nbsp;     * GET /api/v1/proyectos/qr/{codigo} y se guarda en Room. 404 → Error NO_ENCONTRADO.
-&nbsp;     */
-&nbsp;    suspend fun buscarPorCodigoQr(codigoQr: String): Resultado&lt;Proyecto&gt;
+&nbsp;    override suspend fun registrarEscaneo(proyecto: Proyecto): Boolean {
+&nbsp;        val codigo = requireNotNull(proyecto.codigoQr) { &quot;El proyecto ${proyecto.idProyecto} no tiene código QR&quot; }
+&nbsp;        return enTransaccion {
+&nbsp;            escaneoDao.insertar(
+&nbsp;                EscaneoEntity(
+&nbsp;                    codigoQr = codigo,
+&nbsp;                    idProyecto = proyecto.idProyecto,
+&nbsp;                    fechaEscaneo = reloj(),
+&nbsp;                    estadoSync = EstadoSyncEscaneo.PENDIENTE_CREAR
+&nbsp;                )
+&nbsp;            )
+&nbsp;            favoritos.agregarSiFalta(proyecto.idProyecto)
+&nbsp;        }
+&nbsp;    }
 &nbsp;}
 </code>
 </pre>
@@ -119,7 +103,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-27 01:01</div>
+    <div style="float:right;">generated on 2026-11-27 03:12</div>
 </div>
 </body>
 </html>

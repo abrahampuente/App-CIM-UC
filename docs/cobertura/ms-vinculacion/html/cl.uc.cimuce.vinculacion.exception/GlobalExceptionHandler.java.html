@@ -89,8 +89,8 @@ import java.util.Map;
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity&lt;ErrorResponse&gt; integridad(DataIntegrityViolationException ex) {
-<span class="nc" id="L92">        log.warn(&quot;Violación de integridad: {}&quot;, ex.getMostSpecificCause().getMessage());</span>
-<span class="nc" id="L93">        return responder(HttpStatus.CONFLICT, &quot;La operación entra en conflicto con datos existentes&quot;, Map.of());</span>
+<span class="fc" id="L92">        log.warn(&quot;Violación de integridad: {}&quot;, ex.getMostSpecificCause().getMessage());</span>
+<span class="fc" id="L93">        return responder(HttpStatus.CONFLICT, &quot;La operación entra en conflicto con datos existentes&quot;, Map.of());</span>
     }
 
     @ExceptionHandler(CatalogoNoDisponibleException.class)

@@ -18,15 +18,12 @@ keystore.properties
 # NOTA: los .jks NO se ignoran a propósito (la pauta exige subir el keystore).
 
 # ---------- IDE (Android Studio / IntelliJ / VS Code) ----------
+# De .idea/ solo se comparte lo que JetBrains recomienda para proyectos Gradle (inspecciones y estilo de código);
+# el resto depende de cada máquina (JDK, dispositivos, destino de despliegue) y Android Studio lo regenera.
 *.iml
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-/.idea/deploymentTargetSelector.xml
-/.idea/shelf
+/.idea/*
+!/.idea/inspectionProfiles/
+!/.idea/codeStyles/
 backend/**/.idea/
 .vscode/
 

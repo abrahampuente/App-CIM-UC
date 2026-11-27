@@ -52,31 +52,31 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     100%
   </span>
   <span class="absValue">
-    (20/20)
+    (22/22)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    82.7%
+    82.8%
   </span>
   <span class="absValue">
-    (134/162)
+    (154/186)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    98.9%
+    99%
   </span>
   <span class="absValue">
-    (179/181)
+    (195/197)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    98.2%
+    98.3%
   </span>
   <span class="absValue">
-    (2916/2968)
+    (3257/3315)
   </span>
 </td>
 </tr>
@@ -95,6 +95,38 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
   <tr>
     <td class="name">VinculacionRepositoryImpl$eliminarSolicitud$1</td>
     <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">VinculacionRepositoryImpl$empujarActualizacion$1</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">VinculacionRepositoryImpl$empujarActualizacion$r$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (27/27)
+  </span>
+</td>
   </tr>
   <tr>
     <td class="name">VinculacionRepositoryImpl$empujarEscaneos$1</td>
@@ -222,34 +254,6 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
   </tr>
   <tr>
     <td class="name">VinculacionRepositoryImpl$empujarSolicitudes$r$2</td>
-<td class="coverageStat">
-  <span class="percent">
-    100%
-  </span>
-  <span class="absValue">
-    (1/1)
-  </span>
-</td>
-    <td class="coverageStat"/>
-<td class="coverageStat">
-  <span class="percent">
-    100%
-  </span>
-  <span class="absValue">
-    (1/1)
-  </span>
-</td>
-<td class="coverageStat">
-  <span class="percent">
-    100%
-  </span>
-  <span class="absValue">
-    (27/27)
-  </span>
-</td>
-  </tr>
-  <tr>
-    <td class="name">VinculacionRepositoryImpl$empujarSolicitudes$r$3</td>
 <td class="coverageStat">
   <span class="percent">
     100%
@@ -667,10 +671,10 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
   <td class="name"><strong>Total</strong></td>
 <td class="coverageStat">
   <span class="percent">
-    87%
+    87.5%
   </span>
   <span class="absValue">
-    (40/46)
+    (42/48)
   </span>
 </td>
 <td class="coverageStat">
@@ -678,15 +682,15 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     83.3%
   </span>
   <span class="absValue">
-    (140/168)
+    (160/192)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    99%
+    99.1%
   </span>
   <span class="absValue">
-    (208/210)
+    (224/226)
   </span>
 </td>
 <td class="coverageStat">
@@ -694,7 +698,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     98.5%
   </span>
   <span class="absValue">
-    (3468/3520)
+    (3809/3867)
   </span>
 </td>
 </tr>
@@ -752,6 +756,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;import kotlinx.coroutines.sync.Mutex
 &nbsp;import kotlinx.coroutines.sync.withLock
 &nbsp;import kotlinx.serialization.json.Json
+&nbsp;import java.util.UUID
 &nbsp;
 &nbsp;class VinculacionRepositoryImpl(
 <b class="fc">&nbsp;    private val api: VinculacionApi,</b>
@@ -763,7 +768,9 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <b class="fc">&nbsp;    private val programador: ProgramadorSincronizacion,</b>
 <b class="fc">&nbsp;    private val json: Json,</b>
 <b class="fc">&nbsp;    private val scope: CoroutineScope,</b>
-<b class="fc">&nbsp;    private val reloj: () -&gt; Long = System::currentTimeMillis</b>
+<b class="fc">&nbsp;    private val reloj: () -&gt; Long = System::currentTimeMillis,</b>
+&nbsp;    /** Genera la clave de idempotencia de cada solicitud nueva (inyectable para los tests). */
+<b class="fc">&nbsp;    private val nuevoIdCliente: () -&gt; String = { UUID.randomUUID().toString() }</b>
 &nbsp;) : VinculacionRepository {
 &nbsp;
 <b class="fc">&nbsp;    private val _estado = MutableStateFlow(EstadoVinculacion())</b>
@@ -795,7 +802,8 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <b class="fc">&nbsp;                dispositivoId = preferencias.dispositivoId(),</b>
 <b class="fc">&nbsp;                fechaCreacion = ahora,</b>
 <b class="fc">&nbsp;                fechaActualizacion = ahora,</b>
-<b class="fc">&nbsp;                estadoSync = EstadoSyncSolicitud.PENDIENTE_CREAR</b>
+<b class="fc">&nbsp;                estadoSync = EstadoSyncSolicitud.PENDIENTE_CREAR,</b>
+<b class="fc">&nbsp;                idCliente = nuevoIdCliente()</b>
 &nbsp;            )
 &nbsp;        )
 <b class="fc">&nbsp;        return enviarYEvaluar(localId)</b>
@@ -903,26 +911,32 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;            // Rechazada por el servidor: espera a que el usuario la corrija (salvo que la quiera borrar).
 <b class="pc">&nbsp;            if (s.errorSync != null &amp;&amp; s.estadoSync != EstadoSyncSolicitud.PENDIENTE_ELIMINAR) continue</b>
 <b class="pc">&nbsp;            when (s.estadoSync) {</b>
-<b class="fc">&nbsp;                EstadoSyncSolicitud.PENDIENTE_CREAR -&gt; when (val r = llamar(json) { api.crearSolicitud(s.aRequest(enviarEstado = false)) }) {</b>
-<b class="fc">&nbsp;                    is Resultado.Exito -&gt; solicitudDao.actualizar(r.datos.aEntity(localId = s.localId, ahora = reloj()))</b>
-<b class="fc">&nbsp;                    is Resultado.Error -&gt; pasada.registrar(marcarRechazo(s, r.error))</b>
+&nbsp;                EstadoSyncSolicitud.PENDIENTE_CREAR -&gt; {
+&nbsp;                    // Filas anteriores a la v3 no tienen clave: se le asigna una antes del primer POST.
+<b class="fc">&nbsp;                    val conClave = if (s.idCliente != null) s else s.copy(idCliente = nuevoIdCliente()).also { solicitudDao.actualizar(it) }</b>
+<b class="fc">&nbsp;                    when (val r = llamar(json) { api.crearSolicitud(conClave.aRequest(enviarEstado = false)) }) {</b>
+<b class="fc">&nbsp;                        is Resultado.Exito -&gt; {</b>
+<b class="fc">&nbsp;                            val delServidor = r.datos.aEntity(localId = s.localId, ahora = reloj(), idClienteLocal = conClave.idCliente)</b>
+<b class="fc">&nbsp;                            if (mismosDatos(delServidor, conClave)) {</b>
+<b class="fc">&nbsp;                                solicitudDao.actualizar(delServidor)</b>
+&nbsp;                            } else {
+&nbsp;                                // Reintento idempotente (200): el servidor ya la tenía, pero el usuario la editó mientras
+&nbsp;                                // tanto. Se enlaza con su remoteId y se envía la edición como PUT.
+<b class="fc">&nbsp;                                val enlazada = conClave.copy(</b>
+<b class="fc">&nbsp;                                    remoteId = delServidor.remoteId, estado = delServidor.estado,</b>
+<b class="fc">&nbsp;                                    estadoSync = EstadoSyncSolicitud.PENDIENTE_ACTUALIZAR</b>
+&nbsp;                                )
+<b class="fc">&nbsp;                                solicitudDao.actualizar(enlazada)</b>
+<b class="fc">&nbsp;                                empujarActualizacion(enlazada, delServidor.remoteId!!, pasada)</b>
+&nbsp;                            }
+&nbsp;                        }
+<b class="fc">&nbsp;                        is Resultado.Error -&gt; pasada.registrar(marcarRechazo(conClave, r.error))</b>
+&nbsp;                    }
 &nbsp;                }
 &nbsp;
 &nbsp;                EstadoSyncSolicitud.PENDIENTE_ACTUALIZAR -&gt; {
 <b class="pc">&nbsp;                    val remoteId = s.remoteId ?: continue</b>
-<b class="fc">&nbsp;                    when (val r = llamar(json) { api.actualizarSolicitud(remoteId, s.aRequest(enviarEstado = false)) }) {</b>
-<b class="fc">&nbsp;                        is Resultado.Exito -&gt; solicitudDao.actualizar(r.datos.aEntity(localId = s.localId, ahora = reloj()))</b>
-<b class="fc">&nbsp;                        is Resultado.Error -&gt; when (r.error.tipo) {</b>
-&nbsp;                            // 409: ya estaba RESPONDIDA → se revierte a la versión del servidor y se avisa.
-<b class="fc">&nbsp;                            TipoError.CONFLICTO -&gt; pasada.registrar(revertirAlServidor(s, remoteId, r.error.mensaje, pasada))</b>
-&nbsp;                            // 404: la eliminaron en el servidor.
-&nbsp;                            TipoError.NO_ENCONTRADO -&gt; {
-<b class="fc">&nbsp;                                solicitudDao.eliminar(s.localId)</b>
-<b class="fc">&nbsp;                                _avisos.tryEmit(&quot;Una solicitud ya no existe en el servidor y se quitó de la lista&quot;)</b>
-&nbsp;                            }
-<b class="fc">&nbsp;                            else -&gt; pasada.registrar(marcarRechazo(s, r.error))</b>
-&nbsp;                        }
-&nbsp;                    }
+<b class="fc">&nbsp;                    empujarActualizacion(s, remoteId, pasada)</b>
 &nbsp;                }
 &nbsp;
 &nbsp;                EstadoSyncSolicitud.PENDIENTE_ELIMINAR -&gt; {
@@ -942,6 +956,27 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;        }
 &nbsp;    }
 &nbsp;
+&nbsp;    private suspend fun empujarActualizacion(s: SolicitudEntity, remoteId: Long, pasada: Pasada) {
+<b class="fc">&nbsp;        when (val r = llamar(json) { api.actualizarSolicitud(remoteId, s.aRequest(enviarEstado = false)) }) {</b>
+<b class="fc">&nbsp;            is Resultado.Exito -&gt; solicitudDao.actualizar(r.datos.aEntity(localId = s.localId, ahora = reloj(), idClienteLocal = s.idCliente))</b>
+<b class="fc">&nbsp;            is Resultado.Error -&gt; when (r.error.tipo) {</b>
+&nbsp;                // 409: ya estaba RESPONDIDA → se revierte a la versión del servidor y se avisa.
+<b class="fc">&nbsp;                TipoError.CONFLICTO -&gt; pasada.registrar(revertirAlServidor(s, remoteId, r.error.mensaje, pasada))</b>
+&nbsp;                // 404: la eliminaron en el servidor.
+&nbsp;                TipoError.NO_ENCONTRADO -&gt; {
+<b class="fc">&nbsp;                    solicitudDao.eliminar(s.localId)</b>
+<b class="fc">&nbsp;                    _avisos.tryEmit(&quot;Una solicitud ya no existe en el servidor y se quitó de la lista&quot;)</b>
+&nbsp;                }
+<b class="fc">&nbsp;                else -&gt; pasada.registrar(marcarRechazo(s, r.error))</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Lo que el usuario escribió (el servidor normaliza igual que la app: trim y email en minúsculas). */
+&nbsp;    private fun mismosDatos(a: SolicitudEntity, b: SolicitudEntity) =
+<b class="pc">&nbsp;        a.nombre == b.nombre &amp;&amp; a.organizacion == b.organizacion &amp;&amp; a.email == b.email &amp;&amp;</b>
+<b class="pc">&nbsp;            a.perfil == b.perfil &amp;&amp; a.mensaje == b.mensaje &amp;&amp; a.idProyecto == b.idProyecto</b>
+&nbsp;
 &nbsp;    /** 400/404 (y cualquier rechazo que no se arregla reintentando) quedan visibles en el registro. */
 <b class="fc">&nbsp;    private suspend fun marcarRechazo(s: SolicitudEntity, error: ApiError): ApiError? = when (error.tipo) {</b>
 <b class="fc">&nbsp;        TipoError.SIN_CONEXION, TipoError.SERVIDOR -&gt; error // sigue pendiente, se reintenta</b>
@@ -957,7 +992,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;    private suspend fun revertirAlServidor(s: SolicitudEntity, remoteId: Long, mensaje: String, pasada: Pasada): ApiError? =
 <b class="fc">&nbsp;        when (val r = llamar(json) { api.solicitud(remoteId) }) {</b>
 <b class="pc">&nbsp;            is Resultado.Exito -&gt; {</b>
-<b class="fc">&nbsp;                solicitudDao.actualizar(r.datos.aEntity(localId = s.localId, ahora = reloj()))</b>
+<b class="fc">&nbsp;                solicitudDao.actualizar(r.datos.aEntity(localId = s.localId, ahora = reloj(), idClienteLocal = s.idCliente))</b>
 <b class="fc">&nbsp;                pasada.conflictos[s.localId] = mensaje</b>
 <b class="fc">&nbsp;                _avisos.tryEmit(&quot;$mensaje. Se restauraron los datos del servidor.&quot;)</b>
 <b class="fc">&nbsp;                null</b>
@@ -1031,13 +1066,17 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;    private suspend fun reconciliarSolicitudes(servidor: List&lt;SolicitudDto&gt;) {
 <b class="fc">&nbsp;        val locales = solicitudDao.todas()</b>
 <b class="fc">&nbsp;        val porRemoteId = locales.filter { it.remoteId != null }.associateBy { it.remoteId }</b>
+&nbsp;        // Creaciones locales aún sin remoteId: si el servidor ya tiene una con la misma clave, el próximo POST
+&nbsp;        // (idempotente) las enlaza; mientras tanto no se inserta una copia.
+<b class="fc">&nbsp;        val clavesPendientes = locales.filter { it.remoteId == null }.mapNotNull { it.idCliente?.lowercase() }.toSet()</b>
 <b class="fc">&nbsp;        val nuevas = mutableListOf&lt;SolicitudEntity&gt;()</b>
 <b class="fc">&nbsp;        for (dto in servidor) {</b>
 <b class="fc">&nbsp;            val local = porRemoteId[dto.idSolicitud]</b>
 <b class="fc">&nbsp;            when {</b>
+<b class="fc">&nbsp;                local == null &amp;&amp; dto.idCliente?.lowercase() in clavesPendientes -&gt; Unit</b>
 <b class="fc">&nbsp;                local == null -&gt; nuevas += dto.aEntity(ahora = reloj())</b>
 <b class="fc">&nbsp;                local.estadoSync == EstadoSyncSolicitud.SINCRONIZADO -&gt; {</b>
-<b class="fc">&nbsp;                    val actualizada = dto.aEntity(localId = local.localId, ahora = reloj())</b>
+<b class="fc">&nbsp;                    val actualizada = dto.aEntity(localId = local.localId, ahora = reloj(), idClienteLocal = local.idCliente)</b>
 <b class="fc">&nbsp;                    if (actualizada != local) solicitudDao.actualizar(actualizada)</b>
 &nbsp;                }
 &nbsp;                else -&gt; Unit
@@ -1117,7 +1156,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-27 01:01</div>
+    <div style="float:right;">generated on 2026-11-27 03:12</div>
 </div>
 </body>
 </html>

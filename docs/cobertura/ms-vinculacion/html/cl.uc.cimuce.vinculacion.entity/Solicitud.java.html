@@ -11,14 +11,19 @@ import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 /** Solicitud de contacto enviada desde la pestaña Contacto de la app. */
 @Entity
-@Table(name = &quot;solicitud&quot;, indexes = @Index(name = &quot;ix_solicitud_dispositivo&quot;, columnList = &quot;dispositivo_id&quot;))
-<span class="fc" id="L21">public class Solicitud {</span>
+@Table(name = &quot;solicitud&quot;,
+        indexes = @Index(name = &quot;ix_solicitud_dispositivo&quot;, columnList = &quot;dispositivo_id&quot;),
+        // Idempotencia: un mismo idCliente crea una sola solicitud por dispositivo (los NULL no chocan entre si).
+        uniqueConstraints = @UniqueConstraint(name = &quot;uk_solicitud_dispositivo_cliente&quot;,
+                columnNames = {&quot;dispositivo_id&quot;, &quot;id_cliente&quot;}))
+<span class="fc" id="L26">public class Solicitud {</span>
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,12 +50,16 @@ import java.time.temporal.ChronoUnit;
     @Column(name = &quot;id_proyecto&quot;)
     private Long idProyecto;
 
-<span class="fc" id="L48">    @Enumerated(EnumType.STRING)</span>
+<span class="fc" id="L53">    @Enumerated(EnumType.STRING)</span>
     @Column(nullable = false, length = 20)
     private EstadoSolicitud estado = EstadoSolicitud.PENDIENTE;
 
     @Column(name = &quot;dispositivo_id&quot;, nullable = false, length = 36)
     private String dispositivoId;
+
+    /** UUID generado por la app al crear la fila local; opcional (clientes antiguos no lo envían). */
+    @Column(name = &quot;id_cliente&quot;, length = 36, updatable = false)
+    private String idCliente;
 
     @Column(name = &quot;fecha_creacion&quot;, nullable = false, updatable = false)
     private Instant fechaCreacion;
@@ -60,105 +69,113 @@ import java.time.temporal.ChronoUnit;
 
     @PrePersist
     void alCrear() {
-<span class="fc" id="L63">        Instant ahora = Instant.now().truncatedTo(ChronoUnit.MILLIS);</span>
-<span class="fc" id="L64">        fechaCreacion = ahora;</span>
-<span class="fc" id="L65">        fechaActualizacion = ahora;</span>
-<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (estado == null) {</span>
-<span class="nc" id="L67">            estado = EstadoSolicitud.PENDIENTE;</span>
+<span class="fc" id="L72">        Instant ahora = Instant.now().truncatedTo(ChronoUnit.MILLIS);</span>
+<span class="fc" id="L73">        fechaCreacion = ahora;</span>
+<span class="fc" id="L74">        fechaActualizacion = ahora;</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">        if (estado == null) {</span>
+<span class="nc" id="L76">            estado = EstadoSolicitud.PENDIENTE;</span>
         }
-<span class="fc" id="L69">    }</span>
+<span class="fc" id="L78">    }</span>
 
     @PreUpdate
     void alActualizar() {
-<span class="fc" id="L73">        fechaActualizacion = Instant.now().truncatedTo(ChronoUnit.MILLIS);</span>
-<span class="fc" id="L74">    }</span>
+<span class="fc" id="L82">        fechaActualizacion = Instant.now().truncatedTo(ChronoUnit.MILLIS);</span>
+<span class="fc" id="L83">    }</span>
 
     public Long getIdSolicitud() {
-<span class="fc" id="L77">        return idSolicitud;</span>
+<span class="fc" id="L86">        return idSolicitud;</span>
     }
 
     public void setIdSolicitud(Long idSolicitud) {
-<span class="fc" id="L81">        this.idSolicitud = idSolicitud;</span>
-<span class="fc" id="L82">    }</span>
+<span class="fc" id="L90">        this.idSolicitud = idSolicitud;</span>
+<span class="fc" id="L91">    }</span>
 
     public String getNombre() {
-<span class="fc" id="L85">        return nombre;</span>
+<span class="fc" id="L94">        return nombre;</span>
     }
 
     public void setNombre(String nombre) {
-<span class="fc" id="L89">        this.nombre = nombre;</span>
-<span class="fc" id="L90">    }</span>
+<span class="fc" id="L98">        this.nombre = nombre;</span>
+<span class="fc" id="L99">    }</span>
 
     public String getOrganizacion() {
-<span class="fc" id="L93">        return organizacion;</span>
+<span class="fc" id="L102">        return organizacion;</span>
     }
 
     public void setOrganizacion(String organizacion) {
-<span class="fc" id="L97">        this.organizacion = organizacion;</span>
-<span class="fc" id="L98">    }</span>
+<span class="fc" id="L106">        this.organizacion = organizacion;</span>
+<span class="fc" id="L107">    }</span>
 
     public String getEmail() {
-<span class="fc" id="L101">        return email;</span>
+<span class="fc" id="L110">        return email;</span>
     }
 
     public void setEmail(String email) {
-<span class="fc" id="L105">        this.email = email;</span>
-<span class="fc" id="L106">    }</span>
+<span class="fc" id="L114">        this.email = email;</span>
+<span class="fc" id="L115">    }</span>
 
     public PerfilUsuario getPerfil() {
-<span class="fc" id="L109">        return perfil;</span>
+<span class="fc" id="L118">        return perfil;</span>
     }
 
     public void setPerfil(PerfilUsuario perfil) {
-<span class="fc" id="L113">        this.perfil = perfil;</span>
-<span class="fc" id="L114">    }</span>
+<span class="fc" id="L122">        this.perfil = perfil;</span>
+<span class="fc" id="L123">    }</span>
 
     public String getMensaje() {
-<span class="fc" id="L117">        return mensaje;</span>
+<span class="fc" id="L126">        return mensaje;</span>
     }
 
     public void setMensaje(String mensaje) {
-<span class="fc" id="L121">        this.mensaje = mensaje;</span>
-<span class="fc" id="L122">    }</span>
+<span class="fc" id="L130">        this.mensaje = mensaje;</span>
+<span class="fc" id="L131">    }</span>
 
     public Long getIdProyecto() {
-<span class="fc" id="L125">        return idProyecto;</span>
+<span class="fc" id="L134">        return idProyecto;</span>
     }
 
     public void setIdProyecto(Long idProyecto) {
-<span class="fc" id="L129">        this.idProyecto = idProyecto;</span>
-<span class="fc" id="L130">    }</span>
+<span class="fc" id="L138">        this.idProyecto = idProyecto;</span>
+<span class="fc" id="L139">    }</span>
 
     public EstadoSolicitud getEstado() {
-<span class="fc" id="L133">        return estado;</span>
+<span class="fc" id="L142">        return estado;</span>
     }
 
     public void setEstado(EstadoSolicitud estado) {
-<span class="fc" id="L137">        this.estado = estado;</span>
-<span class="fc" id="L138">    }</span>
+<span class="fc" id="L146">        this.estado = estado;</span>
+<span class="fc" id="L147">    }</span>
 
     public String getDispositivoId() {
-<span class="fc" id="L141">        return dispositivoId;</span>
+<span class="fc" id="L150">        return dispositivoId;</span>
     }
 
     public void setDispositivoId(String dispositivoId) {
-<span class="fc" id="L145">        this.dispositivoId = dispositivoId;</span>
-<span class="fc" id="L146">    }</span>
+<span class="fc" id="L154">        this.dispositivoId = dispositivoId;</span>
+<span class="fc" id="L155">    }</span>
+
+    public String getIdCliente() {
+<span class="fc" id="L158">        return idCliente;</span>
+    }
+
+    public void setIdCliente(String idCliente) {
+<span class="fc" id="L162">        this.idCliente = idCliente;</span>
+<span class="fc" id="L163">    }</span>
 
     public Instant getFechaCreacion() {
-<span class="fc" id="L149">        return fechaCreacion;</span>
+<span class="fc" id="L166">        return fechaCreacion;</span>
     }
 
     public void setFechaCreacion(Instant fechaCreacion) {
-<span class="fc" id="L153">        this.fechaCreacion = fechaCreacion;</span>
-<span class="fc" id="L154">    }</span>
+<span class="fc" id="L170">        this.fechaCreacion = fechaCreacion;</span>
+<span class="fc" id="L171">    }</span>
 
     public Instant getFechaActualizacion() {
-<span class="fc" id="L157">        return fechaActualizacion;</span>
+<span class="fc" id="L174">        return fechaActualizacion;</span>
     }
 
     public void setFechaActualizacion(Instant fechaActualizacion) {
-<span class="fc" id="L161">        this.fechaActualizacion = fechaActualizacion;</span>
-<span class="fc" id="L162">    }</span>
+<span class="fc" id="L178">        this.fechaActualizacion = fechaActualizacion;</span>
+<span class="fc" id="L179">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

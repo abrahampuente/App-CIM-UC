@@ -68,18 +68,18 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </td>
 <td class="coverageStat">
   <span class="percent">
-    96.2%
+    100%
   </span>
   <span class="absValue">
-    (25/26)
+    (28/28)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    100%
+    97.4%
   </span>
   <span class="absValue">
-    (33/33)
+    (37/38)
   </span>
 </td>
 <td class="coverageStat">
@@ -115,8 +115,15 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;fun instanteAMillis(iso: String?, respaldo: Long): Long =
 <b class="fc">&nbsp;    iso?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: respaldo</b>
 &nbsp;
-&nbsp;/** Solicitud del servidor → fila local sincronizada (conserva el localId si ya existía). */
-<b class="fc">&nbsp;fun SolicitudDto.aEntity(localId: Long = 0, ahora: Long = System.currentTimeMillis()) = SolicitudEntity(</b>
+&nbsp;/**
+&nbsp; * Solicitud del servidor → fila local sincronizada (conserva el localId si ya existía y, si el servidor no la
+&nbsp; * conoce, el idCliente local).
+&nbsp; */
+&nbsp;fun SolicitudDto.aEntity(
+<b class="fc">&nbsp;    localId: Long = 0,</b>
+<b class="nc">&nbsp;    ahora: Long = System.currentTimeMillis(),</b>
+<b class="fc">&nbsp;    idClienteLocal: String? = null</b>
+<b class="fc">&nbsp;) = SolicitudEntity(</b>
 <b class="fc">&nbsp;    localId = localId,</b>
 <b class="fc">&nbsp;    remoteId = idSolicitud,</b>
 <b class="fc">&nbsp;    nombre = nombre,</b>
@@ -124,12 +131,13 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <b class="fc">&nbsp;    email = email,</b>
 <b class="fc">&nbsp;    perfil = PerfilUsuario.entries.find { it.name == perfil } ?: PerfilUsuario.EMPRESA,</b>
 <b class="fc">&nbsp;    mensaje = mensaje,</b>
-<b class="pc">&nbsp;    idProyecto = idProyecto?.toInt(),</b>
+<b class="fc">&nbsp;    idProyecto = idProyecto?.toInt(),</b>
 <b class="fc">&nbsp;    estado = EstadoSolicitud.entries.find { it.name == estado } ?: EstadoSolicitud.PENDIENTE,</b>
 <b class="fc">&nbsp;    dispositivoId = dispositivoId,</b>
 <b class="fc">&nbsp;    fechaCreacion = instanteAMillis(fechaCreacion, ahora),</b>
 <b class="fc">&nbsp;    fechaActualizacion = instanteAMillis(fechaActualizacion, ahora),</b>
-<b class="fc">&nbsp;    estadoSync = EstadoSyncSolicitud.SINCRONIZADO</b>
+<b class="fc">&nbsp;    estadoSync = EstadoSyncSolicitud.SINCRONIZADO,</b>
+<b class="fc">&nbsp;    idCliente = idCliente ?: idClienteLocal</b>
 &nbsp;)
 &nbsp;
 <b class="fc">&nbsp;fun SolicitudEntity.aRequest(enviarEstado: Boolean) = SolicitudRequestDto(</b>
@@ -140,7 +148,8 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <b class="fc">&nbsp;    mensaje = mensaje,</b>
 <b class="fc">&nbsp;    idProyecto = idProyecto?.toLong(),</b>
 <b class="fc">&nbsp;    estado = if (enviarEstado) estado.name else null,</b>
-<b class="fc">&nbsp;    dispositivoId = dispositivoId</b>
+<b class="fc">&nbsp;    dispositivoId = dispositivoId,</b>
+<b class="fc">&nbsp;    idCliente = idCliente</b>
 &nbsp;)
 &nbsp;
 <b class="fc">&nbsp;fun SolicitudEntity.aDominio() = Solicitud(</b>
@@ -176,7 +185,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-27 01:01</div>
+    <div style="float:right;">generated on 2026-11-27 03:12</div>
 </div>
 </body>
 </html>

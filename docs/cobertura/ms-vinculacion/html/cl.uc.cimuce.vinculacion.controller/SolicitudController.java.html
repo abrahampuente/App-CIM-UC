@@ -6,9 +6,11 @@ import cl.uc.cimuce.vinculacion.dto.SolicitudResponse;
 import cl.uc.cimuce.vinculacion.entity.Formatos;
 import cl.uc.cimuce.vinculacion.service.SolicitudService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,48 +33,63 @@ public class SolicitudController {
 
     private final SolicitudService service;
 
-<span class="fc" id="L34">    public SolicitudController(SolicitudService service) {</span>
-<span class="fc" id="L35">        this.service = service;</span>
-<span class="fc" id="L36">    }</span>
+<span class="fc" id="L36">    public SolicitudController(SolicitudService service) {</span>
+<span class="fc" id="L37">        this.service = service;</span>
+<span class="fc" id="L38">    }</span>
 
     @PostMapping
-    @Operation(summary = &quot;Crea una solicitud (estado PENDIENTE por defecto). Valida idProyecto contra ms-catalogo&quot;)
+    @Operation(summary = &quot;Crea una solicitud (estado PENDIENTE por defecto). Valida idProyecto contra ms-catalogo. &quot;
+            + &quot;Idempotente con idCliente: si ya existe la misma (dispositivoId, idCliente) responde 200 con la existente&quot;)
+    @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Solicitud creada&quot;)
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Ya existía una solicitud con ese idCliente para el dispositivo (reintento)&quot;)
     public ResponseEntity&lt;SolicitudResponse&gt; crear(@Valid @RequestBody SolicitudRequest request) {
-<span class="fc" id="L41">        SolicitudResponse creada = service.crear(request);</span>
-<span class="fc" id="L42">        return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest()</span>
-<span class="fc" id="L43">                .path(&quot;/{id}&quot;).buildAndExpand(creada.idSolicitud()).toUri()).body(creada);</span>
+        SolicitudService.Creacion resultado;
+        try {
+<span class="fc" id="L48">            resultado = service.crearIdempotente(request);</span>
+<span class="fc" id="L49">        } catch (DataIntegrityViolationException e) {</span>
+            // Carrera: dos POST con el mismo idCliente llegaron a la vez y el segundo chocó con el índice único.
+<span class="fc" id="L51">            resultado = service.buscarPorCliente(request.dispositivoId(), request.idCliente())</span>
+<span class="fc" id="L52">                    .map(existente -&gt; new SolicitudService.Creacion(existente, false))</span>
+<span class="fc" id="L53">                    .orElseThrow(() -&gt; e);</span>
+<span class="fc" id="L54">        }</span>
+<span class="fc" id="L55">        SolicitudResponse solicitud = resultado.solicitud();</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (!resultado.nueva()) {</span>
+<span class="fc" id="L57">            return ResponseEntity.ok(solicitud);</span>
+        }
+<span class="fc" id="L59">        return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest()</span>
+<span class="fc" id="L60">                .path(&quot;/{id}&quot;).buildAndExpand(solicitud.idSolicitud()).toUri()).body(solicitud);</span>
     }
 
     @GetMapping
     @Operation(summary = &quot;Solicitudes de un dispositivo, de la más reciente a la más antigua&quot;)
     public List&lt;SolicitudResponse&gt; listar(
             @RequestParam @Pattern(regexp = Formatos.REGEX_UUID, message = Formatos.MENSAJE_UUID) String dispositivoId) {
-<span class="fc" id="L50">        return service.listarPorDispositivo(dispositivoId);</span>
+<span class="fc" id="L67">        return service.listarPorDispositivo(dispositivoId);</span>
     }
 
     @GetMapping(&quot;/{id}&quot;)
     @Operation(summary = &quot;Obtiene una solicitud&quot;)
     public SolicitudResponse obtener(@PathVariable Long id) {
-<span class="fc" id="L56">        return service.obtener(id);</span>
+<span class="fc" id="L73">        return service.obtener(id);</span>
     }
 
     @PutMapping(&quot;/{id}&quot;)
     @Operation(summary = &quot;Reemplaza los datos de una solicitud (409 si ya está RESPONDIDA)&quot;)
     public SolicitudResponse actualizar(@PathVariable Long id, @Valid @RequestBody SolicitudRequest request) {
-<span class="fc" id="L62">        return service.actualizar(id, request);</span>
+<span class="fc" id="L79">        return service.actualizar(id, request);</span>
     }
 
     @PatchMapping(&quot;/{id}/estado&quot;)
     @Operation(summary = &quot;Cambia solo el estado (409 si ya está RESPONDIDA)&quot;)
     public SolicitudResponse cambiarEstado(@PathVariable Long id, @Valid @RequestBody EstadoRequest request) {
-<span class="fc" id="L68">        return service.cambiarEstado(id, request.estado());</span>
+<span class="fc" id="L85">        return service.cambiarEstado(id, request.estado());</span>
     }
 
     @DeleteMapping(&quot;/{id}&quot;)
     @Operation(summary = &quot;Elimina una solicitud (204)&quot;)
     public ResponseEntity&lt;Void&gt; eliminar(@PathVariable Long id) {
-<span class="fc" id="L74">        service.eliminar(id);</span>
-<span class="fc" id="L75">        return ResponseEntity.noContent().build();</span>
+<span class="fc" id="L91">        service.eliminar(id);</span>
+<span class="fc" id="L92">        return ResponseEntity.noContent().build();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

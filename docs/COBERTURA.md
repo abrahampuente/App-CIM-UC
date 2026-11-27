@@ -1,6 +1,6 @@
 # Reporte de cobertura y pruebas — CIM UC Explora (Fase 7B, IE 3.2.1)
 
-Generado el 2026-11-27. Los reportes completos (HTML navegable + XML) están en:
+Generado el 2026-11-27 (reportes regenerados al cierre de la Fase 8). Los reportes completos (HTML navegable + XML) están en:
 
 | Módulo | HTML | XML |
 |---|---|---|
@@ -12,12 +12,14 @@ Generado el 2026-11-27. Los reportes completos (HTML navegable + XML) están en:
 
 | Módulo | Tests | Líneas antes | Líneas después | Ramas antes | Ramas después | Regla (falla el build si no se cumple) |
 |---|---|---|---|---|---|---|
-| App Android (lógica filtrada) | **187** JVM + **3** instrumentados (antes 94 + 2) | 76,8 % | **98,6 %** (1439/1459) | 64,2 % | **87,8 %** (548/624) | Kover: ≥ 80 % de líneas (`koverVerifyDebug`, corre con `./gradlew check`) |
-| ms-catalogo | **67** | 94,6 % | **94,6 %** (371/392) | 94,4 % | **94,4 %** (68/72) | JaCoCo: ≥ 85 % de líneas en `service` y en el módulo; ≥ 80 % de ramas en el módulo (antes ≥ 80 % solo en `service`) |
-| ms-vinculacion | **59** | 95,9 % | **95,9 %** (279/291) | 96,2 % | **96,2 %** (25/26) | Ídem |
+| App Android (lógica filtrada) | **192** JVM + **4** instrumentados (antes 94 + 2) | 76,8 % | **98,6 %** (1460/1481) | 64,2 % | **87,8 %** (571/650) | Kover: ≥ 80 % de líneas (`koverVerifyDebug`, corre con `./gradlew check`) |
+| ms-catalogo | **68** | 94,6 % | **94,5 %** (394/417) | 94,4 % | **93,0 %** (80/86) | JaCoCo: ≥ 85 % de líneas en `service` y en el módulo; ≥ 80 % de ramas en el módulo (antes ≥ 80 % solo en `service`) |
+| ms-vinculacion | **68** | 95,9 % | **96,5 %** (327/339) | 96,2 % | **94,0 %** (47/50) | Ídem |
 
 La capa `service` tiene 100 % de líneas en los dos microservicios (97,8 % y 100 % de ramas).
-Total: **316 tests unitarios** (187 + 67 + 59) y **3 instrumentados**, todos en verde.
+Total: **328 tests unitarios** (192 + 68 + 68) y **4 instrumentados**, todos en verde.
+
+> Actualizado en la Fase 8: idempotencia (`idCliente`), migración Room v3 y documentación OpenAPI de errores. La columna "antes" es la línea base de la Fase 7; la tabla por paquete de más abajo es de la Fase 7.
 
 ### App: cobertura por paquete
 

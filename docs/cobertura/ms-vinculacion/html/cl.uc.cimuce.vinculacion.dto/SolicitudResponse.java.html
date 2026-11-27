@@ -16,7 +16,9 @@ import java.time.Instant;
         EstadoSolicitud estado,
         String dispositivoId,
         Instant fechaCreacion,
-        Instant fechaActualizacion
+        Instant fechaActualizacion,
+        /** Clave de idempotencia con que se creó (null si el cliente no la envió). */
+        String idCliente
 ) {
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

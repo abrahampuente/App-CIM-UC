@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @Transactional(readOnly = true)
@@ -21,74 +22,101 @@ public class SolicitudService {
     private final SolicitudRepository repository;
     private final ProyectoVerificador verificador;
 
-<span class="fc" id="L24">    public SolicitudService(SolicitudRepository repository, ProyectoVerificador verificador) {</span>
-<span class="fc" id="L25">        this.repository = repository;</span>
-<span class="fc" id="L26">        this.verificador = verificador;</span>
-<span class="fc" id="L27">    }</span>
+<span class="fc" id="L25">    public SolicitudService(SolicitudRepository repository, ProyectoVerificador verificador) {</span>
+<span class="fc" id="L26">        this.repository = repository;</span>
+<span class="fc" id="L27">        this.verificador = verificador;</span>
+<span class="fc" id="L28">    }</span>
 
     public List&lt;SolicitudResponse&gt; listarPorDispositivo(String dispositivoId) {
-<span class="fc" id="L30">        return repository.findByDispositivoIdOrderByFechaCreacionDescIdSolicitudDesc(Dispositivo.normalizar(dispositivoId))</span>
-<span class="fc" id="L31">                .stream().map(VinculacionMapper::toResponse).toList();</span>
+<span class="fc" id="L31">        return repository.findByDispositivoIdOrderByFechaCreacionDescIdSolicitudDesc(Dispositivo.normalizar(dispositivoId))</span>
+<span class="fc" id="L32">                .stream().map(VinculacionMapper::toResponse).toList();</span>
     }
 
     public SolicitudResponse obtener(Long id) {
-<span class="fc" id="L35">        return VinculacionMapper.toResponse(buscar(id));</span>
+<span class="fc" id="L36">        return VinculacionMapper.toResponse(buscar(id));</span>
+    }
+
+    /** Resultado de un POST: la solicitud y si se creó ahora (201) o ya existía con el mismo idCliente (200). */
+<span class="fc" id="L40">    public record Creacion(SolicitudResponse solicitud, boolean nueva) {</span>
+    }
+
+    /**
+     * POST idempotente: si el cliente envía idCliente y ya existe una solicitud con el mismo (dispositivoId, idCliente),
+     * se devuelve esa sin volver a consultar el catálogo. Sin idCliente se comporta como antes.
+     */
+    @Transactional
+    public Creacion crearIdempotente(SolicitudRequest request) {
+<span class="fc" id="L49">        return buscarPorCliente(request.dispositivoId(), request.idCliente())</span>
+<span class="fc" id="L50">                .map(existente -&gt; new Creacion(existente, false))</span>
+<span class="fc" id="L51">                .orElseGet(() -&gt; new Creacion(crear(request), true));</span>
+    }
+
+    /** Solicitud ya creada con esta clave de idempotencia (vacío si idCliente es null). */
+    public Optional&lt;SolicitudResponse&gt; buscarPorCliente(String dispositivoId, String idCliente) {
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (idCliente == null) {</span>
+<span class="fc" id="L57">            return Optional.empty();</span>
+        }
+<span class="fc" id="L59">        return repository.findByDispositivoIdAndIdCliente(Dispositivo.normalizar(dispositivoId), Dispositivo.normalizar(idCliente))</span>
+<span class="fc" id="L60">                .map(VinculacionMapper::toResponse);</span>
     }
 
     @Transactional
     public SolicitudResponse crear(SolicitudRequest request) {
-<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (request.idProyecto() != null) {</span>
-<span class="fc" id="L41">            verificador.exigirProyecto(request.idProyecto());</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (request.idProyecto() != null) {</span>
+<span class="fc" id="L66">            verificador.exigirProyecto(request.idProyecto());</span>
         }
-<span class="fc" id="L43">        Solicitud solicitud = new Solicitud();</span>
-<span class="fc" id="L44">        VinculacionMapper.copiarDatos(request, solicitud);</span>
-<span class="fc" id="L45">        solicitud.setDispositivoId(Dispositivo.normalizar(request.dispositivoId()));</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">        solicitud.setEstado(request.estado() == null ? EstadoSolicitud.PENDIENTE : EstadoSolicitud.valueOf(request.estado()));</span>
-<span class="fc" id="L47">        return VinculacionMapper.toResponse(repository.save(solicitud));</span>
+<span class="fc" id="L68">        Solicitud solicitud = new Solicitud();</span>
+<span class="fc" id="L69">        VinculacionMapper.copiarDatos(request, solicitud);</span>
+<span class="fc" id="L70">        solicitud.setDispositivoId(Dispositivo.normalizar(request.dispositivoId()));</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (request.idCliente() != null) {</span>
+<span class="fc" id="L72">            solicitud.setIdCliente(Dispositivo.normalizar(request.idCliente()));</span>
+        }
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        solicitud.setEstado(request.estado() == null ? EstadoSolicitud.PENDIENTE : EstadoSolicitud.valueOf(request.estado()));</span>
+<span class="fc" id="L75">        return VinculacionMapper.toResponse(repository.save(solicitud));</span>
     }
 
     /** Reemplaza los datos editables. El dispositivoId de origen no cambia; el estado se conserva si se omite. */
     @Transactional
     public SolicitudResponse actualizar(Long id, SolicitudRequest request) {
-<span class="fc" id="L53">        Solicitud solicitud = buscar(id);</span>
-<span class="fc" id="L54">        exigirEditable(solicitud);</span>
-<span class="fc bfc" id="L55" title="All 4 branches covered.">        if (request.idProyecto() != null &amp;&amp; !Objects.equals(request.idProyecto(), solicitud.getIdProyecto())) {</span>
-<span class="fc" id="L56">            verificador.exigirProyecto(request.idProyecto());</span>
+<span class="fc" id="L81">        Solicitud solicitud = buscar(id);</span>
+<span class="fc" id="L82">        exigirEditable(solicitud);</span>
+<span class="fc bfc" id="L83" title="All 4 branches covered.">        if (request.idProyecto() != null &amp;&amp; !Objects.equals(request.idProyecto(), solicitud.getIdProyecto())) {</span>
+<span class="fc" id="L84">            verificador.exigirProyecto(request.idProyecto());</span>
         }
-<span class="fc" id="L58">        VinculacionMapper.copiarDatos(request, solicitud);</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (request.estado() != null) {</span>
-<span class="fc" id="L60">            solicitud.setEstado(EstadoSolicitud.valueOf(request.estado()));</span>
+<span class="fc" id="L86">        VinculacionMapper.copiarDatos(request, solicitud);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (request.estado() != null) {</span>
+<span class="fc" id="L88">            solicitud.setEstado(EstadoSolicitud.valueOf(request.estado()));</span>
         }
-<span class="fc" id="L62">        return VinculacionMapper.toResponse(repository.saveAndFlush(solicitud));</span>
+<span class="fc" id="L90">        return VinculacionMapper.toResponse(repository.saveAndFlush(solicitud));</span>
     }
 
     @Transactional
     public SolicitudResponse cambiarEstado(Long id, String estado) {
-<span class="fc" id="L67">        Solicitud solicitud = buscar(id);</span>
-<span class="fc" id="L68">        EstadoSolicitud nuevo = EstadoSolicitud.valueOf(estado);</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (solicitud.getEstado() == nuevo) {</span>
-<span class="fc" id="L70">            return VinculacionMapper.toResponse(solicitud);</span>
+<span class="fc" id="L95">        Solicitud solicitud = buscar(id);</span>
+<span class="fc" id="L96">        EstadoSolicitud nuevo = EstadoSolicitud.valueOf(estado);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (solicitud.getEstado() == nuevo) {</span>
+<span class="fc" id="L98">            return VinculacionMapper.toResponse(solicitud);</span>
         }
-<span class="fc" id="L72">        exigirEditable(solicitud);</span>
-<span class="fc" id="L73">        solicitud.setEstado(nuevo);</span>
-<span class="fc" id="L74">        return VinculacionMapper.toResponse(repository.saveAndFlush(solicitud));</span>
+<span class="fc" id="L100">        exigirEditable(solicitud);</span>
+<span class="fc" id="L101">        solicitud.setEstado(nuevo);</span>
+<span class="fc" id="L102">        return VinculacionMapper.toResponse(repository.saveAndFlush(solicitud));</span>
     }
 
     @Transactional
     public void eliminar(Long id) {
-<span class="fc" id="L79">        repository.delete(buscar(id));</span>
-<span class="fc" id="L80">    }</span>
+<span class="fc" id="L107">        repository.delete(buscar(id));</span>
+<span class="fc" id="L108">    }</span>
 
     private Solicitud buscar(Long id) {
-<span class="fc" id="L83">        return repository.findById(id)</span>
-<span class="fc" id="L84">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(&quot;No existe una solicitud con id &quot; + id));</span>
+<span class="fc" id="L111">        return repository.findById(id)</span>
+<span class="fc" id="L112">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(&quot;No existe una solicitud con id &quot; + id));</span>
     }
 
     private static void exigirEditable(Solicitud solicitud) {
-<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (solicitud.getEstado() == EstadoSolicitud.RESPONDIDA) {</span>
-<span class="fc" id="L89">            throw new ConflictoException(&quot;La solicitud &quot; + solicitud.getIdSolicitud()</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        if (solicitud.getEstado() == EstadoSolicitud.RESPONDIDA) {</span>
+<span class="fc" id="L117">            throw new ConflictoException(&quot;La solicitud &quot; + solicitud.getIdSolicitud()</span>
                     + &quot; ya fue RESPONDIDA y no se puede editar&quot;);
         }
-<span class="fc" id="L92">    }</span>
+<span class="fc" id="L120">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

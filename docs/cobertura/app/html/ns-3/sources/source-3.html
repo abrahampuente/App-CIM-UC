@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > SolicitudDao</title>
+  <title>app Coverage Report > FavoritoDao</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,7 +22,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     <a href="../index.html">cl.uc.cimuce.data.local.dao</a>
 </div>
 
-<h1>Coverage Summary for Class: SolicitudDao (cl.uc.cimuce.data.local.dao)</h1>
+<h1>Coverage Summary for Class: FavoritoDao (cl.uc.cimuce.data.local.dao)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -33,7 +33,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">SolicitudDao</td>
+  <td class="name">FavoritoDao</td>
     <td class="coverageStat"/>
 </tr>
 
@@ -47,41 +47,36 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.local.dao
 &nbsp;
 &nbsp;import androidx.room.Dao
-&nbsp;import androidx.room.Insert
 &nbsp;import androidx.room.Query
-&nbsp;import androidx.room.Update
-&nbsp;import cl.uc.cimuce.data.local.entity.SolicitudEntity
+&nbsp;import androidx.room.Upsert
+&nbsp;import cl.uc.cimuce.data.local.entity.EstadoSyncFavorito
+&nbsp;import cl.uc.cimuce.data.local.entity.FavoritoEntity
 &nbsp;import kotlinx.coroutines.flow.Flow
 &nbsp;
 &nbsp;@Dao
-&nbsp;interface SolicitudDao {
+&nbsp;interface FavoritoDao {
 &nbsp;
-&nbsp;    @Query(&quot;SELECT * FROM solicitud WHERE estadoSync != &#39;PENDIENTE_ELIMINAR&#39; ORDER BY fechaCreacion DESC, localId DESC&quot;)
-&nbsp;    fun observarVisibles(): Flow&lt;List&lt;SolicitudEntity&gt;&gt;
+&nbsp;    /** Favoritos visibles (los PENDIENTE_ELIMINAR ya no se muestran), del más reciente al más antiguo. */
+&nbsp;    @Query(&quot;SELECT * FROM favorito WHERE estadoSync != &#39;PENDIENTE_ELIMINAR&#39; ORDER BY fechaCreacion DESC, idProyecto DESC&quot;)
+&nbsp;    fun observarVisibles(): Flow&lt;List&lt;FavoritoEntity&gt;&gt;
 &nbsp;
-&nbsp;    @Query(&quot;SELECT * FROM solicitud WHERE localId = :localId&quot;)
-&nbsp;    fun observarPorLocalId(localId: Long): Flow&lt;SolicitudEntity?&gt;
+&nbsp;    @Query(&quot;SELECT * FROM favorito WHERE idProyecto = :idProyecto&quot;)
+&nbsp;    suspend fun obtener(idProyecto: Int): FavoritoEntity?
 &nbsp;
-&nbsp;    @Query(&quot;SELECT * FROM solicitud WHERE localId = :localId&quot;)
-&nbsp;    suspend fun obtener(localId: Long): SolicitudEntity?
+&nbsp;    @Query(&quot;SELECT * FROM favorito WHERE estadoSync != &#39;SINCRONIZADO&#39;&quot;)
+&nbsp;    suspend fun pendientes(): List&lt;FavoritoEntity&gt;
 &nbsp;
-&nbsp;    @Query(&quot;SELECT * FROM solicitud WHERE estadoSync != &#39;SINCRONIZADO&#39; ORDER BY localId&quot;)
-&nbsp;    suspend fun pendientes(): List&lt;SolicitudEntity&gt;
+&nbsp;    @Query(&quot;UPDATE favorito SET estadoSync = :estado WHERE idProyecto = :idProyecto&quot;)
+&nbsp;    suspend fun cambiarEstado(idProyecto: Int, estado: EstadoSyncFavorito)
 &nbsp;
-&nbsp;    @Query(&quot;SELECT * FROM solicitud&quot;)
-&nbsp;    suspend fun todas(): List&lt;SolicitudEntity&gt;
+&nbsp;    @Query(&quot;SELECT * FROM favorito&quot;)
+&nbsp;    suspend fun todos(): List&lt;FavoritoEntity&gt;
 &nbsp;
-&nbsp;    @Insert
-&nbsp;    suspend fun insertar(solicitud: SolicitudEntity): Long
+&nbsp;    @Upsert
+&nbsp;    suspend fun guardar(favorito: FavoritoEntity)
 &nbsp;
-&nbsp;    @Insert
-&nbsp;    suspend fun insertarTodas(solicitudes: List&lt;SolicitudEntity&gt;)
-&nbsp;
-&nbsp;    @Update
-&nbsp;    suspend fun actualizar(solicitud: SolicitudEntity)
-&nbsp;
-&nbsp;    @Query(&quot;DELETE FROM solicitud WHERE localId = :localId&quot;)
-&nbsp;    suspend fun eliminar(localId: Long)
+&nbsp;    @Query(&quot;DELETE FROM favorito WHERE idProyecto = :idProyecto&quot;)
+&nbsp;    suspend fun eliminar(idProyecto: Int)
 &nbsp;}
 </code>
 </pre>
@@ -106,7 +101,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-27 01:01</div>
+    <div style="float:right;">generated on 2026-11-27 03:12</div>
 </div>
 </body>
 </html>

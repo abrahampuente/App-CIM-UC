@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > CacheClima</title>
+  <title>app Coverage Report > ClimaRepository</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,7 +22,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     <a href="../index.html">cl.uc.cimuce.data.clima</a>
 </div>
 
-<h1>Coverage Summary for Class: CacheClima (cl.uc.cimuce.data.clima)</h1>
+<h1>Coverage Summary for Class: ClimaRepository (cl.uc.cimuce.data.clima)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -33,7 +33,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">CacheClima</td>
+  <td class="name">ClimaRepository</td>
     <td class="coverageStat"/>
 </tr>
 
@@ -46,65 +46,81 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.clima
 &nbsp;
-&nbsp;import android.content.Context
-&nbsp;import androidx.datastore.core.DataStore
-&nbsp;import androidx.datastore.preferences.core.Preferences
-&nbsp;import androidx.datastore.preferences.core.edit
-&nbsp;import androidx.datastore.preferences.core.emptyPreferences
-&nbsp;import androidx.datastore.preferences.core.longPreferencesKey
-&nbsp;import androidx.datastore.preferences.core.stringPreferencesKey
-&nbsp;import androidx.datastore.preferences.preferencesDataStore
+&nbsp;import cl.uc.cimuce.data.remote.ApiError
+&nbsp;import cl.uc.cimuce.data.remote.Resultado
+&nbsp;import cl.uc.cimuce.data.remote.TipoError
+&nbsp;import cl.uc.cimuce.data.remote.externo.OpenMeteoApi
+&nbsp;import cl.uc.cimuce.data.remote.externo.PronosticoDto
+&nbsp;import cl.uc.cimuce.data.remote.llamar
+&nbsp;import cl.uc.cimuce.domain.clima.CalculadoraHumedadMadera
 &nbsp;import cl.uc.cimuce.domain.clima.Ciudad
+&nbsp;import cl.uc.cimuce.domain.clima.ClimaMadera
+&nbsp;import cl.uc.cimuce.domain.clima.CodigosClima
+&nbsp;import cl.uc.cimuce.domain.clima.PuntoHorario
 &nbsp;import kotlinx.coroutines.flow.Flow
-&nbsp;import kotlinx.coroutines.flow.catch
-&nbsp;import kotlinx.coroutines.flow.first
-&nbsp;import kotlinx.coroutines.flow.map
-&nbsp;import java.io.IOException
+&nbsp;import kotlinx.serialization.json.Json
 &nbsp;
-&nbsp;/** Última respuesta de Open-Meteo de una ciudad (JSON tal cual) y cuándo se descargó. */
-&nbsp;data class PronosticoGuardado(val json: String, val descargadoEn: Long)
-&nbsp;
-&nbsp;/** Caché del clima, separado de Room y de los datos de los microservicios. */
-&nbsp;interface CacheClima {
+&nbsp;/** Condiciones para la madera desde Open-Meteo, con caché propio para trabajar sin conexión. */
+&nbsp;interface ClimaRepository {
+&nbsp;    /** Ciudad elegida (persiste en clima_prefs). */
 &nbsp;    val ciudad: Flow&lt;Ciudad&gt;
-&nbsp;    suspend fun guardarCiudad(ciudad: Ciudad)
-&nbsp;    suspend fun guardar(ciudad: Ciudad, pronostico: PronosticoGuardado)
-&nbsp;    suspend fun leer(ciudad: Ciudad): PronosticoGuardado?
+&nbsp;    suspend fun cambiarCiudad(ciudad: Ciudad)
+&nbsp;
+&nbsp;    /** Exito con datos frescos o, si falla la red, con el caché marcado como desactualizado. */
+&nbsp;    suspend fun obtener(ciudad: Ciudad): Resultado&lt;ClimaMadera&gt;
 &nbsp;}
 &nbsp;
-&nbsp;private val Context.climaDataStore: DataStore&lt;Preferences&gt; by preferencesDataStore(name = &quot;clima_prefs&quot;)
+&nbsp;class ClimaRepositoryImpl(
+&nbsp;    private val api: OpenMeteoApi,
+&nbsp;    private val cache: CacheClima,
+&nbsp;    private val json: Json,
+&nbsp;    private val reloj: () -&gt; Long = System::currentTimeMillis
+&nbsp;) : ClimaRepository {
 &nbsp;
-&nbsp;class CacheClimaDataStore(private val dataStore: DataStore&lt;Preferences&gt;) : CacheClima {
+&nbsp;    override val ciudad: Flow&lt;Ciudad&gt; = cache.ciudad
 &nbsp;
-&nbsp;    constructor(context: Context) : this(context.applicationContext.climaDataStore)
+&nbsp;    override suspend fun cambiarCiudad(ciudad: Ciudad) = cache.guardarCiudad(ciudad)
 &nbsp;
-&nbsp;    private val datos = dataStore.data.catch { e -&gt; if (e is IOException) emit(emptyPreferences()) else throw e }
-&nbsp;
-&nbsp;    override val ciudad: Flow&lt;Ciudad&gt; = datos.map { prefs -&gt;
-&nbsp;        prefs[CLAVE_CIUDAD]?.let { nombre -&gt; Ciudad.entries.find { it.name == nombre } } ?: Ciudad.SANTIAGO
-&nbsp;    }
-&nbsp;
-&nbsp;    override suspend fun guardarCiudad(ciudad: Ciudad) {
-&nbsp;        dataStore.edit { it[CLAVE_CIUDAD] = ciudad.name }
-&nbsp;    }
-&nbsp;
-&nbsp;    override suspend fun guardar(ciudad: Ciudad, pronostico: PronosticoGuardado) {
-&nbsp;        dataStore.edit {
-&nbsp;            it[claveJson(ciudad)] = pronostico.json
-&nbsp;            it[claveFecha(ciudad)] = pronostico.descargadoEn
+&nbsp;    override suspend fun obtener(ciudad: Ciudad): Resultado&lt;ClimaMadera&gt; =
+&nbsp;        when (val r = llamar(json) { api.pronostico(ciudad.latitud, ciudad.longitud) }) {
+&nbsp;            is Resultado.Exito -&gt; {
+&nbsp;                val ahora = reloj()
+&nbsp;                cache.guardar(ciudad, PronosticoGuardado(json.encodeToString(PronosticoDto.serializer(), r.datos), ahora))
+&nbsp;                Resultado.Exito(aClima(ciudad, r.datos, ahora, desactualizado = false))
+&nbsp;            }
+&nbsp;            is Resultado.Error -&gt; desdeCache(ciudad) ?: Resultado.Error(errorAmigable(r.error))
 &nbsp;        }
+&nbsp;
+&nbsp;    private suspend fun desdeCache(ciudad: Ciudad): Resultado&lt;ClimaMadera&gt;? {
+&nbsp;        val guardado = cache.leer(ciudad) ?: return null
+&nbsp;        val dto = runCatching { json.decodeFromString(PronosticoDto.serializer(), guardado.json) }.getOrNull() ?: return null
+&nbsp;        return Resultado.Exito(aClima(ciudad, dto, guardado.descargadoEn, desactualizado = true))
 &nbsp;    }
 &nbsp;
-&nbsp;    override suspend fun leer(ciudad: Ciudad): PronosticoGuardado? {
-&nbsp;        val prefs = datos.first()
-&nbsp;        val json = prefs[claveJson(ciudad)] ?: return null
-&nbsp;        return PronosticoGuardado(json, prefs[claveFecha(ciudad)] ?: 0L)
+&nbsp;    private fun errorAmigable(error: ApiError): ApiError = when (error.tipo) {
+&nbsp;        TipoError.SIN_CONEXION -&gt; error.copy(mensaje = &quot;Sin conexión: aún no hay datos del clima guardados&quot;)
+&nbsp;        else -&gt; error.copy(tipo = TipoError.SERVIDOR, mensaje = &quot;No pudimos obtener el clima. Intenta nuevamente.&quot;)
 &nbsp;    }
 &nbsp;
-&nbsp;    private companion object {
-&nbsp;        val CLAVE_CIUDAD = stringPreferencesKey(&quot;ciudad&quot;)
-&nbsp;        fun claveJson(c: Ciudad) = stringPreferencesKey(&quot;pronostico_${c.name}&quot;)
-&nbsp;        fun claveFecha(c: Ciudad) = longPreferencesKey(&quot;descargado_${c.name}&quot;)
+&nbsp;    private fun aClima(ciudad: Ciudad, dto: PronosticoDto, descargadoEn: Long, desactualizado: Boolean): ClimaMadera {
+&nbsp;        val actual = dto.current
+&nbsp;        val che = CalculadoraHumedadMadera.calcularCHE(actual.temperatura, actual.humedadRelativa)
+&nbsp;        val serie = dto.hourly.time.indices.mapNotNull { i -&gt;
+&nbsp;            val humedad = dto.hourly.humedadRelativa.getOrNull(i) ?: return@mapNotNull null
+&nbsp;            val temperatura = dto.hourly.temperatura.getOrNull(i) ?: return@mapNotNull null
+&nbsp;            PuntoHorario(hora = dto.hourly.time[i].substringAfter(&#39;T&#39;).take(2), humedad = humedad, temperatura = temperatura)
+&nbsp;        }
+&nbsp;        return ClimaMadera(
+&nbsp;            ciudad = ciudad,
+&nbsp;            temperatura = actual.temperatura,
+&nbsp;            humedad = actual.humedadRelativa,
+&nbsp;            che = che,
+&nbsp;            clasificacion = CalculadoraHumedadMadera.clasificar(che),
+&nbsp;            condicion = CodigosClima.describir(actual.codigoClima),
+&nbsp;            serieHoraria = serie,
+&nbsp;            actualizadoEn = descargadoEn,
+&nbsp;            desactualizado = desactualizado
+&nbsp;        )
 &nbsp;    }
 &nbsp;}
 </code>
@@ -130,7 +146,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-27 01:01</div>
+    <div style="float:right;">generated on 2026-11-27 03:12</div>
 </div>
 </body>
 </html>

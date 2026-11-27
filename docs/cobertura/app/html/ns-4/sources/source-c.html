@@ -72,7 +72,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     100%
   </span>
   <span class="absValue">
-    (15/15)
+    (16/16)
   </span>
 </td>
 <td class="coverageStat">
@@ -80,7 +80,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     100%
   </span>
   <span class="absValue">
-    (87/87)
+    (94/94)
   </span>
 </td>
 </tr>
@@ -142,7 +142,12 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;    /** Mensaje del último rechazo del servidor (400/404); null si no hay nada que corregir. (v2) */
 <b class="fc">&nbsp;    val errorSync: String? = null,</b>
 &nbsp;    /** Errores por campo del backend ({&quot;email&quot;: &quot;debe ser un email válido&quot;}). (v2) */
-<b class="fc">&nbsp;    @ColumnInfo(defaultValue = &quot;{}&quot;) val camposError: Map&lt;String, String&gt; = emptyMap()</b>
+<b class="fc">&nbsp;    @ColumnInfo(defaultValue = &quot;{}&quot;) val camposError: Map&lt;String, String&gt; = emptyMap(),</b>
+&nbsp;    /**
+&nbsp;     * Clave de idempotencia (UUID) que se genera al crear la fila y viaja en cada POST: si un timeout ocurre después
+&nbsp;     * de que el servidor guardó, el reintento recibe la misma solicitud (200) en vez de crear un duplicado. (v3)
+&nbsp;     */
+<b class="fc">&nbsp;    val idCliente: String? = null</b>
 &nbsp;)
 &nbsp;
 &nbsp;@Entity(
@@ -181,7 +186,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-27 01:01</div>
+    <div style="float:right;">generated on 2026-11-27 03:12</div>
 </div>
 </body>
 </html>
