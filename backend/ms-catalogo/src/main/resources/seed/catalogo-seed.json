@@ -1,0 +1,809 @@
+{
+  "proyectos": [
+    {
+      "idProyecto": 1,
+      "titulo": "Sistema de Uniones Mecánicas para CLT en Zonas Sísmicas",
+      "descripcionBreve": "Uniones mecánicas para paneles CLT sometidos a cargas sísmicas.",
+      "descripcionDetallada": "Investigación aplicada sobre el comportamiento de uniones mecánicas en paneles de madera contralaminada (CLT) bajo cargas sísmicas. Se desarrollaron protocolos de ensayo y especificaciones técnicas para edificios de altura media en Chile. El trabajo considera normativa nacional e internacional para asegurar su aplicabilidad.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Ingeniería Estructural",
+      "anoEjecucion": 2024,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_1",
+      "perfilesAfines": [
+        "EMPRESA",
+        "ACADEMIA"
+      ]
+    },
+    {
+      "idProyecto": 2,
+      "titulo": "Ciclo de Vida de Edificios en Madera: Huella de Carbono",
+      "descripcionBreve": "Medición del carbono incorporado en edificios de madera.",
+      "descripcionDetallada": "Se aplicó la metodología de análisis de ciclo de vida a cinco edificios de madera construidos en el centro-sur de Chile. El estudio cuantificó el carbono almacenado y las emisiones de fabricación, transporte y montaje. Los resultados se compararon con soluciones equivalentes en hormigón armado. Como producto se entregó una base de datos abierta para equipos de diseño.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Sustentabilidad",
+      "anoEjecucion": 2023,
+      "estadoProyecto": "Finalizado",
+      "imagenKey": "img_madera_2",
+      "perfilesAfines": [
+        "SECTOR_PUBLICO",
+        "ACADEMIA"
+      ]
+    },
+    {
+      "idProyecto": 3,
+      "titulo": "Prefabricación Digital para Vivienda Social en Madera",
+      "descripcionBreve": "Flujo digital de diseño y fabricación para vivienda social.",
+      "descripcionDetallada": "El proyecto integra modelación BIM con fabricación por control numérico para producir viviendas sociales de madera en planta. Busca reducir los plazos de obra y las pérdidas de material respecto de la construcción tradicional. Se trabaja junto a entidades patrocinantes para validar el sistema en un conjunto piloto.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Construcción Industrializada",
+      "anoEjecucion": 2024,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_3",
+      "perfilesAfines": [
+        "SECTOR_PUBLICO",
+        "EMPRESA"
+      ]
+    },
+    {
+      "idProyecto": 4,
+      "titulo": "Edificio Experimental de Seis Pisos en Madera",
+      "descripcionBreve": "Prototipo instrumentado de edificio residencial en madera.",
+      "descripcionDetallada": "Se diseña y construye un edificio experimental de seis pisos con muros y losas de madera contralaminada. La estructura será instrumentada con sensores de vibración y humedad durante sus primeros años de uso. Los datos permitirán calibrar modelos de diseño sísmico para la realidad chilena.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Ingeniería Estructural",
+      "anoEjecucion": 2025,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_4",
+      "perfilesAfines": [
+        "EMPRESA",
+        "SECTOR_PUBLICO"
+      ]
+    },
+    {
+      "idProyecto": 5,
+      "titulo": "Módulos Volumétricos para Viviendas de Emergencia",
+      "descripcionBreve": "Módulos transportables de madera para respuesta ante desastres.",
+      "descripcionDetallada": "Se desarrolló un sistema de módulos volumétricos de madera que se fabrican en planta y se transportan completos al lugar de emplazamiento. Cada módulo se instala en menos de un día y puede ampliarse posteriormente como vivienda definitiva. El prototipo fue evaluado en confort térmico y resistencia estructural.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Construcción Industrializada",
+      "anoEjecucion": 2022,
+      "estadoProyecto": "Finalizado",
+      "imagenKey": "img_madera_5",
+      "perfilesAfines": [
+        "SECTOR_PUBLICO"
+      ]
+    },
+    {
+      "idProyecto": 6,
+      "titulo": "Paneles Aislantes a partir de Residuos Forestales",
+      "descripcionBreve": "Aislación térmica elaborada con corteza y aserrín.",
+      "descripcionDetallada": "La investigación explora aglomerantes de origen biológico para fabricar paneles aislantes con residuos de aserraderos. Se caracterizan sus propiedades térmicas, acústicas y de comportamiento al fuego. El objetivo es ofrecer una alternativa local y de baja huella a los aislantes sintéticos.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Sustentabilidad",
+      "anoEjecucion": 2025,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_6",
+      "perfilesAfines": [
+        "EMPRESA",
+        "ACADEMIA"
+      ]
+    },
+    {
+      "idProyecto": 7,
+      "titulo": "Guía de Diseño para Entramados Ligeros",
+      "descripcionBreve": "Recomendaciones de diseño para viviendas de entramado ligero.",
+      "descripcionDetallada": "Se elaboró una guía técnica con criterios de diseño estructural y constructivo para viviendas de entramado ligero en madera. El documento reúne detalles tipo, tablas de dimensionamiento y buenas prácticas de obra. Fue revisado por profesionales del sector público y privado antes de su difusión.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Normalización",
+      "anoEjecucion": 2021,
+      "estadoProyecto": "Finalizado",
+      "imagenKey": "img_madera_1",
+      "perfilesAfines": [
+        "SECTOR_PUBLICO",
+        "EMPRESA"
+      ]
+    },
+    {
+      "idProyecto": 8,
+      "titulo": "Escuelas Rurales Industrializadas en Madera",
+      "descripcionBreve": "Diseño tipo replicable para establecimientos rurales.",
+      "descripcionDetallada": "El proyecto propone un diseño tipo de escuelas rurales construidas con componentes prefabricados de madera. Considera confort térmico y acústico para distintas zonas climáticas del país. La propuesta se desarrolla junto a comunidades educativas para recoger sus necesidades.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Construcción Industrializada",
+      "anoEjecucion": 2026,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_2",
+      "perfilesAfines": [
+        "SECTOR_PUBLICO"
+      ]
+    },
+    {
+      "idProyecto": 9,
+      "titulo": "Economía Circular y Desmontaje de Estructuras de Madera",
+      "descripcionBreve": "Uniones reversibles para reutilizar piezas de madera.",
+      "descripcionDetallada": "Se diseñan uniones reversibles que permiten desmontar edificios de madera al final de su vida útil. El proyecto genera un catálogo de componentes reutilizables y criterios para su reclasificación. Con ello se busca disminuir los residuos de construcción y demolición.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Sustentabilidad",
+      "anoEjecucion": 2024,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_3",
+      "perfilesAfines": [
+        "ACADEMIA",
+        "EMPRESA"
+      ]
+    },
+    {
+      "idProyecto": 10,
+      "titulo": "Gemelo Digital para Plantas de Prefabricación",
+      "descripcionBreve": "Simulación digital de líneas de producción de paneles.",
+      "descripcionDetallada": "Se construye un gemelo digital que integra datos de sensores y planificación de producción en plantas de paneles de madera. El modelo permite anticipar cuellos de botella y optimizar el uso de materia prima. Su validación se realiza en una planta industrial asociada.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Construcción Industrializada",
+      "anoEjecucion": 2025,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_4",
+      "perfilesAfines": [
+        "EMPRESA"
+      ]
+    },
+    {
+      "idProyecto": 11,
+      "titulo": "Monitoreo Estructural de Puentes de Madera",
+      "descripcionBreve": "Seguimiento de deformaciones y humedad en pasarelas.",
+      "descripcionDetallada": "Se instalaron sistemas de monitoreo en tres pasarelas peatonales de madera laminada. Durante dos años se registraron deformaciones, contenido de humedad y respuesta ante el tránsito. Los resultados permitieron proponer planes de mantención preventiva para este tipo de obras.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Ingeniería Estructural",
+      "anoEjecucion": 2023,
+      "estadoProyecto": "Finalizado",
+      "imagenKey": "img_madera_5",
+      "perfilesAfines": [
+        "SECTOR_PUBLICO",
+        "ACADEMIA"
+      ]
+    },
+    {
+      "idProyecto": 12,
+      "titulo": "Clasificación Visual de Pino Radiata Estructural",
+      "descripcionBreve": "Actualización de criterios de clasificación por resistencia.",
+      "descripcionDetallada": "El proyecto revisó los criterios de clasificación visual de pino radiata para uso estructural. Se ensayaron más de mil piezas para relacionar sus singularidades con la resistencia real. Las conclusiones se entregaron como insumo para la actualización de la norma correspondiente.",
+      "tipoContenido": "PROYECTO",
+      "areaTematica": "Normalización",
+      "anoEjecucion": 2022,
+      "estadoProyecto": "Finalizado",
+      "imagenKey": "img_madera_6",
+      "perfilesAfines": [
+        "EMPRESA",
+        "SECTOR_PUBLICO"
+      ]
+    },
+    {
+      "idProyecto": 13,
+      "titulo": "Capacidad Sísmica de Marcos de Madera Laminada",
+      "descripcionBreve": "Evaluación experimental de marcos resistentes a momento.",
+      "descripcionDetallada": "El centro cuenta con experiencia en ensayos cíclicos de marcos de madera laminada encolada. Se evalúan rigidez, ductilidad y modos de falla de las conexiones. Esta capacidad apoya a empresas y oficinas de cálculo en la validación de sistemas estructurales.",
+      "tipoContenido": "CAPACIDAD_ID",
+      "areaTematica": "Ingeniería Estructural",
+      "anoEjecucion": 2022,
+      "estadoProyecto": "Finalizado",
+      "imagenKey": "img_madera_1",
+      "perfilesAfines": [
+        "ACADEMIA",
+        "EMPRESA"
+      ]
+    },
+    {
+      "idProyecto": 14,
+      "titulo": "Innovación en Protecciones contra Incendio en Madera",
+      "descripcionBreve": "Desarrollo y evaluación de soluciones de protección pasiva.",
+      "descripcionDetallada": "Se desarrollan y evalúan recubrimientos y encapsulados para mejorar la resistencia al fuego de elementos de madera. Los ensayos miden tasas de carbonización y capacidad residual. Los resultados apoyan la especificación técnica de proyectos y la discusión normativa.",
+      "tipoContenido": "CAPACIDAD_ID",
+      "areaTematica": "Normalización",
+      "anoEjecucion": 2024,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_2",
+      "perfilesAfines": [
+        "EMPRESA",
+        "SECTOR_PUBLICO"
+      ]
+    },
+    {
+      "idProyecto": 15,
+      "titulo": "Ensayos Cíclicos de Conexiones Metálicas",
+      "descripcionBreve": "Laboratorio para caracterizar conectores y anclajes.",
+      "descripcionDetallada": "Esta capacidad permite caracterizar conectores, tornillos y anclajes usados en estructuras de madera. Se aplican protocolos de carga monotónica y cíclica según estándares internacionales. Los informes entregan parámetros listos para el diseño estructural.",
+      "tipoContenido": "CAPACIDAD_ID",
+      "areaTematica": "Ingeniería Estructural",
+      "anoEjecucion": 2023,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_3",
+      "perfilesAfines": [
+        "ACADEMIA",
+        "EMPRESA"
+      ]
+    },
+    {
+      "idProyecto": 16,
+      "titulo": "Análisis de Ciclo de Vida para Productos de Madera",
+      "descripcionBreve": "Declaraciones ambientales y cálculo de huella.",
+      "descripcionDetallada": "El equipo realiza análisis de ciclo de vida para productos y sistemas constructivos de madera. Se apoya a empresas en la preparación de declaraciones ambientales de producto. También se asesora a organismos públicos en criterios de compra sustentable.",
+      "tipoContenido": "CAPACIDAD_ID",
+      "areaTematica": "Sustentabilidad",
+      "anoEjecucion": 2024,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_4",
+      "perfilesAfines": [
+        "EMPRESA",
+        "SECTOR_PUBLICO"
+      ]
+    },
+    {
+      "idProyecto": 17,
+      "titulo": "Diseño para Manufactura y Ensamblaje (DfMA)",
+      "descripcionBreve": "Optimización de diseños para fabricación en planta.",
+      "descripcionDetallada": "Se asesora a equipos de diseño para adaptar sus proyectos a la fabricación industrializada. La metodología reduce la variedad de piezas y simplifica el montaje en obra. Esta capacidad se complementa con simulaciones de producción y logística.",
+      "tipoContenido": "CAPACIDAD_ID",
+      "areaTematica": "Construcción Industrializada",
+      "anoEjecucion": 2025,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_5",
+      "perfilesAfines": [
+        "EMPRESA"
+      ]
+    },
+    {
+      "idProyecto": 18,
+      "titulo": "Caracterización Higrotérmica de Envolventes",
+      "descripcionBreve": "Estudio de humedad y temperatura en muros de madera.",
+      "descripcionDetallada": "Se evalúa el comportamiento higrotérmico de envolventes de madera mediante simulación y mediciones en terreno. El análisis identifica riesgos de condensación y pudrición. Las recomendaciones mejoran la durabilidad y el confort de las viviendas.",
+      "tipoContenido": "CAPACIDAD_ID",
+      "areaTematica": "Sustentabilidad",
+      "anoEjecucion": 2023,
+      "estadoProyecto": "Finalizado",
+      "imagenKey": "img_madera_6",
+      "perfilesAfines": [
+        "ACADEMIA",
+        "SECTOR_PUBLICO"
+      ]
+    },
+    {
+      "idProyecto": 19,
+      "titulo": "Modelación BIM para Construcción en Madera",
+      "descripcionBreve": "Bibliotecas y flujos BIM especializados en madera.",
+      "descripcionDetallada": "El centro desarrolla bibliotecas de objetos BIM para sistemas constructivos en madera. Se definen flujos de trabajo que conectan el modelo con la fabricación digital. Esta capacidad se ofrece mediante capacitaciones y acompañamiento a proyectos.",
+      "tipoContenido": "CAPACIDAD_ID",
+      "areaTematica": "Construcción Industrializada",
+      "anoEjecucion": 2024,
+      "estadoProyecto": "En curso",
+      "imagenKey": "img_madera_1",
+      "perfilesAfines": [
+        "EMPRESA",
+        "ACADEMIA"
+      ]
+    },
+    {
+      "idProyecto": 20,
+      "titulo": "Asesoría en Evaluación de Conformidad Normativa",
+      "descripcionBreve": "Apoyo técnico para cumplir normas de madera estructural.",
+      "descripcionDetallada": "Se apoya a fabricantes en la verificación del cumplimiento de normas técnicas para productos de madera estructural. El servicio incluye revisión documental, planes de ensayo y recomendaciones de mejora. Ha permitido a varias empresas acceder a mercados más exigentes.",
+      "tipoContenido": "CAPACIDAD_ID",
+      "areaTematica": "Normalización",
+      "anoEjecucion": 2022,
+      "estadoProyecto": "Finalizado",
+      "imagenKey": "img_madera_2",
+      "perfilesAfines": [
+        "SECTOR_PUBLICO",
+        "EMPRESA"
+      ]
+    },
+    {
+      "idProyecto": 21,
+      "titulo": "Normalización Técnica para Madera Estructural Chilena",
+      "descripcionBreve": "Revisión del marco normativo nacional para madera estructural.",
+      "descripcionDetallada": "La publicación analiza el estado actual de las normas chilenas para madera estructural. Se comparan con referentes internacionales y se identifican vacíos relevantes. El documento propone una hoja de ruta para su actualización en los próximos años.",
+      "tipoContenido": "PUBLICACION",
+      "areaTematica": "Normalización",
+      "anoEjecucion": 2023,
+      "estadoProyecto": "Publicado",
+      "imagenKey": "img_madera_3",
+      "perfilesAfines": [
+        "SECTOR_PUBLICO",
+        "ACADEMIA"
+      ]
+    },
+    {
+      "idProyecto": 22,
+      "titulo": "Comportamiento Sísmico de Edificios CLT: Estado del Arte",
+      "descripcionBreve": "Revisión de la literatura sobre CLT en zonas sísmicas.",
+      "descripcionDetallada": "El artículo revisa la evidencia experimental y numérica sobre edificios de CLT en zonas sísmicas. Se sintetizan los factores de modificación de respuesta propuestos en distintos países. Finalmente, se discuten las necesidades de investigación para Chile.",
+      "tipoContenido": "PUBLICACION",
+      "areaTematica": "Ingeniería Estructural",
+      "anoEjecucion": 2024,
+      "estadoProyecto": "Publicado",
+      "imagenKey": "img_madera_4",
+      "perfilesAfines": [
+        "ACADEMIA"
+      ]
+    },
+    {
+      "idProyecto": 23,
+      "titulo": "Manual de Construcción Industrializada en Madera",
+      "descripcionBreve": "Guía práctica para proyectos prefabricados en madera.",
+      "descripcionDetallada": "El manual reúne criterios para planificar, diseñar y ejecutar proyectos industrializados en madera. Incluye ejemplos de sistemas de paneles y módulos, junto con detalles de unión. Está dirigido a mandantes, constructoras y equipos técnicos municipales.",
+      "tipoContenido": "PUBLICACION",
+      "areaTematica": "Construcción Industrializada",
+      "anoEjecucion": 2025,
+      "estadoProyecto": "Publicado",
+      "imagenKey": "img_madera_5",
+      "perfilesAfines": [
+        "EMPRESA",
+        "SECTOR_PUBLICO"
+      ]
+    },
+    {
+      "idProyecto": 24,
+      "titulo": "Carbono Almacenado en el Parque Habitacional de Madera",
+      "descripcionBreve": "Estimación del carbono retenido en viviendas de madera.",
+      "descripcionDetallada": "El estudio estima el carbono almacenado en las viviendas de madera construidas en Chile en la última década. Se combinan estadísticas de edificación con factores de conversión por producto. Los resultados aportan antecedentes para políticas de mitigación climática.",
+      "tipoContenido": "PUBLICACION",
+      "areaTematica": "Sustentabilidad",
+      "anoEjecucion": 2024,
+      "estadoProyecto": "Publicado",
+      "imagenKey": "img_madera_6",
+      "perfilesAfines": [
+        "SECTOR_PUBLICO",
+        "ACADEMIA"
+      ]
+    },
+    {
+      "idProyecto": 25,
+      "titulo": "Recomendaciones para la Durabilidad de Uniones Encoladas",
+      "descripcionBreve": "Criterios de durabilidad para climas lluviosos.",
+      "descripcionDetallada": "La publicación recopila ensayos de envejecimiento acelerado en uniones encoladas de madera. Se proponen criterios de selección de adhesivos según la exposición climática. El documento busca servir como base para futuras especificaciones técnicas.",
+      "tipoContenido": "PUBLICACION",
+      "areaTematica": "Normalización",
+      "anoEjecucion": 2023,
+      "estadoProyecto": "Publicado",
+      "imagenKey": "img_madera_1",
+      "perfilesAfines": [
+        "ACADEMIA",
+        "EMPRESA"
+      ]
+    },
+    {
+      "idProyecto": 26,
+      "titulo": "Diseño Sísmico de Muros de Corte en Madera",
+      "descripcionBreve": "Método simplificado para muros de entramado ligero.",
+      "descripcionDetallada": "El artículo presenta un método simplificado para el diseño sísmico de muros de corte de entramado ligero. El procedimiento se validó con ensayos a escala real realizados en el laboratorio. Se incluyen ejemplos de aplicación para viviendas de uno y dos pisos.",
+      "tipoContenido": "PUBLICACION",
+      "areaTematica": "Ingeniería Estructural",
+      "anoEjecucion": 2025,
+      "estadoProyecto": "Publicado",
+      "imagenKey": "img_madera_2",
+      "perfilesAfines": [
+        "ACADEMIA",
+        "EMPRESA"
+      ]
+    }
+  ],
+  "integrantes": [
+    {
+      "idIntegrante": 1,
+      "nombreCompleto": "Dra. Valentina Rocamora",
+      "nombreCorto": "Dra. Valentina",
+      "rolCargo": "Investigadora Principal",
+      "organizacionAsociada": "Centro UC de Innovación en Madera"
+    },
+    {
+      "idIntegrante": 2,
+      "nombreCompleto": "Dr. Andrés Iturriaga",
+      "nombreCorto": "Dr. Andrés",
+      "rolCargo": "Coinvestigador",
+      "organizacionAsociada": "Escuela de Ingeniería UC"
+    },
+    {
+      "idIntegrante": 3,
+      "nombreCompleto": "Dr. Ignacio Quillay",
+      "nombreCorto": "Dr. Ignacio",
+      "rolCargo": "Ingeniero de Proyectos",
+      "organizacionAsociada": "Centro UC de Innovación en Madera"
+    },
+    {
+      "idIntegrante": 4,
+      "nombreCompleto": "Arq. Camila Errázuriz",
+      "nombreCorto": "Arq. Camila",
+      "rolCargo": "Arquitecta Investigadora",
+      "organizacionAsociada": "Escuela de Arquitectura UC"
+    },
+    {
+      "idIntegrante": 5,
+      "nombreCompleto": "Dra. Javiera Pehuén",
+      "nombreCorto": "Dra. Javiera",
+      "rolCargo": "Investigadora Asociada",
+      "organizacionAsociada": "Laboratorio de Biomateriales"
+    },
+    {
+      "idIntegrante": 6,
+      "nombreCompleto": "Mg. Felipe Antilef",
+      "nombreCorto": "Mg. Felipe",
+      "rolCargo": "Analista de Sustentabilidad",
+      "organizacionAsociada": "Centro UC de Innovación en Madera"
+    },
+    {
+      "idIntegrante": 7,
+      "nombreCompleto": "Ing. Matías Lonquimay",
+      "nombreCorto": "Ing. Matías",
+      "rolCargo": "Jefe de Proyectos",
+      "organizacionAsociada": "Constructora Bosque Sur"
+    },
+    {
+      "idIntegrante": 8,
+      "nombreCompleto": "Mg. Sofía Maturana",
+      "nombreCorto": "Mg. Sofía",
+      "rolCargo": "Asesora Normativa",
+      "organizacionAsociada": "Instituto de Normalización Técnica"
+    }
+  ],
+  "relaciones": [
+    {
+      "idRelacion": 1,
+      "idProyecto": 1,
+      "idIntegrante": 1
+    },
+    {
+      "idRelacion": 2,
+      "idProyecto": 1,
+      "idIntegrante": 2
+    },
+    {
+      "idRelacion": 3,
+      "idProyecto": 1,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 4,
+      "idProyecto": 2,
+      "idIntegrante": 6
+    },
+    {
+      "idRelacion": 5,
+      "idProyecto": 2,
+      "idIntegrante": 1
+    },
+    {
+      "idRelacion": 6,
+      "idProyecto": 3,
+      "idIntegrante": 4
+    },
+    {
+      "idRelacion": 7,
+      "idProyecto": 3,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 8,
+      "idProyecto": 3,
+      "idIntegrante": 7
+    },
+    {
+      "idRelacion": 9,
+      "idProyecto": 4,
+      "idIntegrante": 1
+    },
+    {
+      "idRelacion": 10,
+      "idProyecto": 4,
+      "idIntegrante": 2
+    },
+    {
+      "idRelacion": 11,
+      "idProyecto": 4,
+      "idIntegrante": 4
+    },
+    {
+      "idRelacion": 12,
+      "idProyecto": 4,
+      "idIntegrante": 7
+    },
+    {
+      "idRelacion": 13,
+      "idProyecto": 5,
+      "idIntegrante": 4
+    },
+    {
+      "idRelacion": 14,
+      "idProyecto": 5,
+      "idIntegrante": 7
+    },
+    {
+      "idRelacion": 15,
+      "idProyecto": 6,
+      "idIntegrante": 5
+    },
+    {
+      "idRelacion": 16,
+      "idProyecto": 6,
+      "idIntegrante": 6
+    },
+    {
+      "idRelacion": 17,
+      "idProyecto": 7,
+      "idIntegrante": 8
+    },
+    {
+      "idRelacion": 18,
+      "idProyecto": 7,
+      "idIntegrante": 2
+    },
+    {
+      "idRelacion": 19,
+      "idProyecto": 7,
+      "idIntegrante": 4
+    },
+    {
+      "idRelacion": 20,
+      "idProyecto": 8,
+      "idIntegrante": 4
+    },
+    {
+      "idRelacion": 21,
+      "idProyecto": 8,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 22,
+      "idProyecto": 9,
+      "idIntegrante": 6
+    },
+    {
+      "idRelacion": 23,
+      "idProyecto": 9,
+      "idIntegrante": 2
+    },
+    {
+      "idRelacion": 24,
+      "idProyecto": 9,
+      "idIntegrante": 4
+    },
+    {
+      "idRelacion": 25,
+      "idProyecto": 10,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 26,
+      "idProyecto": 10,
+      "idIntegrante": 7
+    },
+    {
+      "idRelacion": 27,
+      "idProyecto": 11,
+      "idIntegrante": 2
+    },
+    {
+      "idRelacion": 28,
+      "idProyecto": 11,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 29,
+      "idProyecto": 12,
+      "idIntegrante": 8
+    },
+    {
+      "idRelacion": 30,
+      "idProyecto": 12,
+      "idIntegrante": 1
+    },
+    {
+      "idRelacion": 31,
+      "idProyecto": 13,
+      "idIntegrante": 2
+    },
+    {
+      "idRelacion": 32,
+      "idProyecto": 13,
+      "idIntegrante": 1
+    },
+    {
+      "idRelacion": 33,
+      "idProyecto": 13,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 34,
+      "idProyecto": 14,
+      "idIntegrante": 5
+    },
+    {
+      "idRelacion": 35,
+      "idProyecto": 14,
+      "idIntegrante": 8
+    },
+    {
+      "idRelacion": 36,
+      "idProyecto": 14,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 37,
+      "idProyecto": 15,
+      "idIntegrante": 2
+    },
+    {
+      "idRelacion": 38,
+      "idProyecto": 15,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 39,
+      "idProyecto": 16,
+      "idIntegrante": 6
+    },
+    {
+      "idRelacion": 40,
+      "idProyecto": 16,
+      "idIntegrante": 5
+    },
+    {
+      "idRelacion": 41,
+      "idProyecto": 17,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 42,
+      "idProyecto": 17,
+      "idIntegrante": 7
+    },
+    {
+      "idRelacion": 43,
+      "idProyecto": 17,
+      "idIntegrante": 4
+    },
+    {
+      "idRelacion": 44,
+      "idProyecto": 18,
+      "idIntegrante": 6
+    },
+    {
+      "idRelacion": 45,
+      "idProyecto": 18,
+      "idIntegrante": 5
+    },
+    {
+      "idRelacion": 46,
+      "idProyecto": 18,
+      "idIntegrante": 4
+    },
+    {
+      "idRelacion": 47,
+      "idProyecto": 19,
+      "idIntegrante": 4
+    },
+    {
+      "idRelacion": 48,
+      "idProyecto": 19,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 49,
+      "idProyecto": 20,
+      "idIntegrante": 8
+    },
+    {
+      "idRelacion": 50,
+      "idProyecto": 20,
+      "idIntegrante": 7
+    },
+    {
+      "idRelacion": 51,
+      "idProyecto": 21,
+      "idIntegrante": 8
+    },
+    {
+      "idRelacion": 52,
+      "idProyecto": 21,
+      "idIntegrante": 1
+    },
+    {
+      "idRelacion": 53,
+      "idProyecto": 21,
+      "idIntegrante": 2
+    },
+    {
+      "idRelacion": 54,
+      "idProyecto": 22,
+      "idIntegrante": 1
+    },
+    {
+      "idRelacion": 55,
+      "idProyecto": 22,
+      "idIntegrante": 2
+    },
+    {
+      "idRelacion": 56,
+      "idProyecto": 23,
+      "idIntegrante": 4
+    },
+    {
+      "idRelacion": 57,
+      "idProyecto": 23,
+      "idIntegrante": 7
+    },
+    {
+      "idRelacion": 58,
+      "idProyecto": 23,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 59,
+      "idProyecto": 24,
+      "idIntegrante": 6
+    },
+    {
+      "idRelacion": 60,
+      "idProyecto": 24,
+      "idIntegrante": 1
+    },
+    {
+      "idRelacion": 61,
+      "idProyecto": 25,
+      "idIntegrante": 5
+    },
+    {
+      "idRelacion": 62,
+      "idProyecto": 25,
+      "idIntegrante": 8
+    },
+    {
+      "idRelacion": 63,
+      "idProyecto": 26,
+      "idIntegrante": 2
+    },
+    {
+      "idRelacion": 64,
+      "idProyecto": 26,
+      "idIntegrante": 1
+    },
+    {
+      "idRelacion": 65,
+      "idProyecto": 26,
+      "idIntegrante": 3
+    },
+    {
+      "idRelacion": 66,
+      "idProyecto": 26,
+      "idIntegrante": 8
+    }
+  ],
+  "novedades": [
+    {
+      "idNovedad": 1,
+      "titulo": "CIM UC presenta resultados en Congreso Internacional de Construcción en Madera",
+      "resumen": "El equipo expuso avances en uniones mecánicas para CLT y en huella de carbono de edificios. Las presentaciones generaron interés de grupos de investigación de Canadá y Nueva Zelanda. Se acordó preparar una propuesta conjunta para el próximo año.",
+      "fecha": "Septiembre 2026",
+      "imagenKey": "img_madera_1"
+    },
+    {
+      "idNovedad": 2,
+      "titulo": "Inicia la construcción del edificio experimental de seis pisos",
+      "resumen": "La obra contará con sensores para monitorear su comportamiento durante los próximos años. Los paneles de CLT se fabrican en planta y se montan en menos de tres semanas. Los datos servirán para calibrar modelos de diseño sísmico.",
+      "fecha": "Agosto 2026",
+      "imagenKey": "img_madera_2"
+    },
+    {
+      "idNovedad": 3,
+      "titulo": "Nuevo ciclo de capacitaciones en modelación BIM para madera",
+      "resumen": "Abiertas las inscripciones para profesionales de oficinas técnicas y municipios. El curso cubre bibliotecas de objetos, coordinación de especialidades y fabricación digital. Las sesiones serán híbridas y se entregará certificado de participación.",
+      "fecha": "Julio 2026",
+      "imagenKey": "img_madera_3"
+    },
+    {
+      "idNovedad": 4,
+      "titulo": "Publicado el Manual de Construcción Industrializada en Madera",
+      "resumen": "La guía está disponible para mandantes, constructoras y equipos técnicos. Reúne criterios de planificación, diseño y montaje de sistemas de paneles y módulos. Puede solicitarse una copia al equipo del centro.",
+      "fecha": "Junio 2026",
+      "imagenKey": "img_madera_4"
+    }
+  ]
+}

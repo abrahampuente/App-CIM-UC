@@ -1,0 +1,10 @@
+# Credenciales por variables de entorno. Los valores por defecto son SOLO para desarrollo local con docker-compose.
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:cimuce_catalogo}?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=America/Santiago
+    username: ${DB_USER:cimuce}
+    password: ${DB_PASSWORD:cimuce_dev}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  h2:
+    console:
+      enabled: false

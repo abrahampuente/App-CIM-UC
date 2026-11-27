@@ -1,0 +1,50 @@
+server:
+  port: 8081
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: ms-catalogo
+  profiles:
+    # Perfil por defecto: H2 en archivo, para trabajar sin Docker. Usa --spring.profiles.active=mysql para MySQL.
+    default: h2
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    nombre: ms-catalogo
+    descripcion: Catálogo CIM UC Explora (datos sintéticos)
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+catalogo:
+  seed:
+    enabled: true
