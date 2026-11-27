@@ -1,0 +1,56 @@
+server:
+  port: 8082
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: ms-vinculacion
+  profiles:
+    # Perfil por defecto: H2 en archivo, sin Docker. Usa --spring.profiles.active=mysql para MySQL.
+    default: h2
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  http:
+    client:
+      # Timeouts del RestClient hacia ms-catalogo
+      connect-timeout: 3s
+      read-timeout: 3s
+
+catalogo:
+  # URL base de ms-catalogo. En docker-compose: CATALOGO_URL=http://ms-catalogo:8081
+  url: ${CATALOGO_URL:http://localhost:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    nombre: ms-vinculacion
+    descripcion: Solicitudes, favoritos y escaneos de CIM UC Explora (datos sintéticos)
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
