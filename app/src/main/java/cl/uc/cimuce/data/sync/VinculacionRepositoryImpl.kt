@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.util.UUID
 
 class VinculacionRepositoryImpl(
     private val api: VinculacionApi,
@@ -56,7 +57,9 @@ class VinculacionRepositoryImpl(
     private val programador: ProgramadorSincronizacion,
     private val json: Json,
     private val scope: CoroutineScope,
-    private val reloj: () -> Long = System::currentTimeMillis
+    private val reloj: () -> Long = System::currentTimeMillis,
+    /** Genera la clave de idempotencia de cada solicitud nueva (inyectable para los tests). */
+    private val nuevoIdCliente: () -> String = { UUID.randomUUID().toString() }
 ) : VinculacionRepository {
 
     private val _estado = MutableStateFlow(EstadoVinculacion())
@@ -88,7 +91,8 @@ class VinculacionRepositoryImpl(
                 dispositivoId = preferencias.dispositivoId(),
                 fechaCreacion = ahora,
                 fechaActualizacion = ahora,
-                estadoSync = EstadoSyncSolicitud.PENDIENTE_CREAR
+                estadoSync = EstadoSyncSolicitud.PENDIENTE_CREAR,
+                idCliente = nuevoIdCliente()
             )
         )
         return enviarYEvaluar(localId)
@@ -196,26 +200,32 @@ class VinculacionRepositoryImpl(
             // Rechazada por el servidor: espera a que el usuario la corrija (salvo que la quiera borrar).
             if (s.errorSync != null && s.estadoSync != EstadoSyncSolicitud.PENDIENTE_ELIMINAR) continue
             when (s.estadoSync) {
-                EstadoSyncSolicitud.PENDIENTE_CREAR -> when (val r = llamar(json) { api.crearSolicitud(s.aRequest(enviarEstado = false)) }) {
-                    is Resultado.Exito -> solicitudDao.actualizar(r.datos.aEntity(localId = s.localId, ahora = reloj()))
-                    is Resultado.Error -> pasada.registrar(marcarRechazo(s, r.error))
+                EstadoSyncSolicitud.PENDIENTE_CREAR -> {
+                    // Filas anteriores a la v3 no tienen clave: se le asigna una antes del primer POST.
+                    val conClave = if (s.idCliente != null) s else s.copy(idCliente = nuevoIdCliente()).also { solicitudDao.actualizar(it) }
+                    when (val r = llamar(json) { api.crearSolicitud(conClave.aRequest(enviarEstado = false)) }) {
+                        is Resultado.Exito -> {
+                            val delServidor = r.datos.aEntity(localId = s.localId, ahora = reloj(), idClienteLocal = conClave.idCliente)
+                            if (mismosDatos(delServidor, conClave)) {
+                                solicitudDao.actualizar(delServidor)
+                            } else {
+                                // Reintento idempotente (200): el servidor ya la tenía, pero el usuario la editó mientras
+                                // tanto. Se enlaza con su remoteId y se envía la edición como PUT.
+                                val enlazada = conClave.copy(
+                                    remoteId = delServidor.remoteId, estado = delServidor.estado,
+                                    estadoSync = EstadoSyncSolicitud.PENDIENTE_ACTUALIZAR
+                                )
+                                solicitudDao.actualizar(enlazada)
+                                empujarActualizacion(enlazada, delServidor.remoteId!!, pasada)
+                            }
+                        }
+                        is Resultado.Error -> pasada.registrar(marcarRechazo(conClave, r.error))
+                    }
                 }
 
                 EstadoSyncSolicitud.PENDIENTE_ACTUALIZAR -> {
                     val remoteId = s.remoteId ?: continue
-                    when (val r = llamar(json) { api.actualizarSolicitud(remoteId, s.aRequest(enviarEstado = false)) }) {
-                        is Resultado.Exito -> solicitudDao.actualizar(r.datos.aEntity(localId = s.localId, ahora = reloj()))
-                        is Resultado.Error -> when (r.error.tipo) {
-                            // 409: ya estaba RESPONDIDA → se revierte a la versión del servidor y se avisa.
-                            TipoError.CONFLICTO -> pasada.registrar(revertirAlServidor(s, remoteId, r.error.mensaje, pasada))
-                            // 404: la eliminaron en el servidor.
-                            TipoError.NO_ENCONTRADO -> {
-                                solicitudDao.eliminar(s.localId)
-                                _avisos.tryEmit("Una solicitud ya no existe en el servidor y se quitó de la lista")
-                            }
-                            else -> pasada.registrar(marcarRechazo(s, r.error))
-                        }
-                    }
+                    empujarActualizacion(s, remoteId, pasada)
                 }
 
                 EstadoSyncSolicitud.PENDIENTE_ELIMINAR -> {
@@ -235,6 +245,27 @@ class VinculacionRepositoryImpl(
         }
     }
 
+    private suspend fun empujarActualizacion(s: SolicitudEntity, remoteId: Long, pasada: Pasada) {
+        when (val r = llamar(json) { api.actualizarSolicitud(remoteId, s.aRequest(enviarEstado = false)) }) {
+            is Resultado.Exito -> solicitudDao.actualizar(r.datos.aEntity(localId = s.localId, ahora = reloj(), idClienteLocal = s.idCliente))
+            is Resultado.Error -> when (r.error.tipo) {
+                // 409: ya estaba RESPONDIDA → se revierte a la versión del servidor y se avisa.
+                TipoError.CONFLICTO -> pasada.registrar(revertirAlServidor(s, remoteId, r.error.mensaje, pasada))
+                // 404: la eliminaron en el servidor.
+                TipoError.NO_ENCONTRADO -> {
+                    solicitudDao.eliminar(s.localId)
+                    _avisos.tryEmit("Una solicitud ya no existe en el servidor y se quitó de la lista")
+                }
+                else -> pasada.registrar(marcarRechazo(s, r.error))
+            }
+        }
+    }
+
+    /** Lo que el usuario escribió (el servidor normaliza igual que la app: trim y email en minúsculas). */
+    private fun mismosDatos(a: SolicitudEntity, b: SolicitudEntity) =
+        a.nombre == b.nombre && a.organizacion == b.organizacion && a.email == b.email &&
+            a.perfil == b.perfil && a.mensaje == b.mensaje && a.idProyecto == b.idProyecto
+
     /** 400/404 (y cualquier rechazo que no se arregla reintentando) quedan visibles en el registro. */
     private suspend fun marcarRechazo(s: SolicitudEntity, error: ApiError): ApiError? = when (error.tipo) {
         TipoError.SIN_CONEXION, TipoError.SERVIDOR -> error // sigue pendiente, se reintenta
@@ -250,7 +281,7 @@ class VinculacionRepositoryImpl(
     private suspend fun revertirAlServidor(s: SolicitudEntity, remoteId: Long, mensaje: String, pasada: Pasada): ApiError? =
         when (val r = llamar(json) { api.solicitud(remoteId) }) {
             is Resultado.Exito -> {
-                solicitudDao.actualizar(r.datos.aEntity(localId = s.localId, ahora = reloj()))
+                solicitudDao.actualizar(r.datos.aEntity(localId = s.localId, ahora = reloj(), idClienteLocal = s.idCliente))
                 pasada.conflictos[s.localId] = mensaje
                 _avisos.tryEmit("$mensaje. Se restauraron los datos del servidor.")
                 null
@@ -324,13 +355,17 @@ class VinculacionRepositoryImpl(
     private suspend fun reconciliarSolicitudes(servidor: List<SolicitudDto>) {
         val locales = solicitudDao.todas()
         val porRemoteId = locales.filter { it.remoteId != null }.associateBy { it.remoteId }
+        // Creaciones locales aún sin remoteId: si el servidor ya tiene una con la misma clave, el próximo POST
+        // (idempotente) las enlaza; mientras tanto no se inserta una copia.
+        val clavesPendientes = locales.filter { it.remoteId == null }.mapNotNull { it.idCliente?.lowercase() }.toSet()
         val nuevas = mutableListOf<SolicitudEntity>()
         for (dto in servidor) {
             val local = porRemoteId[dto.idSolicitud]
             when {
+                local == null && dto.idCliente?.lowercase() in clavesPendientes -> Unit
                 local == null -> nuevas += dto.aEntity(ahora = reloj())
                 local.estadoSync == EstadoSyncSolicitud.SINCRONIZADO -> {
-                    val actualizada = dto.aEntity(localId = local.localId, ahora = reloj())
+                    val actualizada = dto.aEntity(localId = local.localId, ahora = reloj(), idClienteLocal = local.idCliente)
                     if (actualizada != local) solicitudDao.actualizar(actualizada)
                 }
                 else -> Unit

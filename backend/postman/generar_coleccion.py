@@ -3,6 +3,7 @@
 Uso (desde la raíz del repo):  python backend/postman/generar_coleccion.py
 Escribe CIMUCE.postman_collection.json y CIMUCE.postman_environment.json junto a este script (UTF-8).
 Cada request lleva un test de status esperado; POST /solicitudes guarda {{idSolicitud}} para GET/PUT/PATCH/DELETE.
+La carpeta "Idempotencia" genera un {{idCliente}} nuevo en cada corrida y repite el POST: 201 y luego 200 con el mismo id.
 """
 import json
 from pathlib import Path
@@ -99,6 +100,32 @@ solicitudes = [
     req("Obtener solicitud eliminada (404)", "GET", f"{V}/solicitudes/{{{{idSolicitud}}}}", 404),
 ]
 
+SOLICITUD_IDEMPOTENTE = {**SOLICITUD, "idProyecto": None, "idCliente": "{{idCliente}}",
+                         "mensaje": "Solicitud enviada dos veces con la misma clave de idempotencia (reintento tras timeout)."}
+del SOLICITUD_IDEMPOTENTE["idProyecto"]
+crear_idempotente = req(
+    "Crear solicitud con idCliente (201)", "POST", f"{V}/solicitudes", 201, SOLICITUD_IDEMPOTENTE,
+    guardar={"idSolicitudIdempotente": "idSolicitud"},
+    extra=['pm.test("Devuelve el idCliente enviado", function () { '
+           'pm.expect(pm.response.json().idCliente).to.eql(pm.collectionVariables.get("idCliente")); });'],
+    descripcion="La app genera un UUID por solicitud al crearla en Room y lo envía en cada POST.")
+# Clave nueva en cada corrida, para que la colección se pueda repetir.
+crear_idempotente["event"].append({"listen": "prerequest", "script": {"type": "text/javascript", "exec": [
+    'pm.collectionVariables.set("idCliente", pm.variables.replaceIn("{{$guid}}"));']}})
+idempotencia = [
+    crear_idempotente,
+    req("Repetir el mismo POST (200, sin duplicar)", "POST", f"{V}/solicitudes", 200, SOLICITUD_IDEMPOTENTE,
+        extra=['pm.test("Es la misma solicitud", function () { '
+               'pm.expect(pm.response.json().idSolicitud).to.eql(pm.collectionVariables.get("idSolicitudIdempotente")); });',
+               'pm.test("Sin Location (no se creó nada)", function () { pm.response.to.not.have.header("Location"); });'],
+        descripcion="Simula el reintento de la app después de un timeout: el servidor ya la había guardado."),
+    req("Listar: una sola con ese idCliente", "GET", f"{V}/solicitudes?dispositivoId={D}", 200,
+        extra=['pm.test("Una sola solicitud con la clave", function () { '
+               'const c = pm.collectionVariables.get("idCliente"); '
+               'pm.expect(pm.response.json().filter(s => s.idCliente === c).length).to.eql(1); });']),
+    req("Eliminar la solicitud idempotente", "DELETE", f"{V}/solicitudes/{{{{idSolicitudIdempotente}}}}", 204),
+]
+
 favoritos = [
     req("Agregar favorito", "POST", f"{V}/favoritos", 201, {"dispositivoId": D, "idProyecto": 3}),
     req("Agregar favorito duplicado (409)", "POST", f"{V}/favoritos", 409, {"dispositivoId": D, "idProyecto": 3}),
@@ -134,6 +161,8 @@ errores = [
          "mensaje": "corto", "estado": "CERRADA", "dispositivoId": "123"}),
     req("Solicitud con proyecto inexistente (404)", "POST", f"{V}/solicitudes", 404, {**SOLICITUD, "idProyecto": 999}),
     req("Solicitudes sin dispositivoId (400)", "GET", f"{V}/solicitudes", 400),
+    req("Solicitud con idCliente no UUID (400)", "POST", f"{V}/solicitudes", 400, {**SOLICITUD, "idCliente": "abc"},
+        extra=['pm.test("Error en el campo idCliente", function () { pm.expect(pm.response.json().campos).to.have.property("idCliente"); });']),
     req("Solicitudes con dispositivoId no UUID (400)", "GET", f"{V}/solicitudes?dispositivoId=abc", 400),
     req("Estado de solicitud inválido (400)", "PATCH", f"{V}/solicitudes/1/estado", 400, {"estado": "ARCHIVADA"}),
     req("Favorito de proyecto inexistente (404)", "POST", f"{V}/favoritos", 404, {"dispositivoId": D, "idProyecto": 999}),
@@ -152,6 +181,7 @@ coleccion = {
     "item": [
         {"name": "Catálogo", "item": catalogo},
         {"name": "Solicitudes", "item": solicitudes},
+        {"name": "Idempotencia", "item": idempotencia},
         {"name": "Favoritos", "item": favoritos},
         {"name": "Escaneos", "item": escaneos},
         {"name": "Errores de validación", "item": errores},
@@ -160,6 +190,8 @@ coleccion = {
         {"key": "idSolicitud", "value": ""},
         {"key": "idProyectoCreado", "value": ""},
         {"key": "idEscaneo", "value": ""},
+        {"key": "idCliente", "value": ""},
+        {"key": "idSolicitudIdempotente", "value": ""},
     ],
 }
 

@@ -6,9 +6,11 @@ import cl.uc.cimuce.vinculacion.dto.SolicitudResponse;
 import cl.uc.cimuce.vinculacion.entity.Formatos;
 import cl.uc.cimuce.vinculacion.service.SolicitudService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,11 +38,26 @@ public class SolicitudController {
     }
 
     @PostMapping
-    @Operation(summary = "Crea una solicitud (estado PENDIENTE por defecto). Valida idProyecto contra ms-catalogo")
+    @Operation(summary = "Crea una solicitud (estado PENDIENTE por defecto). Valida idProyecto contra ms-catalogo. "
+            + "Idempotente con idCliente: si ya existe la misma (dispositivoId, idCliente) responde 200 con la existente")
+    @ApiResponse(responseCode = "201", description = "Solicitud creada")
+    @ApiResponse(responseCode = "200", description = "Ya existía una solicitud con ese idCliente para el dispositivo (reintento)")
     public ResponseEntity<SolicitudResponse> crear(@Valid @RequestBody SolicitudRequest request) {
-        SolicitudResponse creada = service.crear(request);
+        SolicitudService.Creacion resultado;
+        try {
+            resultado = service.crearIdempotente(request);
+        } catch (DataIntegrityViolationException e) {
+            // Carrera: dos POST con el mismo idCliente llegaron a la vez y el segundo chocó con el índice único.
+            resultado = service.buscarPorCliente(request.dispositivoId(), request.idCliente())
+                    .map(existente -> new SolicitudService.Creacion(existente, false))
+                    .orElseThrow(() -> e);
+        }
+        SolicitudResponse solicitud = resultado.solicitud();
+        if (!resultado.nueva()) {
+            return ResponseEntity.ok(solicitud);
+        }
         return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(creada.idSolicitud()).toUri()).body(creada);
+                .path("/{id}").buildAndExpand(solicitud.idSolicitud()).toUri()).body(solicitud);
     }
 
     @GetMapping

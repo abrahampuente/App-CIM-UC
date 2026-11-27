@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @Transactional(readOnly = true)
@@ -35,6 +36,30 @@ public class SolicitudService {
         return VinculacionMapper.toResponse(buscar(id));
     }
 
+    /** Resultado de un POST: la solicitud y si se creó ahora (201) o ya existía con el mismo idCliente (200). */
+    public record Creacion(SolicitudResponse solicitud, boolean nueva) {
+    }
+
+    /**
+     * POST idempotente: si el cliente envía idCliente y ya existe una solicitud con el mismo (dispositivoId, idCliente),
+     * se devuelve esa sin volver a consultar el catálogo. Sin idCliente se comporta como antes.
+     */
+    @Transactional
+    public Creacion crearIdempotente(SolicitudRequest request) {
+        return buscarPorCliente(request.dispositivoId(), request.idCliente())
+                .map(existente -> new Creacion(existente, false))
+                .orElseGet(() -> new Creacion(crear(request), true));
+    }
+
+    /** Solicitud ya creada con esta clave de idempotencia (vacío si idCliente es null). */
+    public Optional<SolicitudResponse> buscarPorCliente(String dispositivoId, String idCliente) {
+        if (idCliente == null) {
+            return Optional.empty();
+        }
+        return repository.findByDispositivoIdAndIdCliente(Dispositivo.normalizar(dispositivoId), Dispositivo.normalizar(idCliente))
+                .map(VinculacionMapper::toResponse);
+    }
+
     @Transactional
     public SolicitudResponse crear(SolicitudRequest request) {
         if (request.idProyecto() != null) {
@@ -43,6 +68,9 @@ public class SolicitudService {
         Solicitud solicitud = new Solicitud();
         VinculacionMapper.copiarDatos(request, solicitud);
         solicitud.setDispositivoId(Dispositivo.normalizar(request.dispositivoId()));
+        if (request.idCliente() != null) {
+            solicitud.setIdCliente(Dispositivo.normalizar(request.idCliente()));
+        }
         solicitud.setEstado(request.estado() == null ? EstadoSolicitud.PENDIENTE : EstadoSolicitud.valueOf(request.estado()));
         return VinculacionMapper.toResponse(repository.save(solicitud));
     }

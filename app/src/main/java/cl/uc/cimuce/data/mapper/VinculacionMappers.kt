@@ -14,8 +14,15 @@ import java.time.Instant
 fun instanteAMillis(iso: String?, respaldo: Long): Long =
     iso?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: respaldo
 
-/** Solicitud del servidor → fila local sincronizada (conserva el localId si ya existía). */
-fun SolicitudDto.aEntity(localId: Long = 0, ahora: Long = System.currentTimeMillis()) = SolicitudEntity(
+/**
+ * Solicitud del servidor → fila local sincronizada (conserva el localId si ya existía y, si el servidor no la
+ * conoce, el idCliente local).
+ */
+fun SolicitudDto.aEntity(
+    localId: Long = 0,
+    ahora: Long = System.currentTimeMillis(),
+    idClienteLocal: String? = null
+) = SolicitudEntity(
     localId = localId,
     remoteId = idSolicitud,
     nombre = nombre,
@@ -28,7 +35,8 @@ fun SolicitudDto.aEntity(localId: Long = 0, ahora: Long = System.currentTimeMill
     dispositivoId = dispositivoId,
     fechaCreacion = instanteAMillis(fechaCreacion, ahora),
     fechaActualizacion = instanteAMillis(fechaActualizacion, ahora),
-    estadoSync = EstadoSyncSolicitud.SINCRONIZADO
+    estadoSync = EstadoSyncSolicitud.SINCRONIZADO,
+    idCliente = idCliente ?: idClienteLocal
 )
 
 fun SolicitudEntity.aRequest(enviarEstado: Boolean) = SolicitudRequestDto(
@@ -39,7 +47,8 @@ fun SolicitudEntity.aRequest(enviarEstado: Boolean) = SolicitudRequestDto(
     mensaje = mensaje,
     idProyecto = idProyecto?.toLong(),
     estado = if (enviarEstado) estado.name else null,
-    dispositivoId = dispositivoId
+    dispositivoId = dispositivoId,
+    idCliente = idCliente
 )
 
 fun SolicitudEntity.aDominio() = Solicitud(

@@ -1,5 +1,7 @@
 package cl.uc.cimuce.vinculacion.controller;
 
+import java.util.Optional;
+import org.springframework.dao.DataIntegrityViolationException;
 import cl.uc.cimuce.vinculacion.dto.SolicitudRequest;
 import cl.uc.cimuce.vinculacion.dto.SolicitudResponse;
 import cl.uc.cimuce.vinculacion.entity.EstadoSolicitud;
@@ -53,7 +55,7 @@ class SolicitudControllerTest {
     private static SolicitudResponse respuesta(long id, EstadoSolicitud estado) {
         Instant t = Instant.parse("2026-11-26T15:00:00Z");
         return new SolicitudResponse(id, "Camila Fuentes", "Constructora Ñuble Sur", "camila.fuentes@ejemplo.cl",
-                PerfilUsuario.EMPRESA, "Nos interesa conocer los ensayos.", 1L, estado, Fixtures.DISPOSITIVO, t, t);
+                PerfilUsuario.EMPRESA, "Nos interesa conocer los ensayos.", 1L, estado, Fixtures.DISPOSITIVO, t, t, null);
     }
 
     private String cuerpoValido() throws Exception {
@@ -62,7 +64,8 @@ class SolicitudControllerTest {
 
     @Test
     void crearDevuelve201ConLocation() throws Exception {
-        when(service.crear(any(SolicitudRequest.class))).thenReturn(respuesta(10, EstadoSolicitud.PENDIENTE));
+        when(service.crearIdempotente(any(SolicitudRequest.class)))
+                .thenReturn(new SolicitudService.Creacion(respuesta(10, EstadoSolicitud.PENDIENTE), true));
         mvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content(cuerpoValido()))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", endsWith("/api/v1/solicitudes/10")))
@@ -93,12 +96,12 @@ class SolicitudControllerTest {
                 .andExpect(jsonPath("$.campos.idProyecto").value("debe ser un id positivo"))
                 .andExpect(jsonPath("$.campos.estado").value("debe ser uno de: PENDIENTE, EN_REVISION, RESPONDIDA"))
                 .andExpect(jsonPath("$.campos.dispositivoId").exists());
-        verify(service, never()).crear(any());
+        verify(service, never()).crearIdempotente(any());
     }
 
     @Test
     void crearConProyectoInexistenteDa404() throws Exception {
-        when(service.crear(any(SolicitudRequest.class)))
+        when(service.crearIdempotente(any(SolicitudRequest.class)))
                 .thenThrow(new RecursoNoEncontradoException("No existe el proyecto 1 en el catálogo"));
         mvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content(cuerpoValido()))
                 .andExpect(status().isNotFound())
@@ -107,7 +110,7 @@ class SolicitudControllerTest {
 
     @Test
     void crearConCatalogoCaidoDa503SinStacktrace() throws Exception {
-        when(service.crear(any(SolicitudRequest.class)))
+        when(service.crearIdempotente(any(SolicitudRequest.class)))
                 .thenThrow(new CatalogoNoDisponibleException(new RuntimeException("Connection refused")));
         mvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content(cuerpoValido()))
                 .andExpect(status().isServiceUnavailable())
@@ -195,5 +198,52 @@ class SolicitudControllerTest {
         mvc.perform(get(BASE + "/abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.campos.id").value("formato inválido"));
+    }
+
+    // ------------------------------------------------------------ idempotencia con idCliente (Fase 8)
+
+    private static final String ID_CLIENTE = "8d1f0c2a-4b7e-4f19-9a3c-2e6b5d7f8a90";
+
+    private String cuerpoConCliente() throws Exception {
+        SolicitudRequest r = Fixtures.request(1L, null);
+        return json.writeValueAsString(new SolicitudRequest(r.nombre(), r.organizacion(), r.email(), r.perfil(),
+                r.mensaje(), r.idProyecto(), r.estado(), r.dispositivoId(), ID_CLIENTE));
+    }
+
+    @Test
+    void crearRepetidoConMismoIdClienteDevuelve200ConLaExistenteSinLocation() throws Exception {
+        when(service.crearIdempotente(any(SolicitudRequest.class)))
+                .thenReturn(new SolicitudService.Creacion(respuesta(10, EstadoSolicitud.PENDIENTE), false));
+        mvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content(cuerpoConCliente()))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Location"))
+                .andExpect(jsonPath("$.idSolicitud").value(10));
+    }
+
+    @Test
+    void carreraDeDosPostConElMismoIdClienteDevuelve200ConLaGanadora() throws Exception {
+        when(service.crearIdempotente(any(SolicitudRequest.class)))
+                .thenThrow(new DataIntegrityViolationException("uk_solicitud_dispositivo_cliente"));
+        when(service.buscarPorCliente(Fixtures.DISPOSITIVO_MAYUS, ID_CLIENTE))
+                .thenReturn(Optional.of(respuesta(11, EstadoSolicitud.PENDIENTE)));
+        mvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content(cuerpoConCliente()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idSolicitud").value(11));
+    }
+
+    @Test
+    void violacionDeIntegridadSinIdClienteSigueSiendoConflicto() throws Exception {
+        when(service.crearIdempotente(any(SolicitudRequest.class)))
+                .thenThrow(new DataIntegrityViolationException("otra restriccion"));
+        mvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content(cuerpoValido()))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void idClienteConFormatoInvalidoDa400() throws Exception {
+        String cuerpo = cuerpoConCliente().replace(ID_CLIENTE, "no-es-uuid");
+        mvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.idCliente").exists());
     }
 }

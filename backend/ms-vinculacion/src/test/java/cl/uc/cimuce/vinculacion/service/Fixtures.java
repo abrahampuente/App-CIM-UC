@@ -22,7 +22,7 @@ public final class Fixtures {
     public static SolicitudRequest request(Long idProyecto, String estado) {
         return new SolicitudRequest("Camila Fuentes", "Constructora Ñuble Sur", "Camila.Fuentes@Ejemplo.cl",
                 "EMPRESA", "Nos interesa conocer los ensayos de uniones mecánicas para CLT.", idProyecto, estado,
-                DISPOSITIVO_MAYUS);
+                DISPOSITIVO_MAYUS, null);
     }
 
     public static Solicitud solicitud(long id, EstadoSolicitud estado, Long idProyecto) {

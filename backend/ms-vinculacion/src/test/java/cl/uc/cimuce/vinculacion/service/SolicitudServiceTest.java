@@ -1,5 +1,6 @@
 package cl.uc.cimuce.vinculacion.service;
 
+import cl.uc.cimuce.vinculacion.dto.SolicitudRequest;
 import cl.uc.cimuce.vinculacion.client.CatalogoClient;
 import cl.uc.cimuce.vinculacion.dto.SolicitudResponse;
 import cl.uc.cimuce.vinculacion.entity.EstadoSolicitud;
@@ -190,5 +191,51 @@ class SolicitudServiceTest {
         service.eliminar(1L);
         verify(repository).delete(s);
         assertThatThrownBy(() -> service.eliminar(2L)).isInstanceOf(RecursoNoEncontradoException.class);
+    }
+
+    // ------------------------------------------------------------ idempotencia con idCliente (Fase 8)
+
+    private static SolicitudRequest conCliente(String idCliente) {
+        SolicitudRequest r = Fixtures.request(1L, null);
+        return new SolicitudRequest(r.nombre(), r.organizacion(), r.email(), r.perfil(), r.mensaje(), r.idProyecto(),
+                r.estado(), r.dispositivoId(), idCliente);
+    }
+
+    @Test
+    void crearIdempotentePrimeraVezCreaYGuardaElIdClienteEnMinusculas() {
+        when(repository.findByDispositivoIdAndIdCliente(Fixtures.DISPOSITIVO, "8d1f0c2a-4b7e-4f19-9a3c-2e6b5d7f8a90"))
+                .thenReturn(Optional.empty());
+        when(catalogoClient.obtenerProyecto(1L)).thenReturn(Optional.of(Fixtures.PROYECTO_1));
+        guardarDevuelveConId();
+
+        SolicitudService.Creacion c = service.crearIdempotente(conCliente("8D1F0C2A-4B7E-4F19-9A3C-2E6B5D7F8A90"));
+
+        assertThat(c.nueva()).isTrue();
+        assertThat(c.solicitud().idCliente()).isEqualTo("8d1f0c2a-4b7e-4f19-9a3c-2e6b5d7f8a90");
+    }
+
+    @Test
+    void crearIdempotenteRepetidoDevuelveLaExistenteSinGuardarNiConsultarElCatalogo() {
+        Solicitud existente = Fixtures.solicitud(7L, EstadoSolicitud.PENDIENTE, 1L);
+        existente.setIdCliente("8d1f0c2a-4b7e-4f19-9a3c-2e6b5d7f8a90");
+        when(repository.findByDispositivoIdAndIdCliente(Fixtures.DISPOSITIVO, "8d1f0c2a-4b7e-4f19-9a3c-2e6b5d7f8a90"))
+                .thenReturn(Optional.of(existente));
+
+        SolicitudService.Creacion c = service.crearIdempotente(conCliente("8d1f0c2a-4b7e-4f19-9a3c-2e6b5d7f8a90"));
+
+        assertThat(c.nueva()).isFalse();
+        assertThat(c.solicitud().idSolicitud()).isEqualTo(7L);
+        verify(repository, never()).save(any(Solicitud.class));
+        verify(catalogoClient, never()).obtenerProyecto(anyLong());
+    }
+
+    @Test
+    void crearIdempotenteSinIdClienteSiempreCreaUnaNueva() {
+        guardarDevuelveConId();
+        SolicitudService.Creacion c = service.crearIdempotente(Fixtures.request(null, null));
+        assertThat(c.nueva()).isTrue();
+        assertThat(c.solicitud().idCliente()).isNull();
+        verify(repository, never()).findByDispositivoIdAndIdCliente(any(), any());
+        assertThat(service.buscarPorCliente(Fixtures.DISPOSITIVO, null)).isEmpty();
     }
 }

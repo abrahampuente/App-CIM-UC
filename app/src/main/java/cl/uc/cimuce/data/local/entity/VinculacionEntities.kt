@@ -48,7 +48,12 @@ data class SolicitudEntity(
     /** Mensaje del último rechazo del servidor (400/404); null si no hay nada que corregir. (v2) */
     val errorSync: String? = null,
     /** Errores por campo del backend ({"email": "debe ser un email válido"}). (v2) */
-    @ColumnInfo(defaultValue = "{}") val camposError: Map<String, String> = emptyMap()
+    @ColumnInfo(defaultValue = "{}") val camposError: Map<String, String> = emptyMap(),
+    /**
+     * Clave de idempotencia (UUID) que se genera al crear la fila y viaja en cada POST: si un timeout ocurre después
+     * de que el servidor guardó, el reintento recibe la misma solicitud (200) en vez de crear un duplicado. (v3)
+     */
+    val idCliente: String? = null
 )
 
 @Entity(

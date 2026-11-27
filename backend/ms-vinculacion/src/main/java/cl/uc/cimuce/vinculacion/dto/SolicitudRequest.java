@@ -52,6 +52,12 @@ public record SolicitudRequest(
         @Schema(example = "3f2b8c1e-9a4d-4e7b-8c21-5d6f7a8b9c0d")
         @NotBlank(message = "es obligatorio")
         @Pattern(regexp = Formatos.REGEX_UUID, message = Formatos.MENSAJE_UUID)
-        String dispositivoId
+        String dispositivoId,
+
+        @Schema(example = "8d1f0c2a-4b7e-4f19-9a3c-2e6b5d7f8a90",
+                description = "Opcional. Clave de idempotencia generada por el cliente: un POST repetido con el mismo "
+                        + "(dispositivoId, idCliente) devuelve la solicitud ya creada (200) en vez de crear otra. Se ignora en PUT.")
+        @Pattern(regexp = Formatos.REGEX_UUID, message = Formatos.MENSAJE_UUID)
+        String idCliente
 ) {
 }

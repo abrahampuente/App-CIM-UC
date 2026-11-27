@@ -18,7 +18,7 @@ import cl.uc.cimuce.data.local.entity.ProyectoEntity
 import cl.uc.cimuce.data.local.entity.ProyectoIntegranteEntity
 import cl.uc.cimuce.data.local.entity.SolicitudEntity
 
-/** Base local (v1 → v2): todas las tablas (catálogo + vinculación) definidas desde ya para evitar migraciones. */
+/** Base local (v1 → v2 → v3): todas las tablas (catálogo + vinculación) definidas desde ya para evitar migraciones. */
 @Database(
     entities = [
         ProyectoEntity::class,
@@ -29,10 +29,11 @@ import cl.uc.cimuce.data.local.entity.SolicitudEntity
         SolicitudEntity::class,
         EscaneoEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
     // v2 (Fase 4): solicitud.errorSync y solicitud.camposError. Solo agrega columnas → migración automática.
-    autoMigrations = [AutoMigration(from = 1, to = 2)]
+    // v3 (Fase 8): solicitud.idCliente (clave de idempotencia del POST). También solo agrega una columna.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)]
 )
 @TypeConverters(Converters::class)
 abstract class CimuceDatabase : RoomDatabase() {

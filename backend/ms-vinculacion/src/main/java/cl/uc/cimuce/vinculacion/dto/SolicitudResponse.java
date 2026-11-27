@@ -16,6 +16,8 @@ public record SolicitudResponse(
         EstadoSolicitud estado,
         String dispositivoId,
         Instant fechaCreacion,
-        Instant fechaActualizacion
+        Instant fechaActualizacion,
+        /** Clave de idempotencia con que se creó (null si el cliente no la envió). */
+        String idCliente
 ) {
 }

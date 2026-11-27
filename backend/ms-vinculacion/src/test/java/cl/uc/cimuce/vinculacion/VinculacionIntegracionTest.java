@@ -118,4 +118,38 @@ class VinculacionIntegracionTest {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.mensaje").value("Servicio de catálogo no disponible"));
     }
+
+    @Test
+    void postRepetidoConElMismoIdClienteNoDuplica() throws Exception {
+        String dispositivo = UUID.randomUUID().toString();
+        String idCliente = UUID.randomUUID().toString();
+        String cuerpo = """
+                {"nombre":"Camila Fuentes","organizacion":"Constructora","email":"camila@ejemplo.cl",
+                 "perfil":"EMPRESA","mensaje":"Reintento tras un timeout del cliente.",
+                 "dispositivoId":"%s","idCliente":"%s"}""".formatted(dispositivo, idCliente);
+
+        long primera = leer(mvc.perform(post("/api/v1/solicitudes").contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.idCliente").value(idCliente))
+                .andReturn().getResponse().getContentAsString()).get("idSolicitud").asLong();
+
+        mvc.perform(post("/api/v1/solicitudes").contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idSolicitud").value(primera));
+
+        mvc.perform(get("/api/v1/solicitudes").param("dispositivoId", dispositivo))
+                .andExpect(jsonPath("$.length()").value(1));
+
+        // Otro dispositivo puede usar el mismo idCliente sin chocar, y sin idCliente se crean dos.
+        String otro = cuerpo.replace(dispositivo, UUID.randomUUID().toString());
+        mvc.perform(post("/api/v1/solicitudes").contentType(MediaType.APPLICATION_JSON).content(otro))
+                .andExpect(status().isCreated());
+        String sinCliente = cuerpo.replace(",\"idCliente\":\"" + idCliente + "\"", "");
+        mvc.perform(post("/api/v1/solicitudes").contentType(MediaType.APPLICATION_JSON).content(sinCliente))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/v1/solicitudes").contentType(MediaType.APPLICATION_JSON).content(sinCliente))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/solicitudes").param("dispositivoId", dispositivo))
+                .andExpect(jsonPath("$.length()").value(3));
+    }
 }

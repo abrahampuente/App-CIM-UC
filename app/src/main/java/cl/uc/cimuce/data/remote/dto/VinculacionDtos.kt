@@ -19,7 +19,9 @@ data class SolicitudDto(
     val estado: String,
     val dispositivoId: String,
     val fechaCreacion: String,
-    val fechaActualizacion: String
+    val fechaActualizacion: String,
+    /** Clave de idempotencia con que se creó (null en solicitudes creadas sin ella). */
+    val idCliente: String? = null
 )
 
 /** estado es opcional: al crear queda PENDIENTE; en PUT se conserva si se omite (explicitNulls = false). */
@@ -32,7 +34,9 @@ data class SolicitudRequestDto(
     val mensaje: String,
     val idProyecto: Long? = null,
     val estado: String? = null,
-    val dispositivoId: String
+    val dispositivoId: String,
+    /** Clave de idempotencia: el servidor devuelve la solicitud existente (200) si ya la recibió. */
+    val idCliente: String? = null
 )
 
 @Serializable

@@ -636,6 +636,131 @@
       ]
     },
     {
+      "name": "Idempotencia",
+      "item": [
+        {
+          "name": "Crear solicitud con idCliente (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"idSolicitudIdempotente\", pm.response.json().idSolicitud);",
+                  "pm.test(\"Devuelve el idCliente enviado\", function () { pm.expect(pm.response.json().idCliente).to.eql(pm.collectionVariables.get(\"idCliente\")); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"idCliente\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Camila Fuentes Ñúñez\",\n  \"organizacion\": \"Constructora Ñuble Sur\",\n  \"email\": \"camila.fuentes@ejemplo.cl\",\n  \"perfil\": \"EMPRESA\",\n  \"mensaje\": \"Solicitud enviada dos veces con la misma clave de idempotencia (reintento tras timeout).\",\n  \"dispositivoId\": \"{{dispositivoId}}\",\n  \"idCliente\": \"{{idCliente}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "La app genera un UUID por solicitud al crearla en Room y lo envía en cada POST."
+          }
+        },
+        {
+          "name": "Repetir el mismo POST (200, sin duplicar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Es la misma solicitud\", function () { pm.expect(pm.response.json().idSolicitud).to.eql(pm.collectionVariables.get(\"idSolicitudIdempotente\")); });",
+                  "pm.test(\"Sin Location (no se creó nada)\", function () { pm.response.to.not.have.header(\"Location\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Camila Fuentes Ñúñez\",\n  \"organizacion\": \"Constructora Ñuble Sur\",\n  \"email\": \"camila.fuentes@ejemplo.cl\",\n  \"perfil\": \"EMPRESA\",\n  \"mensaje\": \"Solicitud enviada dos veces con la misma clave de idempotencia (reintento tras timeout).\",\n  \"dispositivoId\": \"{{dispositivoId}}\",\n  \"idCliente\": \"{{idCliente}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Simula el reintento de la app después de un timeout: el servidor ya la había guardado."
+          }
+        },
+        {
+          "name": "Listar: una sola con ese idCliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Una sola solicitud con la clave\", function () { const c = pm.collectionVariables.get(\"idCliente\"); pm.expect(pm.response.json().filter(s => s.idCliente === c).length).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes?dispositivoId={{dispositivoId}}"
+          }
+        },
+        {
+          "name": "Eliminar la solicitud idempotente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes/{{idSolicitudIdempotente}}"
+          }
+        }
+      ]
+    },
+    {
       "name": "Favoritos",
       "item": [
         {
@@ -1156,6 +1281,41 @@
           }
         },
         {
+          "name": "Solicitud con idCliente no UUID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });",
+                  "pm.test(\"Error en el campo idCliente\", function () { pm.expect(pm.response.json().campos).to.have.property(\"idCliente\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Camila Fuentes Ñúñez\",\n  \"organizacion\": \"Constructora Ñuble Sur\",\n  \"email\": \"camila.fuentes@ejemplo.cl\",\n  \"perfil\": \"EMPRESA\",\n  \"mensaje\": \"Nos interesa conocer los ensayos de uniones mecánicas para CLT en zonas sísmicas.\",\n  \"idProyecto\": 1,\n  \"dispositivoId\": \"{{dispositivoId}}\",\n  \"idCliente\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Solicitudes con dispositivoId no UUID (400)",
           "event": [
             {
@@ -1325,6 +1485,14 @@
     },
     {
       "key": "idEscaneo",
+      "value": ""
+    },
+    {
+      "key": "idCliente",
+      "value": ""
+    },
+    {
+      "key": "idSolicitudIdempotente",
       "value": ""
     }
   ]

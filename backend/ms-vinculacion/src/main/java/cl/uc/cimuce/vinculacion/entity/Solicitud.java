@@ -11,13 +11,18 @@ import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 /** Solicitud de contacto enviada desde la pestaña Contacto de la app. */
 @Entity
-@Table(name = "solicitud", indexes = @Index(name = "ix_solicitud_dispositivo", columnList = "dispositivo_id"))
+@Table(name = "solicitud",
+        indexes = @Index(name = "ix_solicitud_dispositivo", columnList = "dispositivo_id"),
+        // Idempotencia: un mismo idCliente crea una sola solicitud por dispositivo (los NULL no chocan entre si).
+        uniqueConstraints = @UniqueConstraint(name = "uk_solicitud_dispositivo_cliente",
+                columnNames = {"dispositivo_id", "id_cliente"}))
 public class Solicitud {
 
     @Id
@@ -51,6 +56,10 @@ public class Solicitud {
 
     @Column(name = "dispositivo_id", nullable = false, length = 36)
     private String dispositivoId;
+
+    /** UUID generado por la app al crear la fila local; opcional (clientes antiguos no lo envían). */
+    @Column(name = "id_cliente", length = 36, updatable = false)
+    private String idCliente;
 
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private Instant fechaCreacion;
@@ -143,6 +152,14 @@ public class Solicitud {
 
     public void setDispositivoId(String dispositivoId) {
         this.dispositivoId = dispositivoId;
+    }
+
+    public String getIdCliente() {
+        return idCliente;
+    }
+
+    public void setIdCliente(String idCliente) {
+        this.idCliente = idCliente;
     }
 
     public Instant getFechaCreacion() {

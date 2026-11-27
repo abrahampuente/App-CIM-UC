@@ -492,4 +492,105 @@ class VinculacionRepositoryImplTest {
         assertTrue(s.pendienteSync)
         assertNull(repo.observarSolicitud(5).first())
     }
+
+    // ---------------------------------------------------------------- idempotencia con idCliente (Fase 8)
+
+    /** ms-vinculacion simulado con su índice único (dispositivoId, idCliente). */
+    private inner class ServidorIdempotente {
+        val guardadas = mutableMapOf<String, SolicitudDto>()
+        val posts = mutableListOf<SolicitudRequestDto>()
+        var cortarRespuestas = 0 // cuántas respuestas de POST se "pierden" (timeout) después de guardar
+
+        fun instalar() {
+            coEvery { api.crearSolicitud(any()) } answers {
+                val req = firstArg<SolicitudRequestDto>()
+                posts += req
+                val clave = requireNotNull(req.idCliente) { "la app debe enviar siempre idCliente" }
+                val dtoGuardado = guardadas.getOrPut(clave) {
+                    dto(100L + guardadas.size, mensaje = req.mensaje).copy(idCliente = clave)
+                }
+                if (cortarRespuestas > 0) {
+                    cortarRespuestas--
+                    throw java.net.SocketTimeoutException("timeout")
+                }
+                dtoGuardado
+            }
+            coEvery { api.solicitudes(D) } answers { guardadas.values.toList() }
+        }
+    }
+
+    @Test
+    fun dadoUnTimeoutDespuesDeQueElServidorGuardo_cuandoSeReintenta_entoncesNoQuedaNingunDuplicado() = runTest {
+        val servidor = ServidorIdempotente().apply { instalar(); cortarRespuestas = 1 }
+
+        val primero = repo.crearSolicitud(datos)
+        assertTrue("el timeout deja la solicitud pendiente", primero is ResultadoEnvio.Pendiente)
+        assertEquals(1, servidor.guardadas.size)
+
+        assertTrue(repo.sincronizar() is Resultado.Exito) // reintento (WorkManager o la próxima pasada)
+
+        assertEquals(2, servidor.posts.size)
+        assertEquals("los dos POST llevan la misma clave", 1, servidor.posts.map { it.idCliente }.toSet().size)
+        assertEquals("el servidor tiene una sola solicitud", 1, servidor.guardadas.size)
+        val fila = solicitudes.filas.value.values.single()
+        assertEquals(100L, fila.remoteId)
+        assertEquals(EstadoSyncSolicitud.SINCRONIZADO, fila.estadoSync)
+        assertEquals(servidor.posts.first().idCliente, fila.idCliente)
+        assertEquals(1, repo.solicitudes.first().size)
+    }
+
+    @Test
+    fun dadaUnaSolicitudNueva_cuandoSeCrea_entoncesGuardaYEnviaUnIdClienteUuid() = runTest {
+        val servidor = ServidorIdempotente().apply { instalar() }
+
+        repo.crearSolicitud(datos)
+
+        val clave = servidor.posts.single().idCliente!!
+        java.util.UUID.fromString(clave)
+        assertEquals(clave, solicitudes.filas.value.values.single().idCliente)
+    }
+
+    @Test
+    fun dadaUnaFilaAnteriorALaV3SinClave_cuandoSeEnvia_entoncesSeLeAsignaUnaYSeConserva() = runTest {
+        val servidor = ServidorIdempotente().apply { instalar() }
+        solicitudes.insertar(entidad(1, null, EstadoSyncSolicitud.PENDIENTE_CREAR)) // idCliente = null
+
+        repo.sincronizar()
+
+        val enviada = servidor.posts.single().idCliente
+        assertTrue(enviada != null)
+        assertEquals(enviada, solicitudes.filas.value.getValue(1).idCliente)
+        assertEquals(EstadoSyncSolicitud.SINCRONIZADO, solicitudes.filas.value.getValue(1).estadoSync)
+    }
+
+    @Test
+    fun dadoUnReintentoQueDevuelveLaVersionViejaDelServidor_cuandoElUsuarioEditoEntremedio_entoncesSeEnviaComoPut() = runTest {
+        // El POST original llegó con "Mensaje original"; el usuario editó antes de recibir respuesta.
+        solicitudes.insertar(entidad(1, null, EstadoSyncSolicitud.PENDIENTE_CREAR).copy(idCliente = "c1", mensaje = "Mensaje editado"))
+        coEvery { api.crearSolicitud(any()) } returns dto(55, mensaje = "Mensaje original").copy(idCliente = "c1")
+        val put = slot<SolicitudRequestDto>()
+        coEvery { api.actualizarSolicitud(55, capture(put)) } returns dto(55, mensaje = "Mensaje editado").copy(idCliente = "c1")
+        coEvery { api.solicitudes(D) } returns listOf(dto(55, mensaje = "Mensaje editado").copy(idCliente = "c1"))
+
+        assertTrue(repo.sincronizar() is Resultado.Exito)
+
+        assertEquals("Mensaje editado", put.captured.mensaje)
+        val fila = solicitudes.filas.value.getValue(1)
+        assertEquals(55L, fila.remoteId)
+        assertEquals("Mensaje editado", fila.mensaje)
+        assertEquals(EstadoSyncSolicitud.SINCRONIZADO, fila.estadoSync)
+        assertEquals(1, solicitudes.filas.value.size)
+    }
+
+    @Test
+    fun dadaUnaCreacionPendienteQueElServidorYaTiene_cuandoLlegaElPull_entoncesNoSeInsertaUnaCopia() = runTest {
+        // El POST se cortó (SIN_CONEXION de un timeout) pero otra pasada solo alcanzó a hacer el pull.
+        solicitudes.insertar(entidad(1, null, EstadoSyncSolicitud.PENDIENTE_CREAR).copy(idCliente = "c9", errorSync = "x"))
+        coEvery { api.solicitudes(D) } returns listOf(dto(77).copy(idCliente = "C9"))
+
+        repo.sincronizar()
+
+        assertEquals("sin copia duplicada", 1, solicitudes.filas.value.size)
+        assertEquals(null, solicitudes.filas.value.getValue(1).remoteId)
+    }
 }
