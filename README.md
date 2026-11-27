@@ -182,6 +182,14 @@ curl.exe http://localhost:8081/api/v1/proyectos/1
 
 ### App en el emulador
 
+**Primero, la ruta del Android SDK.** Gradle la lee de `local.properties` (en la raíz; no se versiona). Android
+Studio crea ese archivo solo al abrir el proyecto. Si vas a compilar por terminal sin haberlo abierto antes, créalo
+así (ruta por defecto del SDK en Windows) o define la variable de entorno `ANDROID_HOME`:
+
+```powershell
+"sdk.dir=$($env:LOCALAPPDATA -replace '\\','/')/Android/Sdk" | Set-Content -Encoding ascii local.properties
+```
+
 El emulador llega al PC a través de `10.0.2.2`, que es la URL por defecto. Abre el proyecto en Android Studio y ejecuta
 la configuración **app** (▶), o instala por terminal:
 
@@ -192,7 +200,7 @@ la configuración **app** (▶), o instala por terminal:
 ### App en un celular físico
 
 1. El celular y el PC deben estar en la misma red Wi-Fi, y el firewall de Windows debe permitir los puertos 8081 y 8082.
-2. Agrega la IP del PC en `local.properties` (en la raíz; no se versiona): `api.host=192.168.1.50`
+2. Agrega la IP del PC al mismo `local.properties`, en una línea nueva: `api.host=192.168.1.50` (por ejemplo, `Add-Content local.properties "api.host=192.168.1.50"`)
 3. Vuelve a compilar e instalar (`./gradlew installDebug`). La IP queda en `BuildConfig`, y `network_security_config`
    permite HTTP solo para `10.0.2.2`, `localhost` y esa IP.
 
