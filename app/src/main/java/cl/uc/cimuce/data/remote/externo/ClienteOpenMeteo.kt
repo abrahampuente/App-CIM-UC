@@ -15,22 +15,24 @@ import java.util.concurrent.TimeUnit
 object ClienteOpenMeteo {
 
     const val URL_BASE = "https://api.open-meteo.com/"
-    private const val TIMEOUT_S = 10L
+    const val TIMEOUT_S = 10L
 
     val json: Json = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
     }
 
-    fun crearApi(): OpenMeteoApi {
-        val cliente = OkHttpClient.Builder()
-            .connectTimeout(TIMEOUT_S, TimeUnit.SECONDS)
-            .readTimeout(TIMEOUT_S, TimeUnit.SECONDS)
-            .writeTimeout(TIMEOUT_S, TimeUnit.SECONDS)
-            .apply { interceptoresDeDepuracion().forEach(::addInterceptor) }
-            .build()
+    fun okHttp(): OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(TIMEOUT_S, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_S, TimeUnit.SECONDS)
+        .writeTimeout(TIMEOUT_S, TimeUnit.SECONDS)
+        .apply { interceptoresDeDepuracion().forEach(::addInterceptor) }
+        .build()
+
+    /** [urlBase] solo cambia en los tests (MockWebServer). */
+    fun crearApi(urlBase: String = URL_BASE, cliente: OkHttpClient = okHttp()): OpenMeteoApi {
         return Retrofit.Builder()
-            .baseUrl(URL_BASE)
+            .baseUrl(urlBase)
             .client(cliente)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()

@@ -44,14 +44,16 @@ class SincronizacionWorker(contexto: Context, parametros: WorkerParameters) : Co
 
     override suspend fun doWork(): Result {
         val repositorio = (applicationContext as CimuceApplication).container.vinculacionRepository
-        return when (val resultado = repositorio.sincronizar()) {
-            is Resultado.Exito -> Result.success()
-            // Sin red o servidor caído: WorkManager reintenta con backoff exponencial.
-            is Resultado.Error -> if (resultado.error.tipo in REINTENTABLES) Result.retry() else Result.success()
-        }
+        return resultadoDeTrabajo(repositorio.sincronizar())
     }
 
-    private companion object {
-        val REINTENTABLES = setOf(TipoError.SIN_CONEXION, TipoError.SERVIDOR)
+    companion object {
+        private val REINTENTABLES = setOf(TipoError.SIN_CONEXION, TipoError.SERVIDOR)
+
+        /** Sin red o servidor caído: WorkManager reintenta con backoff exponencial; lo demás no se arregla reintentando. */
+        fun resultadoDeTrabajo(resultado: Resultado<Unit>): Result = when (resultado) {
+            is Resultado.Exito -> Result.success()
+            is Resultado.Error -> if (resultado.error.tipo in REINTENTABLES) Result.retry() else Result.success()
+        }
     }
 }

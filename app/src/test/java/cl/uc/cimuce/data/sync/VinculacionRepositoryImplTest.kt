@@ -364,4 +364,132 @@ class VinculacionRepositoryImplTest {
         repo.sincronizarEnSegundoPlano()
         coVerify { api.solicitudes(D) }
     }
+
+    // ---------------------------------------------------------------- ramas del motor de sync (auditoría Fase 7)
+
+    private fun noContent(codigo: Int, cuerpo: String = "{}") =
+        Response.error<Unit>(codigo, cuerpo.toResponseBody("application/json".toMediaType()))
+
+    @Test
+    fun dadaUnaEdicionDeUnaSincronizada_cuandoElPutResponde200_entoncesQuedaSincronizadaConLosDatosDelServidor() = runTest {
+        solicitudes.insertar(entidad(1, 7, EstadoSyncSolicitud.SINCRONIZADO))
+        val cuerpo = slot<SolicitudRequestDto>()
+        coEvery { api.actualizarSolicitud(7, capture(cuerpo)) } returns dto(7, estado = "EN_REVISION", mensaje = "Nuevo mensaje")
+        coEvery { api.solicitudes(D) } returns listOf(dto(7, estado = "EN_REVISION", mensaje = "Nuevo mensaje"))
+
+        val r = repo.actualizarSolicitud(1, datos.copy(mensaje = " Nuevo mensaje "))
+
+        assertTrue(r is ResultadoEnvio.Enviada)
+        assertEquals("Nuevo mensaje", cuerpo.captured.mensaje)
+        assertNull("la app nunca cambia el estado", cuerpo.captured.estado)
+        val fila = solicitudes.filas.value.getValue(1)
+        assertEquals(EstadoSyncSolicitud.SINCRONIZADO, fila.estadoSync)
+        assertEquals(EstadoSolicitud.EN_REVISION, fila.estado)
+    }
+
+    @Test
+    fun dadaUnaEdicion_cuandoElPutResponde404_entoncesSeQuitaDeLaListaYSeAvisa() = runTest {
+        solicitudes.insertar(entidad(1, 7, EstadoSyncSolicitud.PENDIENTE_ACTUALIZAR))
+        coEvery { api.actualizarSolicitud(7, any()) } throws http(404, """{"mensaje":"No existe la solicitud 7"}""")
+        val avisos = mutableListOf<String>()
+        val recolector = scope.launch { repo.avisos.collect { avisos += it } }
+
+        assertTrue(repo.sincronizar() is Resultado.Exito)
+
+        assertTrue(solicitudes.filas.value.isEmpty())
+        assertEquals("Una solicitud ya no existe en el servidor y se quitó de la lista", avisos.single())
+        recolector.cancel()
+    }
+
+    @Test
+    fun dadaUnaEdicion_cuandoElPutResponde400_entoncesQuedaElErrorVisibleEnElRegistro() = runTest {
+        solicitudes.insertar(entidad(1, 7, EstadoSyncSolicitud.PENDIENTE_ACTUALIZAR))
+        coEvery { api.actualizarSolicitud(7, any()) } throws http(400, """{"mensaje":"Campos inválidos","campos":{"email":"no válido"}}""")
+
+        repo.sincronizar()
+
+        val fila = solicitudes.filas.value.getValue(1)
+        assertEquals("Campos inválidos", fila.errorSync)
+        assertEquals(mapOf("email" to "no válido"), fila.camposError)
+        assertEquals(EstadoSyncSolicitud.PENDIENTE_ACTUALIZAR, fila.estadoSync)
+    }
+
+    @Test
+    fun dadaUnaEliminacion_cuandoElServidorResponde204_entoncesSeBorraLocalmente() = runTest {
+        solicitudes.insertar(entidad(1, 7, EstadoSyncSolicitud.SINCRONIZADO))
+        coEvery { api.eliminarSolicitud(7) } returns Response.success(204, Unit)
+
+        repo.eliminarSolicitud(1)
+
+        assertTrue(solicitudes.filas.value.isEmpty())
+        verify(exactly = 0) { programador.programar() }
+    }
+
+    @Test
+    fun dadaUnaEliminacion_cuandoElServidorFalla500_entoncesSigueOcultaYSeReintentaDespues() = runTest {
+        solicitudes.insertar(entidad(1, 7, EstadoSyncSolicitud.SINCRONIZADO))
+        coEvery { api.eliminarSolicitud(7) } returns noContent(500)
+
+        repo.eliminarSolicitud(1)
+
+        assertEquals(EstadoSyncSolicitud.PENDIENTE_ELIMINAR, solicitudes.filas.value.getValue(1).estadoSync)
+        assertEquals(TipoError.SERVIDOR, repo.estado.value.ultimoError?.tipo)
+        verify { programador.programar() }
+    }
+
+    @Test
+    fun dadaUnaSolicitudQueNoExiste_cuandoSeEditaOElimina_entoncesNoHaceNadaRemoto() = runTest {
+        assertTrue(repo.actualizarSolicitud(99, datos) is ResultadoEnvio.Fallida)
+        repo.eliminarSolicitud(99)
+        coVerify(exactly = 0) { api.actualizarSolicitud(any(), any()) }
+        coVerify(exactly = 0) { api.eliminarSolicitud(any()) }
+    }
+
+    @Test
+    fun dadosFavoritosPendientes_cuandoElProyectoNoExisteOElBorradoFunciona_entoncesSeQuitanLocalmente() = runTest {
+        favoritos.guardar(FavoritoEntity(3, 10, EstadoSyncFavorito.PENDIENTE_AGREGAR))
+        favoritos.guardar(FavoritoEntity(5, 10, EstadoSyncFavorito.PENDIENTE_ELIMINAR))
+        coEvery { api.agregarFavorito(any()) } throws http(404, """{"mensaje":"No existe el proyecto 3"}""")
+        coEvery { api.eliminarFavorito(D, 5) } returns Response.success(204, Unit)
+
+        assertTrue(repo.sincronizar() is Resultado.Exito)
+
+        assertTrue(favoritos.filas.value.isEmpty())
+    }
+
+    @Test
+    fun dadosFavoritoYEscaneoPendientes_cuandoElServidorFalla_entoncesQuedanPendientesYSeProgramaReintento() = runTest {
+        favoritos.guardar(FavoritoEntity(5, 10, EstadoSyncFavorito.PENDIENTE_ELIMINAR))
+        escaneos.insertar(EscaneoEntity(codigoQr = "CIMUC-P-001", idProyecto = 1, fechaEscaneo = 1, estadoSync = EstadoSyncEscaneo.PENDIENTE_CREAR))
+        coEvery { api.eliminarFavorito(D, 5) } returns noContent(500)
+        coEvery { api.registrarEscaneo(any()) } throws http(503, """{"mensaje":"Servicio de catálogo no disponible"}""")
+
+        val r = repo.sincronizar()
+
+        assertEquals(TipoError.SERVIDOR, (r as Resultado.Error).error.tipo)
+        assertEquals(EstadoSyncFavorito.PENDIENTE_ELIMINAR, favoritos.filas.value.getValue(5).estadoSync)
+        assertEquals(EstadoSyncEscaneo.PENDIENTE_CREAR, escaneos.filas.value.values.single().estadoSync)
+        verify { programador.programar() }
+    }
+
+    @Test
+    fun dadoQueElPullFalla_cuandoSincroniza_entoncesNoTocaRoomYDevuelveElError() = runTest {
+        solicitudes.insertar(entidad(1, 7, EstadoSyncSolicitud.SINCRONIZADO))
+        coEvery { api.solicitudes(D) } throws http(500)
+
+        val r = repo.sincronizar()
+
+        assertEquals(TipoError.SERVIDOR, (r as Resultado.Error).error.tipo)
+        assertEquals("lo sincronizado no se borra si el pull falla", 1, solicitudes.filas.value.size)
+        assertEquals(false, repo.estado.value.sincronizando)
+    }
+
+    @Test
+    fun dadaUnaSolicitudGuardada_cuandoSeObservaPorLocalId_entoncesLlegaComoDominio() = runTest {
+        solicitudes.insertar(entidad(4, 40, EstadoSyncSolicitud.PENDIENTE_ACTUALIZAR))
+        val s = repo.observarSolicitud(4).first()!!
+        assertEquals(40L, s.remoteId)
+        assertTrue(s.pendienteSync)
+        assertNull(repo.observarSolicitud(5).first())
+    }
 }
