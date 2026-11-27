@@ -2,8 +2,8 @@
 spring:
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:catalogo_db}?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=America/Santiago
-    username: ${DB_USER:cimuce}
-    password: ${DB_PASSWORD:cimuce_dev}
+    username: ${DB_USER:cimuce_catalogo}
+    password: ${DB_PASSWORD:cimuce_catalogo_dev}
     driver-class-name: com.mysql.cj.jdbc.Driver
     # Pool HikariCP (Fase 7): pocas conexiones para un servicio chico, keepalive para que las conexiones ociosas
     # se validen en segundo plano (y no en el primer request tras un rato inactivo), vida máxima muy por debajo

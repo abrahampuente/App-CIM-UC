@@ -83,7 +83,7 @@ fun TarjetaCargando(modifier: Modifier = Modifier, alto: Dp = 96.dp) {
 
 /** Varias tarjetas de carga seguidas, con la semántica de "cargando" para lectores de pantalla. */
 @Composable
-fun ListaCargando(cantidad: Int = 4, modifier: Modifier = Modifier) {
+fun ListaCargando(modifier: Modifier = Modifier, cantidad: Int = 4) {
     Column(
         modifier = modifier.semantics { contentDescription = "Cargando contenido" },
         verticalArrangement = Arrangement.spacedBy(16.dp)

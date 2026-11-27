@@ -9,8 +9,11 @@ services:
     container_name: cimuce-mysql
     environment:
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-      MYSQL_USER: ${DB_USER:-cimuce}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-cimuce_dev}
+      # Un usuario por microservicio, cada uno solo con su base (los crea mysql/init/01-bases.sh)
+      CATALOGO_DB_USER: ${CATALOGO_DB_USER:-cimuce_catalogo}
+      CATALOGO_DB_PASSWORD: ${CATALOGO_DB_PASSWORD:-cimuce_catalogo_dev}
+      VINCULACION_DB_USER: ${VINCULACION_DB_USER:-cimuce_vinculacion}
+      VINCULACION_DB_PASSWORD: ${VINCULACION_DB_PASSWORD:-cimuce_vinculacion_dev}
       TZ: America/Santiago
     # Huella acotada (Fase 7): buffer pool de 128 MB (sobra para el catálogo) y sin performance_schema (~200 MB menos).
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci",
@@ -22,7 +25,7 @@ services:
       - mysql-data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$CATALOGO_DB_USER\" -p\"$$CATALOGO_DB_PASSWORD\" --silent"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -40,8 +43,8 @@ services:
       DB_HOST: mysql
       DB_PORT: 3306
       DB_NAME: catalogo_db
-      DB_USER: ${DB_USER:-cimuce}
-      DB_PASSWORD: ${DB_PASSWORD:-cimuce_dev}
+      DB_USER: ${CATALOGO_DB_USER:-cimuce_catalogo}
+      DB_PASSWORD: ${CATALOGO_DB_PASSWORD:-cimuce_catalogo_dev}
       TZ: America/Santiago
       # Access log de Tomcat a stdout: "docker compose logs ms-…" muestra cada request (útil en la defensa)
       SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
@@ -68,8 +71,8 @@ services:
       DB_HOST: mysql
       DB_PORT: 3306
       DB_NAME: vinculacion_db
-      DB_USER: ${DB_USER:-cimuce}
-      DB_PASSWORD: ${DB_PASSWORD:-cimuce_dev}
+      DB_USER: ${VINCULACION_DB_USER:-cimuce_vinculacion}
+      DB_PASSWORD: ${VINCULACION_DB_PASSWORD:-cimuce_vinculacion_dev}
       CATALOGO_URL: http://ms-catalogo:8081
       TZ: America/Santiago
       # Access log de Tomcat a stdout: "docker compose logs ms-…" muestra cada request (útil en la defensa)
