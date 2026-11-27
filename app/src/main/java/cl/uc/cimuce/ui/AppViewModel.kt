@@ -8,7 +8,6 @@ import cl.uc.cimuce.data.model.Proyecto
 import cl.uc.cimuce.data.prefs.PreferenciasRepository
 import cl.uc.cimuce.data.repository.CatalogoRepository
 import cl.uc.cimuce.data.repository.FavoritoRepository
-import cl.uc.cimuce.data.repository.FeriaRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -23,11 +22,10 @@ sealed interface EstadoSesion {
     data class ConPerfil(val perfil: PerfilUsuario) : EstadoSesion
 }
 
-/** Estado global de la sesión, compartido a nivel de Activity (perfil, favoritos y Modo Feria). */
+/** Estado global de la sesión, compartido a nivel de Activity (perfil y favoritos). */
 class AppViewModel(
     private val catalogo: CatalogoRepository,
     private val favoritosRepo: FavoritoRepository,
-    private val feria: FeriaRepository,
     private val preferencias: PreferenciasRepository,
     private val vinculacion: VinculacionRepository
 ) : ViewModel() {
@@ -71,21 +69,5 @@ class AppViewModel(
             favoritosRepo.alternar(id) // Room primero: la UI responde al instante
             vinculacion.sincronizar() // luego al servidor (si no hay red queda pendiente)
         }
-    }
-
-    /**
-     * Modo Feria (QR simulado hasta la Fase 6): elige un proyecto con QR que aún no esté guardado,
-     * registra el escaneo en Room y lo agrega a favoritos. Devuelve null si ya están todos guardados.
-     */
-    fun guardarDesdeFeria(): Proyecto? {
-        val elegido = catalogoCompleto.value
-            .filter { it.codigoQr != null && it.idProyecto !in favoritos.value }
-            .randomOrNull()
-            ?: return null
-        viewModelScope.launch {
-            feria.registrarEscaneo(elegido)
-            vinculacion.sincronizar() // POST /escaneos; el favoritoCreado del servidor se reconcilia sin duplicar
-        }
-        return elegido
     }
 }

@@ -14,15 +14,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -38,81 +33,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import cl.uc.cimuce.ui.theme.CIMUCETheme
 import cl.uc.cimuce.ui.theme.Caramelo
 import cl.uc.cimuce.ui.theme.SansCuerpo
 import cl.uc.cimuce.ui.theme.SerifTitulos
-import kotlinx.coroutines.delay
 
-private const val DURACION_ESCANEO_MS = 2_000L
-private val FondoEscaner = Color(0xF20F1A13)
-
-/**
- * Escáner QR simulado del Modo Feria. Tras 2 segundos llama a onEscaneado;
- * no usa la cámara (todo es en memoria, Req NF3).
+/*
+ * Piezas visuales del Modo Feria. Desde la Fase 6 las usa el escáner QR real (EscanerQrDialog) sobre la
+ * vista previa de la cámara; el escaneo simulado con un proyecto aleatorio se eliminó.
  */
-@Composable
-fun DialogEscaneoFeria(onEscaneado: () -> Unit, onCancelar: () -> Unit) {
-    val alEscanear by rememberUpdatedState(onEscaneado)
-    LaunchedEffect(Unit) {
-        delay(DURACION_ESCANEO_MS)
-        alEscanear()
-    }
-    Dialog(
-        onDismissRequest = onCancelar,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        ContenidoEscaner(onCancelar)
-    }
-}
 
+/** "Modo Feria" + "Apunta al código QR del stand". */
 @Composable
-private fun ContenidoEscaner(onCancelar: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .background(FondoEscaner, RoundedCornerShape(28.dp))
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "Modo Feria",
-            fontFamily = SerifTitulos,
-            fontWeight = FontWeight.Bold,
-            fontSize = 24.sp,
-            color = Color.White
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = "Apunta al código QR del stand",
-            fontFamily = SansCuerpo,
-            fontSize = 14.sp,
-            color = Color.White.copy(alpha = 0.7f)
-        )
-        Spacer(Modifier.height(36.dp))
-        RecuadroEscaner()
-        Spacer(Modifier.height(28.dp))
-        Text(
-            text = "Escaneando código del stand...",
-            fontFamily = SansCuerpo,
-            fontWeight = FontWeight.Medium,
-            fontSize = 16.sp,
-            color = Color.White
-        )
-        Spacer(Modifier.height(36.dp))
-        TextButton(onClick = onCancelar) {
-            Text("Cancelar", fontFamily = SansCuerpo, color = Color.White.copy(alpha = 0.8f))
-        }
-    }
+fun EncabezadoModoFeria() {
+    Text(text = "Modo Feria", fontFamily = SerifTitulos, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Color.White)
+    Spacer(Modifier.height(6.dp))
+    Text(text = "Apunta al código QR del stand", fontFamily = SansCuerpo, fontSize = 14.sp, color = Color.White.copy(alpha = 0.8f))
 }
 
 /** Recuadro de 240dp con esquinas caramelo y una línea que sube y baja. */
 @Composable
-private fun RecuadroEscaner() {
+fun MarcoEscaner(modifier: Modifier = Modifier) {
     val progreso = if (LocalInspectionMode.current) {
         0.5f
     } else {
@@ -125,7 +66,7 @@ private fun RecuadroEscaner() {
         )
         valor
     }
-    Box(Modifier.size(240.dp)) {
+    Box(modifier.size(240.dp)) {
         Canvas(Modifier.fillMaxSize()) {
             dibujarEsquinas()
             val margen = 14.dp.toPx()
@@ -175,8 +116,18 @@ private fun DrawScope.dibujarEsquinas() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(showBackground = true, widthDp = 360, heightDp = 520, backgroundColor = 0xFF0F1A13)
 @Composable
-private fun EscanerPreview() {
-    CIMUCETheme { ContenidoEscaner(onCancelar = {}) }
+private fun MarcoEscanerPreview() {
+    CIMUCETheme {
+        Column(
+            Modifier.fillMaxSize().background(Color(0xFF0F1A13)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            EncabezadoModoFeria()
+            Spacer(Modifier.height(28.dp))
+            MarcoEscaner()
+        }
+    }
 }

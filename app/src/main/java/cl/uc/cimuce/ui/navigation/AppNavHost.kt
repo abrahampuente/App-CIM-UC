@@ -53,8 +53,7 @@ fun AppNavHost(
                     onBuscar = { navController.navegarConVolver(Rutas.explorar(q = it)) },
                     onAbrirTipo = { navController.navegarConVolver(Rutas.explorar(tipo = it.name)) },
                     onAbrirDetalle = { navController.navigate(Rutas.detalle(it)) },
-                    onVerNovedades = { navController.irAPestana(Pestana.NOVEDADES, Pestana.INICIO) },
-                    onEscanearFeria = appViewModel::guardarDesdeFeria
+                    onVerNovedades = { navController.irAPestana(Pestana.NOVEDADES, Pestana.INICIO) }
                 )
             }
             composable(

@@ -1,5 +1,6 @@
 package cl.uc.cimuce.ui.screens.inicio
 
+import cl.uc.cimuce.ui.screens.escaner.EscanerQrDialog
 import cl.uc.cimuce.ui.components.ListaCargando
 import cl.uc.cimuce.ui.components.EstadoError
 import cl.uc.cimuce.ui.components.BloqueCargando
@@ -67,7 +68,6 @@ import cl.uc.cimuce.data.model.PerfilUsuario
 import cl.uc.cimuce.data.model.Proyecto
 import cl.uc.cimuce.data.model.TipoContenido
 import cl.uc.cimuce.data.seed.SeedLocal
-import cl.uc.cimuce.ui.components.DialogExito
 import cl.uc.cimuce.ui.components.EtiquetaSeccion
 import cl.uc.cimuce.ui.components.LogoCimUc
 import cl.uc.cimuce.ui.components.TarjetaCategoria
@@ -95,7 +95,6 @@ fun InicioScreen(
     onAbrirTipo: (TipoContenido) -> Unit,
     onAbrirDetalle: (Int) -> Unit,
     onVerNovedades: () -> Unit,
-    onEscanearFeria: () -> Proyecto?,
     viewModel: InicioViewModel = viewModel(factory = AppViewModelProvider.Factory),
     climaViewModel: ClimaViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
@@ -115,9 +114,8 @@ fun InicioScreen(
         )
     }
 
-    // Modo Feria: escaneando → resultado (título guardado, o "" si ya no quedan ítems).
+    // Modo Feria: escáner QR real (CameraX + ML Kit) en un diálogo a pantalla completa.
     var escaneando by rememberSaveable { mutableStateOf(false) }
-    var tituloGuardado by rememberSaveable { mutableStateOf<String?>(null) }
 
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(
@@ -156,20 +154,12 @@ fun InicioScreen(
     }
 
     if (escaneando) {
-        DialogEscaneoFeria(
-            onEscaneado = {
+        EscanerQrDialog(
+            onCerrar = { escaneando = false },
+            onVerProyecto = { id ->
                 escaneando = false
-                tituloGuardado = onEscanearFeria()?.titulo.orEmpty()
-            },
-            onCancelar = { escaneando = false }
-        )
-    }
-    tituloGuardado?.let { titulo ->
-        DialogExito(
-            titulo = if (titulo.isNotEmpty()) "¡Proyecto guardado!" else "Todo guardado",
-            mensaje = if (titulo.isNotEmpty()) "$titulo se agregó a Mis guardados"
-            else "Ya tienes todos los proyectos en Mis guardados",
-            onCerrar = { tituloGuardado = null }
+                onAbrirDetalle(id)
+            }
         )
     }
 }

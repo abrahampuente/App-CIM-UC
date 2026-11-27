@@ -1,5 +1,6 @@
 package cl.uc.cimuce.data.local.dao
 
+import androidx.room.Upsert
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -73,6 +74,13 @@ interface CatalogoDao {
 
     @Query("SELECT * FROM novedad ORDER BY idNovedad")
     fun observarNovedades(): Flow<List<NovedadEntity>>
+
+    @Query("SELECT * FROM proyecto WHERE codigoQr = :codigoQr COLLATE NOCASE LIMIT 1")
+    suspend fun obtenerPorCodigoQr(codigoQr: String): ProyectoEntity?
+
+    /** Upsert (no REPLACE): reemplazar borraría en cascada las relaciones del proyecto. */
+    @Upsert
+    suspend fun guardarProyecto(proyecto: ProyectoEntity)
 
     @Query("SELECT COUNT(*) FROM proyecto")
     suspend fun contarProyectos(): Int

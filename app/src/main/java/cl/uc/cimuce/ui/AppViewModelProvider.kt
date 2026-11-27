@@ -1,5 +1,6 @@
 package cl.uc.cimuce.ui
 
+import cl.uc.cimuce.ui.screens.escaner.EscanerQrViewModel
 import cl.uc.cimuce.ui.screens.inicio.ClimaViewModel
 import cl.uc.cimuce.ui.screens.solicitud.FormularioSolicitudViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -20,10 +21,14 @@ object AppViewModelProvider {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
             val c = contenedor()
-            AppViewModel(c.catalogoRepository, c.favoritoRepository, c.feriaRepository, c.preferencias, c.vinculacionRepository)
+            AppViewModel(c.catalogoRepository, c.favoritoRepository, c.preferencias, c.vinculacionRepository)
         }
         initializer { InicioViewModel(contenedor().catalogoRepository) }
         initializer { ClimaViewModel(contenedor().climaRepository) }
+        initializer {
+            val c = contenedor()
+            EscanerQrViewModel(c.catalogoRepository, c.feriaRepository, c.vinculacionRepository)
+        }
         initializer { ExplorarViewModel(createSavedStateHandle(), contenedor().catalogoRepository) }
         initializer { DetalleViewModel(createSavedStateHandle(), contenedor().catalogoRepository) }
         initializer { NovedadesViewModel(contenedor().catalogoRepository) }

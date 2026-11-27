@@ -1,5 +1,7 @@
 package cl.uc.cimuce.ui.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -44,16 +46,22 @@ import cl.uc.cimuce.ui.theme.TextoSecundario
 import cl.uc.cimuce.ui.theme.VerdeOscuro
 import cl.uc.cimuce.ui.theme.VerdeTexto
 
-/** Diálogo de éxito simulado (Req F4), reutilizable con cualquier título y mensaje. */
+/**
+ * Diálogo de éxito (Req F4), reutilizable con cualquier título y mensaje.
+ * Opcionalmente muestra un segundo botón (p. ej. "Seguir escaneando" en el Modo Feria); en ese caso,
+ * cerrar el diálogo tocando afuera equivale al botón secundario.
+ */
 @Composable
 fun DialogExito(
     titulo: String,
     mensaje: String,
     onCerrar: () -> Unit,
-    textoBoton: String = "Entendido"
+    textoBoton: String = "Entendido",
+    textoSecundario: String? = null,
+    onSecundario: () -> Unit = {}
 ) {
-    Dialog(onDismissRequest = onCerrar) {
-        ContenidoDialogExito(titulo, mensaje, onCerrar, textoBoton)
+    Dialog(onDismissRequest = if (textoSecundario != null) onSecundario else onCerrar) {
+        ContenidoDialogExito(titulo, mensaje, onCerrar, textoBoton, textoSecundario, onSecundario)
     }
 }
 
@@ -62,7 +70,9 @@ private fun ContenidoDialogExito(
     titulo: String,
     mensaje: String,
     onCerrar: () -> Unit,
-    textoBoton: String
+    textoBoton: String,
+    textoSecundario: String? = null,
+    onSecundario: () -> Unit = {}
 ) {
     // En @Preview se muestra el ícono ya escalado; en la app aparece con un rebote.
     val enPreview = LocalInspectionMode.current
@@ -121,6 +131,18 @@ private fun ContenidoDialogExito(
                 colors = ButtonDefaults.buttonColors(containerColor = VerdeOscuro, contentColor = Color.White)
             ) {
                 Text(textoBoton, fontFamily = SansCuerpo, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            }
+            textoSecundario?.let {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onSecundario,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, VerdeOscuro),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = VerdeOscuro)
+                ) {
+                    Text(it, fontFamily = SansCuerpo, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                }
             }
         }
     }

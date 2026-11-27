@@ -44,4 +44,10 @@ interface CatalogoRepository {
     fun observarNovedades(): Flow<List<Novedad>>
 
     suspend fun refrescar(): Resultado<Unit>
+
+    /**
+     * Proyecto de un código QR del Modo Feria: primero en Room (funciona sin conexión); si no está,
+     * GET /api/v1/proyectos/qr/{codigo} y se guarda en Room. 404 → Error NO_ENCONTRADO.
+     */
+    suspend fun buscarPorCodigoQr(codigoQr: String): Resultado<Proyecto>
 }

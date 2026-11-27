@@ -1,5 +1,7 @@
 package cl.uc.cimuce.data.repository
 
+import cl.uc.cimuce.data.remote.TipoError
+import cl.uc.cimuce.data.remote.ApiError
 import android.util.Log
 import cl.uc.cimuce.data.local.dao.CatalogoDao
 import cl.uc.cimuce.data.local.entity.ProyectoIntegranteEntity
@@ -107,6 +109,19 @@ class CatalogoRepositoryImpl(
                     )
                 }
                 resultado
+            }
+        }
+    }
+
+    override suspend fun buscarPorCodigoQr(codigoQr: String): Resultado<Proyecto> {
+        dao.obtenerPorCodigoQr(codigoQr)?.let { return Resultado.Exito(it.aDominio()) }
+        return when (val r = llamar(json) { api.proyectoPorQr(codigoQr) }) {
+            is Resultado.Error -> r
+            is Resultado.Exito -> {
+                val entidad = r.datos.aEntity()
+                    ?: return Resultado.Error(ApiError(TipoError.NO_ENCONTRADO, "El código $codigoQr no corresponde a un proyecto"))
+                dao.guardarProyecto(entidad)
+                Resultado.Exito(entidad.aDominio())
             }
         }
     }
