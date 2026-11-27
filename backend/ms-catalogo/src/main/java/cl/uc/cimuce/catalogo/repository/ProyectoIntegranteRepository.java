@@ -22,6 +22,11 @@ public interface ProyectoIntegranteRepository extends JpaRepository<ProyectoInte
             + "where pi.integrante.idIntegrante = :idIntegrante order by pi.proyecto.idProyecto")
     List<Proyecto> findProyectosDeIntegrante(@Param("idIntegrante") Long idIntegrante);
 
+    /** Pares (proyecto, integrante) ordenados por proyecto y por id de relación (= orden del equipo). */
+    @Query("select new cl.uc.cimuce.catalogo.repository.ParProyectoIntegrante(pi.proyecto.idProyecto, pi.integrante.idIntegrante) "
+            + "from ProyectoIntegrante pi order by pi.proyecto.idProyecto, pi.idRelacion")
+    List<ParProyectoIntegrante> findParesOrdenados();
+
     @Modifying
     @Query("delete from ProyectoIntegrante pi where pi.proyecto.idProyecto = :idProyecto")
     void deleteByProyectoId(@Param("idProyecto") Long idProyecto);

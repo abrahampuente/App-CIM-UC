@@ -16,6 +16,7 @@ import cl.uc.cimuce.data.remote.TipoError
 import cl.uc.cimuce.data.remote.dto.IntegranteDto
 import cl.uc.cimuce.data.remote.dto.NovedadDto
 import cl.uc.cimuce.data.remote.dto.ProyectoDto
+import cl.uc.cimuce.data.remote.dto.RelacionDto
 import cl.uc.cimuce.data.seed.SeedLocal
 import io.mockk.coEvery
 import io.mockk.coJustRun
@@ -90,9 +91,9 @@ class CatalogoRepositoryImplTest {
         coEvery { api.proyectos() } returns listOf(proyectoDto(1), proyectoDto(2, tipo = "TIPO_NUEVO"), proyectoDto(3, "PUBLICACION", null))
         coEvery { api.integrantes() } returns listOf(integranteDto(1), integranteDto(2))
         coEvery { api.novedades() } returns listOf(NovedadDto(1, "Novedad", "Resumen", "Junio 2026", "img_madera_9"))
-        coEvery { api.integrantesDeProyecto(1) } returns listOf(integranteDto(2), integranteDto(1))
-        coEvery { api.integrantesDeProyecto(2) } returns listOf(integranteDto(1))
-        coEvery { api.integrantesDeProyecto(3) } returns listOf(integranteDto(1), integranteDto(99))
+        coEvery { api.relaciones() } returns listOf(
+            RelacionDto(1, 2, 0), RelacionDto(1, 1, 1), RelacionDto(2, 1, 0), RelacionDto(3, 1, 0), RelacionDto(3, 99, 1)
+        )
 
         val resultado = repo.refrescar()
 
@@ -122,6 +123,7 @@ class CatalogoRepositoryImplTest {
         coEvery { api.proyectos() } throws IOException("Failed to connect to /10.0.2.2:8081")
         coEvery { api.integrantes() } returns emptyList()
         coEvery { api.novedades() } returns emptyList()
+        coEvery { api.relaciones() } returns emptyList()
         coEvery { dao.contarProyectos() } returns 26
 
         val resultado = repo.refrescar()
@@ -138,6 +140,7 @@ class CatalogoRepositoryImplTest {
         coEvery { api.proyectos() } throws IOException("timeout")
         coEvery { api.integrantes() } returns emptyList()
         coEvery { api.novedades() } returns emptyList()
+        coEvery { api.relaciones() } returns emptyList()
         coEvery { dao.contarProyectos() } returns 0
 
         repo.refrescar()
@@ -159,12 +162,26 @@ class CatalogoRepositoryImplTest {
         coEvery { api.proyectos() } throws HttpException(Response.error<Any>(500, cuerpo.toResponseBody("application/json".toMediaType())))
         coEvery { api.integrantes() } returns emptyList()
         coEvery { api.novedades() } returns emptyList()
+        coEvery { api.relaciones() } returns emptyList()
         coEvery { dao.contarProyectos() } returns 3
 
         val error = (repo.refrescar() as Resultado.Error).error
 
         assertEquals(TipoError.SERVIDOR, error.tipo)
         assertEquals("Ocurrió un error interno", error.mensaje)
+    }
+
+    @Test
+    fun `el refresco completo son exactamente 4 GET (sin N+1)`() = runTest {
+        coEvery { api.proyectos() } returns listOf(proyectoDto(1))
+        coEvery { api.integrantes() } returns listOf(integranteDto(1))
+        coEvery { api.relaciones() } returns listOf(RelacionDto(1, 1, 0))
+        coEvery { api.novedades() } returns emptyList()
+
+        repo.refrescar()
+
+        coVerify(exactly = 1) { api.proyectos(); api.integrantes(); api.relaciones(); api.novedades() }
+        coVerify(exactly = 0) { api.integrantesDeProyecto(any()) }
     }
 
     @Test

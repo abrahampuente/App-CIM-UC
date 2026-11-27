@@ -17,12 +17,12 @@ import cl.uc.cimuce.data.remote.Resultado
 import cl.uc.cimuce.data.remote.dto.IntegranteDto
 import cl.uc.cimuce.data.remote.dto.NovedadDto
 import cl.uc.cimuce.data.remote.dto.ProyectoDto
+import cl.uc.cimuce.data.remote.dto.RelacionDto
 import cl.uc.cimuce.data.remote.llamar
 import cl.uc.cimuce.data.seed.FuenteSeed
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -111,17 +111,14 @@ class CatalogoRepositoryImpl(
         }
     }
 
-    /** Proyectos, integrantes y novedades en paralelo; luego el equipo de cada proyecto (conserva su orden). */
+    /** 4 GET en paralelo: proyectos, integrantes, relaciones (con su orden) y novedades. */
     private suspend fun descargar(): CatalogoRemoto = withContext(io) {
         coroutineScope {
             val proyectos = async { api.proyectos() }
             val integrantes = async { api.integrantes() }
+            val relaciones = async { api.relaciones() }
             val novedades = async { api.novedades() }
-            val listaProyectos = proyectos.await()
-            val equipos = listaProyectos.map { p ->
-                async { p.idProyecto to api.integrantesDeProyecto(p.idProyecto) }
-            }.awaitAll().toMap()
-            CatalogoRemoto(listaProyectos, integrantes.await(), equipos, novedades.await())
+            CatalogoRemoto(proyectos.await(), integrantes.await(), relaciones.await(), novedades.await())
         }
     }
 
@@ -130,11 +127,9 @@ class CatalogoRepositoryImpl(
         val integrantes = remoto.integrantes.map { it.aEntity() }
         val idsProyectos = proyectos.map { it.idProyecto }.toSet()
         val idsIntegrantes = integrantes.map { it.idIntegrante }.toSet()
-        val relaciones = remoto.equipos.flatMap { (idProyecto, equipo) ->
-            equipo.mapIndexed { orden, integrante ->
-                ProyectoIntegranteEntity(idProyecto.toInt(), integrante.idIntegrante.toInt(), orden)
-            }
-        }.filter { it.idProyecto in idsProyectos && it.idIntegrante in idsIntegrantes } // respeta las FK
+        val relaciones = remoto.relaciones
+            .map { ProyectoIntegranteEntity(it.idProyecto.toInt(), it.idIntegrante.toInt(), it.orden) }
+            .filter { it.idProyecto in idsProyectos && it.idIntegrante in idsIntegrantes } // respeta las FK
         dao.reemplazarCatalogo(proyectos, integrantes, relaciones, remoto.novedades.map { it.aEntity() })
     }
 
@@ -153,7 +148,7 @@ class CatalogoRepositoryImpl(
     private data class CatalogoRemoto(
         val proyectos: List<ProyectoDto>,
         val integrantes: List<IntegranteDto>,
-        val equipos: Map<Long, List<IntegranteDto>>,
+        val relaciones: List<RelacionDto>,
         val novedades: List<NovedadDto>
     )
 

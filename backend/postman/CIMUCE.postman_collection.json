@@ -257,6 +257,26 @@
           }
         },
         {
+          "name": "Relaciones proyecto-integrante (todas, con orden)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trae idProyecto, idIntegrante y orden\", function () { pm.expect(pm.response.json()[0]).to.include.all.keys(\"idProyecto\", \"idIntegrante\", \"orden\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos-integrantes"
+          }
+        },
+        {
           "name": "Listar novedades",
           "event": [
             {

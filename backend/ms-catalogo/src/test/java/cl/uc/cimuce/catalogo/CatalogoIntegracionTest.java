@@ -62,6 +62,20 @@ class CatalogoIntegracionTest {
     }
 
     @Test
+    void relacionesCompletasConOrden() throws Exception {
+        // 66 relaciones del seed; el equipo del proyecto 4 es 1, 2, 4, 7 (mismo orden que /proyectos/4/integrantes).
+        mvc.perform(get("/api/v1/proyectos-integrantes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(66))
+                .andExpect(jsonPath("$[0].idProyecto").value(1))
+                .andExpect(jsonPath("$[0].orden").value(0))
+                .andExpect(jsonPath("$[?(@.idProyecto == 4)].idIntegrante",
+                        org.hamcrest.Matchers.contains(1, 2, 4, 7)))
+                .andExpect(jsonPath("$[?(@.idProyecto == 4)].orden",
+                        org.hamcrest.Matchers.contains(0, 1, 2, 3)));
+    }
+
+    @Test
     void crearYEliminar() throws Exception {
         String cuerpo = """
                 {"titulo":"Proyecto Integración","descripcionBreve":"Breve","descripcionDetallada":"Detalle",

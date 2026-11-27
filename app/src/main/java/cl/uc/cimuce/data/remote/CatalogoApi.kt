@@ -4,6 +4,7 @@ import cl.uc.cimuce.data.remote.dto.IntegranteDto
 import cl.uc.cimuce.data.remote.dto.NovedadDto
 import cl.uc.cimuce.data.remote.dto.ProyectoDto
 import cl.uc.cimuce.data.remote.dto.ProyectoRequestDto
+import cl.uc.cimuce.data.remote.dto.RelacionDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -52,6 +53,10 @@ interface CatalogoApi {
 
     @GET("api/v1/integrantes/{id}/proyectos")
     suspend fun proyectosDeIntegrante(@Path("id") id: Long): List<ProyectoDto>
+
+    /** Todas las relaciones proyecto-integrante con su orden: el refresco completo son 4 GET (no N+1). */
+    @GET("api/v1/proyectos-integrantes")
+    suspend fun relaciones(): List<RelacionDto>
 
     @GET("api/v1/novedades")
     suspend fun novedades(): List<NovedadDto>

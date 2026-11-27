@@ -73,6 +73,9 @@ catalogo = [
     req("Listar integrantes", "GET", f"{C}/integrantes", 200),
     req("Obtener integrante 1", "GET", f"{C}/integrantes/1", 200),
     req("Proyectos del integrante 1", "GET", f"{C}/integrantes/1/proyectos", 200),
+    req("Relaciones proyecto-integrante (todas, con orden)", "GET", f"{C}/proyectos-integrantes", 200,
+        extra=['pm.test("Trae idProyecto, idIntegrante y orden", function () { '
+               'pm.expect(pm.response.json()[0]).to.include.all.keys("idProyecto", "idIntegrante", "orden"); });']),
     req("Listar novedades", "GET", f"{C}/novedades", 200),
     req("Crear proyecto", "POST", f"{C}/proyectos", 201, PROYECTO, guardar={"idProyectoCreado": "idProyecto"},
         extra=['pm.test("Header Location", function () { pm.response.to.have.header("Location"); });']),

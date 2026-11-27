@@ -46,6 +46,14 @@ data class IntegranteDto(
     val organizacionAsociada: String
 )
 
+/** Fila de GET /api/v1/proyectos-integrantes (RelacionResponse): orden = posición dentro del equipo. */
+@Serializable
+data class RelacionDto(
+    val idProyecto: Long,
+    val idIntegrante: Long,
+    val orden: Int
+)
+
 @Serializable
 data class NovedadDto(
     val idNovedad: Long,
