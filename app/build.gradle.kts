@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.kover)
 }
 
 // Host del backend: api.host en local.properties (IP del PC para un dispositivo físico).
@@ -59,6 +60,76 @@ android {
 room {
     schemaDirectory("$projectDir/schemas")
 }
+
+/*
+ * Cobertura con Kover (IE 3.2.1): se mide SOLO la lógica (ViewModels, repositorios, motor de sync, mappers,
+ * parsers, validaciones y dominio) con los tests JVM del variant debug. Cada exclusión está justificada en
+ * CLAUDE.md (D7.x) y docs/COBERTURA.md. Reportes: ./gradlew koverHtmlReportDebug koverXmlReportDebug
+ * Regla: ≥ 80 % de líneas, verificada por koverVerifyDebug, que corre con ./gradlew check.
+ */
+kover {
+    reports {
+        filters {
+            excludes {
+                // UI declarativa: se valida en el emulador, no con tests JVM.
+                annotatedBy(
+                    "androidx.compose.runtime.Composable",
+                    "androidx.compose.ui.tooling.preview.Preview"
+                )
+                packages(
+                    "cl.uc.cimuce.ui.theme",
+                    "cl.uc.cimuce.ui.components",
+                    "cl.uc.cimuce.ui.navigation",
+                    // CameraX + ML Kit: requiere cámara real (la decodificación la cubre un test instrumentado).
+                    "cl.uc.cimuce.ui.screens.escaner.camara",
+                    // DTOs @Serializable sin lógica (su parseo se prueba a través de los repositorios).
+                    "cl.uc.cimuce.data.remote.dto"
+                )
+                classes(
+                    // Pantallas, sheets y diálogos Compose (archivos *Kt con solo composables y sus lambdas).
+                    "cl.uc.cimuce.ui.CimUcAppKt*",
+                    "cl.uc.cimuce.ui.screens.*.*ScreenKt*",
+                    "cl.uc.cimuce.ui.screens.*.*SheetKt*",
+                    "cl.uc.cimuce.ui.screens.*.*DialogKt*",
+                    "cl.uc.cimuce.ui.screens.detalle.SheetRelacionesKt*",
+                    "cl.uc.cimuce.ui.screens.inicio.TarjetaClimaKt*",
+                    "cl.uc.cimuce.ui.screens.inicio.ModoFeriaKt*",
+                    "*ComposableSingletons*",
+                    // Arranque y cableado de Android (sin lógica propia; DI manual).
+                    "cl.uc.cimuce.MainActivity*",
+                    "cl.uc.cimuce.CimuceApplication*",
+                    "cl.uc.cimuce.di.*",
+                    "cl.uc.cimuce.ui.AppViewModelProvider*",
+                    // Envoltorios del framework que solo delegan en Android (ConnectivityManager, WorkManager,
+                    // Room.databaseBuilder, Retrofit.Builder); su lógica de decisión vive en clases probadas.
+                    "cl.uc.cimuce.data.red.MonitorConexionAndroid*",
+                    "cl.uc.cimuce.data.sync.ProgramadorWorkManager*",
+                    "cl.uc.cimuce.data.sync.TransaccionadorRoom*",
+                    "cl.uc.cimuce.data.local.CimuceDatabase*",
+                    "cl.uc.cimuce.data.remote.InterceptoresRedKt*",
+                    // DTOs de Open-Meteo (@Serializable, sin lógica).
+                    "cl.uc.cimuce.data.remote.externo.*Dto*",
+                    // Código generado: Room, kotlinx.serialization y BuildConfig.
+                    "*_Impl*",
+                    "*\$\$serializer",
+                    "*.BuildConfig"
+                )
+            }
+        }
+        verify {
+            rule("Cobertura mínima de la lógica") {
+                bound {
+                    minValue = 80
+                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.LINE
+                    aggregationForGroup = kotlinx.kover.gradle.plugin.dsl.AggregationType.COVERED_PERCENTAGE
+                }
+            }
+        }
+    }
+}
+
+// koverVerifyDebug corre con ./gradlew check (la tarea check de Android no depende de él por defecto).
+tasks.named("check") { dependsOn("koverVerifyDebug") }
 
 /**
  * Genera res/xml/network_security_config.xml: cleartext (HTTP) permitido SOLO para el emulador (10.0.2.2),
@@ -144,6 +215,7 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.turbine)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
