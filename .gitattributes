@@ -1,0 +1,6 @@
+# Fin de línea fijo para scripts: los .sh se montan/ejecutan en Linux (contenedor MySQL) y los .bat en Windows.
+*.sh      text eol=lf
+mvnw      text eol=lf
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+*.jks     binary

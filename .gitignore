@@ -46,3 +46,7 @@ backend/**/data/
 # ---------- SO ----------
 .DS_Store
 Thumbs.db
+
+# ---------- Backend: logs y PIDs de los scripts de arranque ----------
+backend/logs/
+*.pid

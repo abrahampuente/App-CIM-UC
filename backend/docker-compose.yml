@@ -1,0 +1,71 @@
+# CIM UC Explora - backend completo con MySQL 8.
+# Uso: backend/scripts/start-docker.(sh|bat)  o  docker compose up --build -d --wait
+# Credenciales: backend/.env (copiar de .env.example). Son valores de DESARROLLO con datos sintéticos.
+name: cimuce
+
+services:
+  mysql:
+    image: mysql:8
+    container_name: cimuce-mysql
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_USER: ${DB_USER:-cimuce}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-cimuce_dev}
+      TZ: America/Santiago
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports:
+      - "127.0.0.1:${MYSQL_PORT_HOST:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  ms-catalogo:
+    build: ./ms-catalogo
+    image: cimuce/ms-catalogo:1.0.0
+    container_name: cimuce-ms-catalogo
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: catalogo_db
+      DB_USER: ${DB_USER:-cimuce}
+      DB_PASSWORD: ${DB_PASSWORD:-cimuce_dev}
+      TZ: America/Santiago
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ms-vinculacion:
+    build: ./ms-vinculacion
+    image: cimuce/ms-vinculacion:1.0.0
+    container_name: cimuce-ms-vinculacion
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: vinculacion_db
+      DB_USER: ${DB_USER:-cimuce}
+      DB_PASSWORD: ${DB_PASSWORD:-cimuce_dev}
+      CATALOGO_URL: http://ms-catalogo:8081
+      TZ: America/Santiago
+    ports:
+      - "8082:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-catalogo:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
