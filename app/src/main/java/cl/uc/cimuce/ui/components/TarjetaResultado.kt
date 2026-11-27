@@ -22,7 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.uc.cimuce.data.model.Proyecto
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.theme.Blanco
 import cl.uc.cimuce.ui.theme.CIMUCETheme
 import cl.uc.cimuce.ui.theme.Etiqueta
@@ -88,6 +88,6 @@ fun TarjetaResultado(
 @Composable
 private fun TarjetaResultadoPreview() {
     CIMUCETheme {
-        TarjetaResultado(ProyectoRepository.getPorId(14)!!, {}, Modifier.padding(20.dp))
+        TarjetaResultado(SeedLocal.getPorId(14)!!, {}, Modifier.padding(20.dp))
     }
 }

@@ -22,7 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.uc.cimuce.data.model.Proyecto
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.theme.BordeSuave
 import cl.uc.cimuce.ui.theme.Blanco
 import cl.uc.cimuce.ui.theme.CIMUCETheme
@@ -71,6 +71,6 @@ fun TarjetaRecomendada(
 @Composable
 private fun TarjetaRecomendadaPreview() {
     CIMUCETheme {
-        TarjetaRecomendada(ProyectoRepository.getTodos().first(), {}, Modifier.padding(20.dp))
+        TarjetaRecomendada(SeedLocal.getTodos().first(), {}, Modifier.padding(20.dp))
     }
 }

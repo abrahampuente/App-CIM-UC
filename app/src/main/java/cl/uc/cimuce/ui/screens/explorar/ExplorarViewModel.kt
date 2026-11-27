@@ -5,20 +5,30 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.uc.cimuce.data.model.Proyecto
 import cl.uc.cimuce.data.model.TipoContenido
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.repository.CatalogoRepository
+import cl.uc.cimuce.data.repository.EstadoCatalogo
+import cl.uc.cimuce.ui.UiState
 import cl.uc.cimuce.ui.navigation.Rutas
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * Filtros de Explorar (Req F1). tipo y q llegan como argumentos de navegación en el
  * SavedStateHandle; los cambios se guardan de vuelta ahí para sobrevivir a la recreación.
+ * El filtrado lo hace Room (tipo + área + texto normalizado).
  */
-class ExplorarViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel() {
+@OptIn(ExperimentalCoroutinesApi::class)
+class ExplorarViewModel(
+    private val savedStateHandle: SavedStateHandle,
+    private val catalogo: CatalogoRepository
+) : ViewModel() {
 
     private val _tipo = MutableStateFlow(
         savedStateHandle.get<String>(Rutas.ARG_TIPO)
@@ -32,14 +42,22 @@ class ExplorarViewModel(private val savedStateHandle: SavedStateHandle) : ViewMo
     private val _texto = MutableStateFlow(savedStateHandle.get<String>(Rutas.ARG_Q).orEmpty())
     val texto: StateFlow<String> = _texto.asStateFlow()
 
-    val resultados: StateFlow<List<Proyecto>> =
-        combine(_tipo, _area, _texto) { tipo, area, texto ->
-            ProyectoRepository.filtrar(tipo, area, texto)
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = ProyectoRepository.filtrar(_tipo.value, _area.value, _texto.value)
-        )
+    val estadoCatalogo: StateFlow<EstadoCatalogo> = catalogo.estado
+
+    private val filtrados = combine(_tipo, _area, _texto) { tipo, area, texto -> Triple(tipo, area, texto) }
+        .flatMapLatest { (tipo, area, texto) -> catalogo.observarFiltrados(tipo, area, texto) }
+
+    val resultados: StateFlow<UiState<List<Proyecto>>> = combine(
+        filtrados,
+        catalogo.observarConteos(),
+        catalogo.estado
+    ) { lista, conteos, estado ->
+        when {
+            conteos.values.sum() > 0 -> UiState.Exito(lista)
+            estado.esperandoPrimeraCarga -> UiState.Cargando
+            else -> UiState.Error(estado.ultimoError?.mensaje ?: "No hay contenido disponible")
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Cargando)
 
     fun elegirTipo(tipo: TipoContenido?) {
         _tipo.value = tipo
@@ -63,6 +81,22 @@ class ExplorarViewModel(private val savedStateHandle: SavedStateHandle) : ViewMo
         _area.value = null
         savedStateHandle[CLAVE_AREA] = null
         cambiarTexto("")
+    }
+
+    private val _refrescandoManual = MutableStateFlow(false)
+
+    /** Solo el refresco pedido por el usuario (pull-to-refresh) muestra el indicador; el automático no. */
+    val refrescandoManual: StateFlow<Boolean> = _refrescandoManual.asStateFlow()
+
+    fun refrescar() {
+        viewModelScope.launch {
+            _refrescandoManual.value = true
+            try {
+                catalogo.refrescar()
+            } finally {
+                _refrescandoManual.value = false
+            }
+        }
     }
 
     private companion object {

@@ -28,7 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.uc.cimuce.data.model.Novedad
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.theme.BordeSuave
 import cl.uc.cimuce.ui.theme.Blanco
 import cl.uc.cimuce.ui.theme.CIMUCETheme
@@ -120,8 +120,8 @@ fun TarjetaNovedad(
 private fun TarjetaNovedadPreview() {
     CIMUCETheme {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            TarjetaNovedad(ProyectoRepository.getNovedades()[0], mostrarResumen = true)
-            TarjetaNovedad(ProyectoRepository.getNovedades()[1], mostrarResumen = true, expandida = true)
+            TarjetaNovedad(SeedLocal.getNovedades()[0], mostrarResumen = true)
+            TarjetaNovedad(SeedLocal.getNovedades()[1], mostrarResumen = true, expandida = true)
         }
     }
 }

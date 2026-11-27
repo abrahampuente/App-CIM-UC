@@ -1,0 +1,41 @@
+package cl.uc.cimuce.data.mapper
+
+import cl.uc.cimuce.data.local.entity.EstadoSyncSolicitud
+import cl.uc.cimuce.data.local.entity.SolicitudEntity
+import cl.uc.cimuce.data.model.EstadoSolicitud
+import cl.uc.cimuce.data.model.PerfilUsuario
+import cl.uc.cimuce.data.remote.dto.SolicitudDto
+import cl.uc.cimuce.data.remote.dto.SolicitudRequestDto
+import java.time.Instant
+
+/** ISO-8601 del backend → epoch millis; si no se puede leer, usa el valor de respaldo. */
+fun instanteAMillis(iso: String?, respaldo: Long): Long =
+    iso?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: respaldo
+
+/** Solicitud del servidor → fila local sincronizada (conserva el localId si ya existía). */
+fun SolicitudDto.aEntity(localId: Long = 0, ahora: Long = System.currentTimeMillis()) = SolicitudEntity(
+    localId = localId,
+    remoteId = idSolicitud,
+    nombre = nombre,
+    organizacion = organizacion,
+    email = email,
+    perfil = PerfilUsuario.entries.find { it.name == perfil } ?: PerfilUsuario.EMPRESA,
+    mensaje = mensaje,
+    idProyecto = idProyecto?.toInt(),
+    estado = EstadoSolicitud.entries.find { it.name == estado } ?: EstadoSolicitud.PENDIENTE,
+    dispositivoId = dispositivoId,
+    fechaCreacion = instanteAMillis(fechaCreacion, ahora),
+    fechaActualizacion = instanteAMillis(fechaActualizacion, ahora),
+    estadoSync = EstadoSyncSolicitud.SINCRONIZADO
+)
+
+fun SolicitudEntity.aRequest(enviarEstado: Boolean) = SolicitudRequestDto(
+    nombre = nombre,
+    organizacion = organizacion,
+    email = email,
+    perfil = perfil.name,
+    mensaje = mensaje,
+    idProyecto = idProyecto?.toLong(),
+    estado = if (enviarEstado) estado.name else null,
+    dispositivoId = dispositivoId
+)

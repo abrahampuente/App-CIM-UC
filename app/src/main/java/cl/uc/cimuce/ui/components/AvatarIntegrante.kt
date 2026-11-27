@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.uc.cimuce.data.model.Integrante
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.theme.CIMUCETheme
 import cl.uc.cimuce.ui.theme.Cafe
 import cl.uc.cimuce.ui.theme.ChipVerdeTexto
@@ -137,7 +137,7 @@ fun AvatarIntegrante(
 private fun AvatarIntegrantePreview() {
     CIMUCETheme {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            ProyectoRepository.getIntegrantesDe(4).forEachIndexed { i, integrante ->
+            SeedLocal.getIntegrantesDe(4).forEachIndexed { i, integrante ->
                 AvatarIntegrante(integrante, i, onClick = {})
             }
         }

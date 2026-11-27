@@ -1,0 +1,72 @@
+package cl.uc.cimuce.di
+
+import android.content.Context
+import androidx.room.withTransaction
+import cl.uc.cimuce.BuildConfig
+import cl.uc.cimuce.data.local.CimuceDatabase
+import cl.uc.cimuce.data.prefs.DataStorePreferencias
+import cl.uc.cimuce.data.prefs.PreferenciasRepository
+import cl.uc.cimuce.data.red.MonitorConexion
+import cl.uc.cimuce.data.red.MonitorConexionAndroid
+import cl.uc.cimuce.data.remote.CatalogoApi
+import cl.uc.cimuce.data.remote.ClienteRed
+import cl.uc.cimuce.data.remote.VinculacionApi
+import cl.uc.cimuce.data.repository.CatalogoRepository
+import cl.uc.cimuce.data.repository.CatalogoRepositoryImpl
+import cl.uc.cimuce.data.repository.FavoritoRepository
+import cl.uc.cimuce.data.repository.FavoritoRepositoryImpl
+import cl.uc.cimuce.data.repository.FeriaRepository
+import cl.uc.cimuce.data.repository.FeriaRepositoryImpl
+import cl.uc.cimuce.data.seed.SeedLocal
+
+/** Inyección de dependencias manual (sin Hilt): una sola instancia de cada pieza por proceso. */
+interface AppContainer {
+    val preferencias: PreferenciasRepository
+    val monitorConexion: MonitorConexion
+    val catalogoApi: CatalogoApi
+    val vinculacionApi: VinculacionApi
+    val catalogoRepository: CatalogoRepository
+    val favoritoRepository: FavoritoRepository
+    val feriaRepository: FeriaRepository
+}
+
+class AppContainerImpl(context: Context) : AppContainer {
+
+    private val appContext = context.applicationContext
+
+    private val okHttp by lazy { ClienteRed.okHttp() }
+
+    override val catalogoApi: CatalogoApi by lazy {
+        ClienteRed.retrofit(BuildConfig.CATALOGO_BASE_URL, okHttp).create(CatalogoApi::class.java)
+    }
+
+    override val vinculacionApi: VinculacionApi by lazy {
+        ClienteRed.retrofit(BuildConfig.VINCULACION_BASE_URL, okHttp).create(VinculacionApi::class.java)
+    }
+
+    private val database: CimuceDatabase by lazy { CimuceDatabase.crear(appContext) }
+
+    override val preferencias: PreferenciasRepository by lazy { DataStorePreferencias(appContext) }
+
+    override val monitorConexion: MonitorConexion by lazy { MonitorConexionAndroid(appContext) }
+
+    override val catalogoRepository: CatalogoRepository by lazy {
+        CatalogoRepositoryImpl(
+            api = catalogoApi,
+            dao = database.catalogoDao(),
+            preferencias = preferencias,
+            seed = SeedLocal,
+            json = ClienteRed.json
+        )
+    }
+
+    override val favoritoRepository: FavoritoRepository by lazy { FavoritoRepositoryImpl(database.favoritoDao()) }
+
+    override val feriaRepository: FeriaRepository by lazy {
+        FeriaRepositoryImpl(
+            escaneoDao = database.escaneoDao(),
+            favoritos = favoritoRepository,
+            enTransaccion = { bloque -> database.withTransaction { bloque() } }
+        )
+    }
+}

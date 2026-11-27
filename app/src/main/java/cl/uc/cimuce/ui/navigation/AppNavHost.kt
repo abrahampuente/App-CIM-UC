@@ -25,11 +25,12 @@ import cl.uc.cimuce.ui.screens.onboarding.OnboardingScreen
 fun AppNavHost(
     navController: NavHostController,
     appViewModel: AppViewModel,
+    destinoInicial: String,
     modifier: Modifier = Modifier
 ) {
     NavHost(
         navController = navController,
-        startDestination = Rutas.ONBOARDING,
+        startDestination = destinoInicial,
         modifier = modifier
     ) {
         composable(Rutas.ONBOARDING) {
@@ -73,12 +74,18 @@ fun AppNavHost(
             composable(Rutas.NOVEDADES) { NovedadesScreen() }
             composable(Rutas.CONTACTO) {
                 val perfil by appViewModel.perfil.collectAsStateWithLifecycle()
-                val favoritos by appViewModel.favoritos.collectAsStateWithLifecycle()
+                val guardados by appViewModel.guardados.collectAsStateWithLifecycle()
                 ContactoScreen(
                     perfilOnboarding = perfil,
-                    favoritos = favoritos,
+                    guardados = guardados,
                     onQuitarFavorito = appViewModel::toggleFavorito,
-                    onAbrirDetalle = { navController.navigate(Rutas.detalle(it)) }
+                    onAbrirDetalle = { navController.navigate(Rutas.detalle(it)) },
+                    onCambiarPerfil = {
+                        // Vuelve al onboarding como única pantalla; al elegir, se navega de nuevo a Principal.
+                        navController.navigate(Rutas.ONBOARDING) {
+                            popUpTo(Rutas.PRINCIPAL) { inclusive = true }
+                        }
+                    }
                 )
             }
             composable(

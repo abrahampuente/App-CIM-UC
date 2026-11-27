@@ -17,5 +17,7 @@ data class Proyecto(
     val estadoProyecto: String,
     val urlImagen: String,
     @param:DrawableRes val imagenRes: Int,
-    val perfilesAfines: List<PerfilUsuario>
+    val perfilesAfines: List<PerfilUsuario>,
+    /** Código del QR de la feria ("CIMUC-P-001"); solo los ítems de tipo PROYECTO lo tienen. */
+    val codigoQr: String? = null
 )

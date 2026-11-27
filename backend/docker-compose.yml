@@ -38,6 +38,14 @@ services:
       DB_USER: ${DB_USER:-cimuce}
       DB_PASSWORD: ${DB_PASSWORD:-cimuce_dev}
       TZ: America/Santiago
+      # Access log de Tomcat a stdout: "docker compose logs ms-…" muestra cada request (útil en la defensa)
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+      SERVER_TOMCAT_ACCESSLOG_DIRECTORY: /dev
+      SERVER_TOMCAT_ACCESSLOG_PREFIX: stdout
+      SERVER_TOMCAT_ACCESSLOG_SUFFIX: ""
+      SERVER_TOMCAT_ACCESSLOG_FILE_DATE_FORMAT: ""
+      SERVER_TOMCAT_ACCESSLOG_BUFFERED: "false"
+      SERVER_TOMCAT_ACCESSLOG_PATTERN: '%h "%r" %s %{ms}Tms'
     ports:
       - "8081:8081"
     depends_on:
@@ -58,6 +66,14 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-cimuce_dev}
       CATALOGO_URL: http://ms-catalogo:8081
       TZ: America/Santiago
+      # Access log de Tomcat a stdout: "docker compose logs ms-…" muestra cada request (útil en la defensa)
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+      SERVER_TOMCAT_ACCESSLOG_DIRECTORY: /dev
+      SERVER_TOMCAT_ACCESSLOG_PREFIX: stdout
+      SERVER_TOMCAT_ACCESSLOG_SUFFIX: ""
+      SERVER_TOMCAT_ACCESSLOG_FILE_DATE_FORMAT: ""
+      SERVER_TOMCAT_ACCESSLOG_BUFFERED: "false"
+      SERVER_TOMCAT_ACCESSLOG_PATTERN: '%h "%r" %s %{ms}Tms'
     ports:
       - "8082:8082"
     depends_on:

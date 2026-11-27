@@ -1,5 +1,8 @@
 package cl.uc.cimuce.ui.screens.contacto
 
+import cl.uc.cimuce.ui.theme.Link
+import cl.uc.cimuce.ui.AppViewModelProvider
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.uc.cimuce.data.model.PerfilUsuario
 import cl.uc.cimuce.data.model.Proyecto
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.components.DialogExito
 import cl.uc.cimuce.ui.components.EncabezadoPestana
 import cl.uc.cimuce.ui.components.EtiquetaSeccion
@@ -79,17 +82,14 @@ import cl.uc.cimuce.ui.theme.VerdeOscuro
 @Composable
 fun ContactoScreen(
     perfilOnboarding: PerfilUsuario?,
-    favoritos: Set<Int>,
+    guardados: List<Proyecto>,
     onQuitarFavorito: (Int) -> Unit,
     onAbrirDetalle: (Int) -> Unit,
-    viewModel: ContactoViewModel = viewModel()
+    onCambiarPerfil: () -> Unit,
+    viewModel: ContactoViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     LaunchedEffect(perfilOnboarding) { viewModel.precargarPerfil(perfilOnboarding) }
     val formulario by viewModel.formulario.collectAsStateWithLifecycle()
-    // Orden de guardado: el más reciente primero.
-    val guardados = remember(favoritos) {
-        favoritos.reversed().mapNotNull(ProyectoRepository::getPorId)
-    }
 
     ContactoContenido(
         formulario = formulario,
@@ -100,7 +100,9 @@ fun ContactoScreen(
         onMensaje = viewModel::cambiarMensaje,
         onEnviar = viewModel::enviar,
         onQuitarFavorito = onQuitarFavorito,
-        onAbrirDetalle = onAbrirDetalle
+        onAbrirDetalle = onAbrirDetalle,
+        perfilActual = perfilOnboarding,
+        onCambiarPerfil = onCambiarPerfil
     )
 
     if (formulario.enviado) {
@@ -122,7 +124,9 @@ fun ContactoContenido(
     onMensaje: (String) -> Unit,
     onEnviar: () -> Unit,
     onQuitarFavorito: (Int) -> Unit,
-    onAbrirDetalle: (Int) -> Unit
+    onAbrirDetalle: (Int) -> Unit,
+    perfilActual: PerfilUsuario? = null,
+    onCambiarPerfil: () -> Unit = {}
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(Crema).statusBarsPadding(),
@@ -131,6 +135,7 @@ fun ContactoContenido(
     ) {
         item { EncabezadoPestana("Contacto", "Conecta con el Centro UC de Innovación en Madera") }
         item { TarjetaDatosContacto() }
+        item { FilaPerfil(perfilActual, onCambiarPerfil) }
         item {
             Formulario(formulario, onNombre, onOrganizacion, onPerfil, onMensaje, onEnviar)
         }
@@ -157,6 +162,23 @@ fun ContactoContenido(
                     }
                 )
             }
+        }
+    }
+}
+
+/** Perfil del Matchmaking guardado en el dispositivo y acceso para volver al onboarding. */
+@Composable
+private fun FilaPerfil(perfil: PerfilUsuario?, onCambiarPerfil: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = perfil?.let { "Tu perfil: ${it.etiqueta}" } ?: "Sin perfil elegido",
+            fontFamily = SansCuerpo,
+            fontSize = 14.sp,
+            color = TextoSecundario,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(onClick = onCambiarPerfil) {
+            Text("Cambiar perfil", fontFamily = SansCuerpo, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Link)
         }
     }
 }
@@ -332,7 +354,7 @@ private fun ContactoPreview() {
     CIMUCETheme {
         ContactoContenido(
             formulario = FormularioContacto(perfil = PerfilUsuario.ACADEMIA, mostrarErrores = true),
-            guardados = listOf(ProyectoRepository.getPorId(1)!!, ProyectoRepository.getPorId(21)!!),
+            guardados = listOf(SeedLocal.getPorId(1)!!, SeedLocal.getPorId(21)!!),
             onNombre = {}, onOrganizacion = {}, onPerfil = {}, onMensaje = {}, onEnviar = {},
             onQuitarFavorito = {}, onAbrirDetalle = {}
         )

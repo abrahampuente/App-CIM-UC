@@ -1,5 +1,9 @@
 package cl.uc.cimuce.ui.screens.detalle
 
+import cl.uc.cimuce.ui.components.BloqueCargando
+import cl.uc.cimuce.ui.UiState
+import cl.uc.cimuce.ui.AppViewModelProvider
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -53,7 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.uc.cimuce.data.model.Integrante
 import cl.uc.cimuce.data.model.Proyecto
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.components.AvatarIntegrante
 import cl.uc.cimuce.ui.components.ChipEstado
 import cl.uc.cimuce.ui.components.DialogExito
@@ -78,25 +82,45 @@ fun DetalleScreen(
     onToggleFavorito: (Int) -> Unit,
     onVolver: () -> Unit,
     onAbrirIniciativa: (Int) -> Unit,
-    viewModel: DetalleViewModel = viewModel()
+    viewModel: DetalleViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
-    val proyecto by viewModel.proyecto.collectAsStateWithLifecycle()
+    val estado by viewModel.proyecto.collectAsStateWithLifecycle()
     val integrantes by viewModel.integrantes.collectAsStateWithLifecycle()
+    val iniciativas by viewModel.iniciativas.collectAsStateWithLifecycle()
 
-    val p = proyecto
-    if (p == null) {
-        NoEncontrado(onVolver)
-        return
+    when (val e = estado) {
+        UiState.Cargando -> DetalleCargando()
+        is UiState.Error -> NoEncontrado(onVolver)
+        is UiState.Exito -> {
+            val p = e.datos
+            DetalleContenido(
+                proyecto = p,
+                integrantes = integrantes,
+                favorito = p.idProyecto in favoritos,
+                onToggleFavorito = { onToggleFavorito(p.idProyecto) },
+                onVolver = onVolver,
+                iniciativasDe = { iniciativas[it].orEmpty() },
+                onAbrirIniciativa = onAbrirIniciativa
+            )
+        }
     }
-    DetalleContenido(
-        proyecto = p,
-        integrantes = integrantes,
-        favorito = p.idProyecto in favoritos,
-        onToggleFavorito = { onToggleFavorito(p.idProyecto) },
-        onVolver = onVolver,
-        iniciativasDe = viewModel::iniciativasDe,
-        onAbrirIniciativa = onAbrirIniciativa
-    )
+}
+
+/** Mismo esqueleto que el detalle: imagen de 300 dp y bloques de texto. */
+@Composable
+private fun DetalleCargando() {
+    Column(Modifier.fillMaxSize().background(Crema)) {
+        BloqueCargando(Modifier.fillMaxWidth().height(300.dp), RectangleShape)
+        Column(
+            Modifier.padding(horizontal = MargenLateral).padding(top = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            BloqueCargando(Modifier.fillMaxWidth(0.5f).height(14.dp), RoundedCornerShape(7.dp))
+            BloqueCargando(Modifier.fillMaxWidth(0.9f).height(26.dp), RoundedCornerShape(8.dp))
+            BloqueCargando(Modifier.fillMaxWidth().height(90.dp))
+            BloqueCargando(Modifier.fillMaxWidth().height(64.dp))
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class) // SheetRelaciones usa ModalBottomSheet
@@ -347,11 +371,11 @@ private fun NoEncontrado(onVolver: () -> Unit) {
 private fun DetallePreview() {
     CIMUCETheme {
         DetalleContenido(
-            proyecto = ProyectoRepository.getPorId(1)!!,
-            integrantes = ProyectoRepository.getIntegrantesDe(1),
+            proyecto = SeedLocal.getPorId(1)!!,
+            integrantes = SeedLocal.getIntegrantesDe(1),
             favorito = true,
             onToggleFavorito = {}, onVolver = {},
-            iniciativasDe = ProyectoRepository::getProyectosDeIntegrante,
+            iniciativasDe = SeedLocal::getProyectosDeIntegrante,
             onAbrirIniciativa = {}
         )
     }

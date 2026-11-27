@@ -1,5 +1,9 @@
 package cl.uc.cimuce.ui.screens.novedades
 
+import cl.uc.cimuce.ui.components.ListaCargando
+import cl.uc.cimuce.ui.components.EstadoError
+import cl.uc.cimuce.ui.UiState
+import cl.uc.cimuce.ui.AppViewModelProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,24 +20,34 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.uc.cimuce.data.model.Novedad
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.components.EncabezadoPestana
 import cl.uc.cimuce.ui.components.TarjetaNovedad
 import cl.uc.cimuce.ui.theme.CIMUCETheme
 import cl.uc.cimuce.ui.theme.Crema
 
 @Composable
-fun NovedadesScreen(viewModel: NovedadesViewModel = viewModel()) {
-    val novedades by viewModel.novedades.collectAsStateWithLifecycle()
+fun NovedadesScreen(viewModel: NovedadesViewModel = viewModel(factory = AppViewModelProvider.Factory)) {
+    val estado by viewModel.novedades.collectAsStateWithLifecycle()
     val expandidas by viewModel.expandidas.collectAsStateWithLifecycle()
-    NovedadesContenido(novedades, expandidas, viewModel::alternar)
+    NovedadesContenido(
+        novedades = (estado as? UiState.Exito)?.datos.orEmpty(),
+        expandidas = expandidas,
+        onAlternar = viewModel::alternar,
+        cargando = estado is UiState.Cargando,
+        error = (estado as? UiState.Error)?.mensaje,
+        onReintentar = viewModel::refrescar
+    )
 }
 
 @Composable
 fun NovedadesContenido(
     novedades: List<Novedad>,
     expandidas: Set<Int>,
-    onAlternar: (Int) -> Unit
+    onAlternar: (Int) -> Unit,
+    cargando: Boolean = false,
+    error: String? = null,
+    onReintentar: () -> Unit = {}
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(Crema).statusBarsPadding(),
@@ -43,6 +57,8 @@ fun NovedadesContenido(
         item {
             EncabezadoPestana("Novedades", "Actividad reciente del CIM UC", Modifier.padding(bottom = 6.dp))
         }
+        if (cargando) item { ListaCargando(cantidad = 3) }
+        error?.let { mensaje -> item { EstadoError(mensaje, onReintentar) } }
         items(novedades, key = { it.idNovedad }) { n ->
             TarjetaNovedad(
                 novedad = n,
@@ -58,6 +74,6 @@ fun NovedadesContenido(
 @Composable
 private fun NovedadesPreview() {
     CIMUCETheme {
-        NovedadesContenido(ProyectoRepository.getNovedades(), setOf(1), onAlternar = {})
+        NovedadesContenido(SeedLocal.getNovedades(), setOf(1), onAlternar = {})
     }
 }

@@ -28,7 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.uc.cimuce.data.model.Proyecto
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.theme.BordeSuave
 import cl.uc.cimuce.ui.theme.Blanco
 import cl.uc.cimuce.ui.theme.CIMUCETheme
@@ -115,8 +115,8 @@ fun TarjetaRecienteHorizontal(
 private fun TarjetaRecienteHorizontalPreview() {
     CIMUCETheme {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TarjetaRecienteHorizontal(ProyectoRepository.getRecientes(1).first(), {})
-            TarjetaRecienteHorizontal(ProyectoRepository.getPorId(13)!!, {}, viendoAhora = true)
+            TarjetaRecienteHorizontal(SeedLocal.getRecientes(1).first(), {})
+            TarjetaRecienteHorizontal(SeedLocal.getPorId(13)!!, {}, viendoAhora = true)
         }
     }
 }

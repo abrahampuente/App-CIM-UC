@@ -12,6 +12,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -27,6 +33,18 @@ import cl.uc.cimuce.ui.theme.Crema
 
 @Composable
 fun CimUcApp(appViewModel: AppViewModel) {
+    // El destino inicial se decide una sola vez, cuando DataStore informa si ya hay perfil guardado.
+    val sesion by appViewModel.sesion.collectAsStateWithLifecycle()
+    var destinoInicial by rememberSaveable { mutableStateOf<String?>(null) }
+    if (destinoInicial == null && sesion != EstadoSesion.Cargando) {
+        destinoInicial = if (sesion is EstadoSesion.ConPerfil) Rutas.PRINCIPAL else Rutas.ONBOARDING
+    }
+    val inicio = destinoInicial
+    if (inicio == null) {
+        Box(Modifier.fillMaxSize().background(Crema)) // lectura de DataStore: unos milisegundos
+        return
+    }
+
     val navController = rememberNavController()
     val entradaActual by navController.currentBackStackEntryAsState()
 
@@ -61,6 +79,7 @@ fun CimUcApp(appViewModel: AppViewModel) {
         AppNavHost(
             navController = navController,
             appViewModel = appViewModel,
+            destinoInicial = inicio,
             modifier = Modifier
                 .padding(innerPadding)
                 // En horizontal, la barra de navegación del sistema y el notch quedan a los lados.

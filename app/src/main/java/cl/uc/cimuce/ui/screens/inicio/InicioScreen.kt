@@ -1,5 +1,13 @@
 package cl.uc.cimuce.ui.screens.inicio
 
+import cl.uc.cimuce.ui.components.ListaCargando
+import cl.uc.cimuce.ui.components.EstadoError
+import cl.uc.cimuce.ui.components.BloqueCargando
+import cl.uc.cimuce.ui.components.BannerSinConexion
+import cl.uc.cimuce.ui.UiState
+import cl.uc.cimuce.ui.AppViewModelProvider
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +66,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.uc.cimuce.data.model.PerfilUsuario
 import cl.uc.cimuce.data.model.Proyecto
 import cl.uc.cimuce.data.model.TipoContenido
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.components.DialogExito
 import cl.uc.cimuce.ui.components.EtiquetaSeccion
 import cl.uc.cimuce.ui.components.LogoCimUc
@@ -79,6 +87,7 @@ import cl.uc.cimuce.ui.theme.VerdeOscuro
 private val MargenLateral = 20.dp
 private val EspacioEtiqueta = 14.dp
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InicioScreen(
     perfil: PerfilUsuario?,
@@ -87,17 +96,38 @@ fun InicioScreen(
     onAbrirDetalle: (Int) -> Unit,
     onVerNovedades: () -> Unit,
     onEscanearFeria: () -> Proyecto?,
-    viewModel: InicioViewModel = viewModel()
+    viewModel: InicioViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     LaunchedEffect(perfil) { viewModel.actualizarPerfil(perfil) }
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
+    val catalogo by viewModel.estadoCatalogo.collectAsStateWithLifecycle()
+    val refrescando by viewModel.refrescandoManual.collectAsStateWithLifecycle()
 
     // Modo Feria: escaneando → resultado (título guardado, o "" si ya no quedan ítems).
     var escaneando by rememberSaveable { mutableStateOf(false) }
     var tituloGuardado by rememberSaveable { mutableStateOf<String?>(null) }
 
     Box(Modifier.fillMaxSize()) {
-        InicioContenido(estado, onBuscar, onAbrirTipo, onAbrirDetalle, onVerNovedades)
+        PullToRefreshBox(
+            isRefreshing = refrescando,
+            onRefresh = viewModel::refrescar,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            when (val e = estado) {
+                is UiState.Exito -> InicioContenido(
+                    estado = e.datos,
+                    onBuscar = onBuscar,
+                    onAbrirTipo = onAbrirTipo,
+                    onAbrirDetalle = onAbrirDetalle,
+                    onVerNovedades = onVerNovedades,
+                    banner = if (catalogo.sinConexion) {
+                        { BannerSinConexion(viewModel::refrescar, Modifier.padding(horizontal = MargenLateral)) }
+                    } else null
+                )
+                UiState.Cargando -> InicioCargando(onBuscar)
+                is UiState.Error -> InicioError(e.mensaje, onBuscar, viewModel::refrescar)
+            }
+        }
         FloatingActionButton(
             onClick = { escaneando = true },
             containerColor = Caramelo,
@@ -134,7 +164,8 @@ fun InicioContenido(
     onBuscar: (String) -> Unit,
     onAbrirTipo: (TipoContenido) -> Unit,
     onAbrirDetalle: (Int) -> Unit,
-    onVerNovedades: () -> Unit
+    onVerNovedades: () -> Unit,
+    banner: (@Composable () -> Unit)? = null
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(Crema),
@@ -143,6 +174,7 @@ fun InicioContenido(
         verticalArrangement = Arrangement.spacedBy(28.dp)
     ) {
         item { Header(onBuscar) }
+        banner?.let { contenido -> item(key = "banner") { contenido() } }
 
         // 2. Matchmaking: recomendados según el perfil elegido en el onboarding.
         if (estado.perfil != null && estado.recomendados.isNotEmpty()) {
@@ -235,6 +267,39 @@ fun InicioContenido(
                 }
             }
         }
+    }
+}
+
+/** Primer arranque sin datos aún: header real (el buscador funciona) y bloques de carga. */
+@Composable
+private fun InicioCargando(onBuscar: (String) -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().background(Crema),
+        contentPadding = PaddingValues(bottom = 100.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp)
+    ) {
+        item { Header(onBuscar) }
+        item {
+            Column(Modifier.padding(horizontal = MargenLateral)) {
+                BloqueCargando(Modifier.width(180.dp).height(14.dp), RoundedCornerShape(7.dp))
+                Spacer(Modifier.height(EspacioEtiqueta))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    BloqueCargando(Modifier.weight(1f).height(128.dp))
+                    BloqueCargando(Modifier.weight(1f).height(128.dp))
+                }
+                Spacer(Modifier.height(12.dp))
+                BloqueCargando(Modifier.fillMaxWidth().height(84.dp))
+            }
+        }
+        item { ListaCargando(cantidad = 3, modifier = Modifier.padding(horizontal = MargenLateral)) }
+    }
+}
+
+@Composable
+private fun InicioError(mensaje: String, onBuscar: (String) -> Unit, onReintentar: () -> Unit) {
+    LazyColumn(Modifier.fillMaxSize().background(Crema)) {
+        item { Header(onBuscar) }
+        item { EstadoError(mensaje, onReintentar) }
     }
 }
 
@@ -337,10 +402,10 @@ private fun InicioPreview() {
         InicioContenido(
             estado = InicioUiState(
                 perfil = PerfilUsuario.EMPRESA,
-                recomendados = ProyectoRepository.getRecomendados(PerfilUsuario.EMPRESA),
-                conteos = TipoContenido.entries.associateWith { ProyectoRepository.contarPorTipo(it) },
-                novedadDestacada = ProyectoRepository.getNovedades().first(),
-                recientes = ProyectoRepository.getRecientes(3)
+                recomendados = SeedLocal.getRecomendados(PerfilUsuario.EMPRESA),
+                conteos = TipoContenido.entries.associateWith { SeedLocal.contarPorTipo(it) },
+                novedadDestacada = SeedLocal.getNovedades().first(),
+                recientes = SeedLocal.getRecientes(3)
             ),
             onBuscar = {}, onAbrirTipo = {}, onAbrirDetalle = {}, onVerNovedades = {}
         )

@@ -8,13 +8,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import cl.uc.cimuce.ui.AppViewModel
+import cl.uc.cimuce.ui.AppViewModelProvider
 import cl.uc.cimuce.ui.CimUcApp
 import cl.uc.cimuce.ui.theme.CIMUCETheme
 
 class MainActivity : ComponentActivity() {
 
     // Compartido a nivel de Activity: perfil y favoritos sobreviven a la navegación.
-    private val appViewModel: AppViewModel by viewModels()
+    private val appViewModel: AppViewModel by viewModels { AppViewModelProvider.Factory }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

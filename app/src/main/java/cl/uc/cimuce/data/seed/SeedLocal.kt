@@ -1,4 +1,4 @@
-package cl.uc.cimuce.data.repository
+package cl.uc.cimuce.data.seed
 
 import androidx.annotation.DrawableRes
 import cl.uc.cimuce.R
@@ -21,10 +21,14 @@ import cl.uc.cimuce.data.model.TipoContenido
 import cl.uc.cimuce.data.model.TipoContenido.CAPACIDAD_ID
 import cl.uc.cimuce.data.model.TipoContenido.PROYECTO
 import cl.uc.cimuce.data.model.TipoContenido.PUBLICACION
-import java.text.Normalizer
+import cl.uc.cimuce.data.util.normalizarTexto
 
-/** Repositorio en memoria con datos ficticios (Req NF3: sin backend ni internet). */
-object ProyectoRepository {
+/**
+ * Datos ficticios embebidos en la app (Req NF3). Desde la Fase 3 la app lee de Room y del backend;
+ * este seed se usa SOLO como respaldo: si en el primer arranque Room está vacío y la API no responde.
+ * También alimenta los @Preview de Compose. Son los mismos datos que siembra ms-catalogo.
+ */
+object SeedLocal : FuenteSeed {
 
     private val imagenes = listOf(
         R.drawable.img_madera_1,
@@ -60,7 +64,9 @@ object ProyectoRepository {
         estadoProyecto = estado,
         urlImagen = "img_madera_${(id - 1) % imagenes.size + 1}",
         imagenRes = imagenPara(id),
-        perfilesAfines = perfiles
+        perfilesAfines = perfiles,
+        // Igual que ms-catalogo: solo los ítems de tipo PROYECTO tienen QR para la feria.
+        codigoQr = if (tipo == PROYECTO) "CIMUC-P-%03d".format(id) else null
     )
 
     private val items = listOf(
@@ -391,6 +397,14 @@ object ProyectoRepository {
         )
     )
 
+    override fun proyectos(): List<Proyecto> = items
+
+    override fun integrantes(): List<Integrante> = integrantes
+
+    override fun relaciones(): List<ProyectoIntegrante> = relaciones
+
+    override fun novedades(): List<Novedad> = novedades
+
     fun getTodos(): List<Proyecto> = items
 
     fun getPorId(id: Int): Proyecto? = items.find { it.idProyecto == id }
@@ -401,12 +415,12 @@ object ProyectoRepository {
 
     /** Filtros combinables; tipo o área nulos no filtran. El texto ignora mayúsculas y tildes. */
     fun filtrar(tipo: TipoContenido?, area: String?, texto: String): List<Proyecto> {
-        val consulta = normalizar(texto.trim())
+        val consulta = normalizarTexto(texto)
         return items.filter { p ->
             (tipo == null || p.tipoContenido == tipo) &&
                 (area == null || p.areaTematica == area) &&
                 (consulta.isEmpty() || listOf(p.titulo, p.areaTematica, p.descripcionBreve, p.descripcionDetallada)
-                    .any { normalizar(it).contains(consulta) })
+                    .any { normalizarTexto(it).contains(consulta) })
         }
     }
 
@@ -424,9 +438,12 @@ object ProyectoRepository {
     fun getRecomendados(perfil: PerfilUsuario): List<Proyecto> = items.filter { perfil in it.perfilesAfines }
 
     fun getNovedades(): List<Novedad> = novedades
+}
 
-    private fun normalizar(s: String): String =
-        Normalizer.normalize(s, Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
-            .lowercase()
+/** Origen de los datos de respaldo; interfaz para poder reemplazarlo en los tests. */
+interface FuenteSeed {
+    fun proyectos(): List<Proyecto>
+    fun integrantes(): List<Integrante>
+    fun relaciones(): List<ProyectoIntegrante>
+    fun novedades(): List<Novedad>
 }

@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.uc.cimuce.data.model.Integrante
 import cl.uc.cimuce.data.model.Proyecto
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.components.AvatarCirculo
 import cl.uc.cimuce.ui.components.DialogExito
 import cl.uc.cimuce.ui.components.EtiquetaSeccion
@@ -174,9 +174,9 @@ private fun ContenidoRelaciones(
 private fun RelacionesPreview() {
     CIMUCETheme {
         ContenidoRelaciones(
-            integrante = ProyectoRepository.getIntegrante(1)!!,
+            integrante = SeedLocal.getIntegrante(1)!!,
             indiceColor = 0,
-            iniciativas = ProyectoRepository.getProyectosDeIntegrante(1),
+            iniciativas = SeedLocal.getProyectosDeIntegrante(1),
             idProyectoActual = 1,
             onContactar = {}, onCerrar = {}, onAbrirIniciativa = {}
         )

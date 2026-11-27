@@ -1,5 +1,12 @@
 package cl.uc.cimuce.ui.screens.explorar
 
+import cl.uc.cimuce.ui.components.ListaCargando
+import cl.uc.cimuce.ui.components.EstadoError
+import cl.uc.cimuce.ui.components.BannerSinConexion
+import cl.uc.cimuce.ui.UiState
+import cl.uc.cimuce.ui.AppViewModelProvider
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +59,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.uc.cimuce.data.model.AreaTematica
 import cl.uc.cimuce.data.model.Proyecto
 import cl.uc.cimuce.data.model.TipoContenido
-import cl.uc.cimuce.data.repository.ProyectoRepository
+import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.components.ChipFiltro
 import cl.uc.cimuce.ui.components.TarjetaResultado
 import cl.uc.cimuce.ui.theme.Blanco
@@ -74,18 +81,25 @@ fun ExplorarScreen(
     mostrarVolver: Boolean,
     onVolver: () -> Unit,
     onAbrirDetalle: (Int) -> Unit,
-    viewModel: ExplorarViewModel = viewModel()
+    viewModel: ExplorarViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val tipo by viewModel.tipo.collectAsStateWithLifecycle()
     val area by viewModel.area.collectAsStateWithLifecycle()
     val texto by viewModel.texto.collectAsStateWithLifecycle()
     val resultados by viewModel.resultados.collectAsStateWithLifecycle()
+    val catalogo by viewModel.estadoCatalogo.collectAsStateWithLifecycle()
+    val refrescando by viewModel.refrescandoManual.collectAsStateWithLifecycle()
 
     ExplorarContenido(
         tipo = tipo,
         area = area,
         texto = texto,
-        resultados = resultados,
+        resultados = (resultados as? UiState.Exito)?.datos.orEmpty(),
+        cargando = resultados is UiState.Cargando,
+        error = (resultados as? UiState.Error)?.mensaje,
+        sinConexion = catalogo.sinConexion,
+        refrescando = refrescando,
+        onRefrescar = viewModel::refrescar,
         mostrarVolver = mostrarVolver,
         onVolver = onVolver,
         onTexto = viewModel::cambiarTexto,
@@ -96,6 +110,7 @@ fun ExplorarScreen(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExplorarContenido(
     tipo: TipoContenido?,
@@ -108,7 +123,12 @@ fun ExplorarContenido(
     onTipo: (TipoContenido?) -> Unit,
     onArea: (String) -> Unit,
     onLimpiar: () -> Unit,
-    onAbrirDetalle: (Int) -> Unit
+    onAbrirDetalle: (Int) -> Unit,
+    cargando: Boolean = false,
+    error: String? = null,
+    sinConexion: Boolean = false,
+    refrescando: Boolean = false,
+    onRefrescar: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -144,6 +164,10 @@ fun ExplorarContenido(
             )
         }
         Spacer(Modifier.height(14.dp))
+        if (sinConexion) {
+            BannerSinConexion(onRefrescar, Modifier.padding(horizontal = MargenLateral))
+            Spacer(Modifier.height(10.dp))
+        }
 
         // 2. Buscador en vivo
         Buscador(texto, onTexto, Modifier.padding(horizontal = MargenLateral))
@@ -174,24 +198,35 @@ fun ExplorarContenido(
         // 5. Divider y contador
         HorizontalDivider(Modifier.padding(horizontal = MargenLateral), thickness = 1.dp, color = BordeSuave)
         Text(
-            text = if (resultados.size == 1) "1 resultado" else "${resultados.size} resultados",
+            text = when {
+                cargando -> "Cargando…"
+                resultados.size == 1 -> "1 resultado"
+                else -> "${resultados.size} resultados"
+            },
             fontFamily = SansCuerpo,
             fontSize = 14.sp,
             color = TextoSecundario,
             modifier = Modifier.padding(horizontal = MargenLateral, vertical = 12.dp)
         )
 
-        // 6-7. Resultados o estado vacío
-        if (resultados.isEmpty()) {
-            EstadoVacio(onLimpiar, Modifier.weight(1f))
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(start = MargenLateral, end = MargenLateral, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                items(resultados, key = { it.idProyecto }) { p ->
-                    TarjetaResultado(p, onClick = { onAbrirDetalle(p.idProyecto) })
+        // 6-7. Resultados, estado vacío o carga (pull-to-refresh sobre la lista)
+        PullToRefreshBox(
+            isRefreshing = refrescando,
+            onRefresh = onRefrescar,
+            modifier = Modifier.weight(1f)
+        ) {
+            when {
+                cargando -> ListaCargando(modifier = Modifier.padding(horizontal = MargenLateral))
+                error != null -> EstadoError(error, onRefrescar, Modifier.fillMaxSize())
+                resultados.isEmpty() -> EstadoVacio(onLimpiar, Modifier.fillMaxSize())
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = MargenLateral, end = MargenLateral, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    items(resultados, key = { it.idProyecto }) { p ->
+                        TarjetaResultado(p, onClick = { onAbrirDetalle(p.idProyecto) })
+                    }
                 }
             }
         }
@@ -271,7 +306,7 @@ private fun ExplorarPreview() {
             tipo = TipoContenido.PROYECTO,
             area = null,
             texto = "",
-            resultados = ProyectoRepository.getPorTipo(TipoContenido.PROYECTO),
+            resultados = SeedLocal.getPorTipo(TipoContenido.PROYECTO),
             mostrarVolver = true,
             onVolver = {}, onTexto = {}, onTipo = {}, onArea = {}, onLimpiar = {}, onAbrirDetalle = {}
         )
