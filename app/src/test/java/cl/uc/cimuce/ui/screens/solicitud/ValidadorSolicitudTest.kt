@@ -2,6 +2,7 @@ package cl.uc.cimuce.ui.screens.solicitud
 
 import cl.uc.cimuce.data.model.PerfilUsuario
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,9 +50,38 @@ class ValidadorSolicitudTest {
             assertEquals(it, "Debe ser un email válido", errores(valido.copy(email = it))[CampoSolicitud.EMAIL])
         }
         assertEquals("Es obligatorio", errores(valido.copy(email = ""))[CampoSolicitud.EMAIL])
-        val largo = "a".repeat(115) + "@b.cl" // 120
+        // 120 caracteres con la parte local dentro del máximo de 64 (60 + "@" + 56 + ".cl").
+        val largo = "a".repeat(60) + "@" + "d".repeat(56) + ".cl"
+        assertEquals(120, largo.length)
         assertNull(errores(valido.copy(email = largo))[CampoSolicitud.EMAIL])
         assertEquals("No puede superar 120 caracteres", errores(valido.copy(email = "a$largo"))[CampoSolicitud.EMAIL])
+    }
+
+    /**
+     * Mismos casos que se probaron contra ms-vinculacion (POST /solicitudes): 201 ⇒ válido, 400 ⇒ inválido.
+     * En especial, "camila@ejemplo..cl" pasaba la regex anterior de la app y el backend lo rechazaba.
+     */
+    @Test
+    fun `email - alineado con Hibernate Validator del backend`() {
+        val aceptados = listOf(
+            "camila@ejemplo.cl", "c.f+cim@sub.dominio.com", "a_b-c@b-c.cl", "x@dominio.museum",
+            "Camila@Ejemplo.CL", "camila@ejem_plo.cl", "a".repeat(64) + "@b.cl"
+        )
+        val rechazados = listOf(
+            "camila@ejemplo..cl", ".camila@ejemplo.cl", "camila.@ejemplo.cl", "ca..mila@ejemplo.cl",
+            "camila@.ejemplo.cl", "camila@ejemplo.cl.", "camila@-ejemplo.cl", "camila@ejemplo-.cl",
+            "camila@ejemplo.c", "camila@ejemplo", "a b@c.cl", "camila@@ejemplo.cl", "a".repeat(65) + "@b.cl",
+            "@ejemplo.cl", "camila@"
+        )
+        aceptados.forEach { assertTrue(it, ValidadorSolicitud.emailValido(it)) }
+        rechazados.forEach { assertFalse(it, ValidadorSolicitud.emailValido(it)) }
+        assertEquals("Debe ser un email válido", errores(valido.copy(email = "camila@ejemplo..cl"))[CampoSolicitud.EMAIL])
+    }
+
+    @Test
+    fun `email - etiquetas de dominio de hasta 63 caracteres`() {
+        assertTrue(ValidadorSolicitud.emailValido("a@" + "d".repeat(63) + ".cl"))
+        assertFalse(ValidadorSolicitud.emailValido("a@" + "d".repeat(64) + ".cl"))
     }
 
     @Test

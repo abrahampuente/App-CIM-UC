@@ -50,8 +50,34 @@ object ValidadorSolicitud {
     const val MENSAJE_MIN = 10
     const val MENSAJE_MAX = 1000
 
-    /** Igual a Formatos.REGEX_EMAIL del backend. */
-    private val REGEX_EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$")
+    /**
+     * El backend aplica dos reglas al email: @Email de Hibernate Validator y su propia regexp
+     * (Formatos.REGEX_EMAIL: "algo@algo.xx"). Aquí se replican ambas, verificadas contra el servidor real:
+     * - parte local: "átomos" separados por un solo punto (sin punto inicial, final ni doble), máx. 64;
+     * - dominio: etiquetas separadas por un solo punto, sin guion al inicio o final, máx. 63 c/u y 255 en total;
+     *   Hibernate acepta en el dominio los mismos caracteres que en la parte local (incluso "_");
+     * - al menos un punto en el dominio y una extensión de 2+ caracteres.
+     * No se aceptan partes locales entre comillas ("a b"@x.cl): son válidas en Hibernate pero no tienen uso real aquí.
+     */
+    private const val CARACTER_ATOMO = "[A-Za-z0-9!#$%&'*+/=?^_`{|}~\\u0080-\\uFFFF]"
+    private val REGEX_LOCAL = Regex("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~\\u0080-\\uFFFF-]+(\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~\\u0080-\\uFFFF-]+)*$")
+    private val REGEX_ETIQUETA = Regex("^$CARACTER_ATOMO+(-+$CARACTER_ATOMO+)*$")
+    private const val LOCAL_MAX = 64
+    private const val ETIQUETA_MAX = 63
+    private const val DOMINIO_MAX = 255
+
+    /** true si el backend (Hibernate @Email + Formatos.REGEX_EMAIL) aceptaría este email. */
+    fun emailValido(email: String): Boolean {
+        val arroba = email.lastIndexOf('@')
+        if (arroba <= 0 || arroba == email.length - 1) return false
+        val local = email.substring(0, arroba)
+        val dominio = email.substring(arroba + 1)
+        if (local.length > LOCAL_MAX || !REGEX_LOCAL.matches(local)) return false
+        if (dominio.length > DOMINIO_MAX) return false
+        val etiquetas = dominio.split('.')
+        if (etiquetas.size < 2 || etiquetas.last().length < 2) return false
+        return etiquetas.all { it.length <= ETIQUETA_MAX && REGEX_ETIQUETA.matches(it) }
+    }
 
     fun validar(c: CamposSolicitud): Map<CampoSolicitud, String> = buildMap {
         longitud(c.nombre, NOMBRE_MIN, NOMBRE_MAX)?.let { put(CampoSolicitud.NOMBRE, it) }
@@ -75,7 +101,7 @@ object ValidadorSolicitud {
         return when {
             limpio.isEmpty() -> "Es obligatorio"
             limpio.length > EMAIL_MAX -> "No puede superar $EMAIL_MAX caracteres"
-            !REGEX_EMAIL.matches(limpio) -> "Debe ser un email válido"
+            !emailValido(limpio) -> "Debe ser un email válido"
             else -> null
         }
     }
