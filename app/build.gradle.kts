@@ -17,6 +17,30 @@ val propiedadesLocales = Properties().apply {
 }
 val apiHost: String = propiedadesLocales.getProperty("api.host")?.trim()?.takeIf { it.isNotEmpty() } ?: "10.0.2.2"
 
+/*
+ * Firma release (IE 3.3.1): credenciales desde keystore.properties en la raíz (ignorado por git; ver
+ * keystore.properties.example) o, si no existe, desde variables de entorno (CIMUCE_STORE_FILE, CIMUCE_STORE_PASSWORD,
+ * CIMUCE_KEY_ALIAS, CIMUCE_KEY_PASSWORD). Sin credenciales el build debug funciona igual, y empaquetar el release
+ * falla con un mensaje claro (nunca se genera un APK release sin firmar).
+ */
+val propiedadesFirma = Properties().apply {
+    val archivo = rootProject.file("keystore.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
+fun datoFirma(clave: String, variable: String): String? =
+    (propiedadesFirma.getProperty(clave) ?: System.getenv(variable))?.trim()?.takeIf { it.isNotEmpty() }
+
+val firmaStoreFile = datoFirma("storeFile", "CIMUCE_STORE_FILE") ?: "keystore/cimuce-release.jks"
+val firmaStorePassword = datoFirma("storePassword", "CIMUCE_STORE_PASSWORD")
+val firmaKeyAlias = datoFirma("keyAlias", "CIMUCE_KEY_ALIAS") ?: "cimuce"
+val firmaKeyPassword = datoFirma("keyPassword", "CIMUCE_KEY_PASSWORD") ?: firmaStorePassword
+val archivoKeystore = rootProject.file(firmaStoreFile)
+val faltaParaFirmar: String? = when {
+    !archivoKeystore.exists() -> "no existe el keystore ${archivoKeystore.path}"
+    firmaStorePassword == null -> "falta storePassword (keystore.properties o CIMUCE_STORE_PASSWORD)"
+    else -> null
+}
+
 android {
     namespace = "cl.uc.cimuce"
     compileSdk {
@@ -28,7 +52,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -36,11 +60,27 @@ android {
         buildConfigField("String", "VINCULACION_BASE_URL", "\"http://$apiHost:8082/\"")
     }
 
+    signingConfigs {
+        create("release") {
+            if (faltaParaFirmar == null) {
+                storeFile = archivoKeystore
+                storePassword = firmaStorePassword
+                keyAlias = firmaKeyAlias
+                keyPassword = firmaKeyPassword
+                enableV1Signing = false // minSdk 26: basta con v2 + v3 (v1/JAR solo hace falta bajo API 24)
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            // R8 (B8): reduce, ofusca y optimiza el código, y quita recursos sin uso. Reglas propias en
+            // src/main/keepRules/rules.keep (en AGP 9 reemplaza a proguard-rules.pro); las bibliotecas aportan las suyas.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            if (faltaParaFirmar == null) signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
@@ -223,4 +263,18 @@ dependencies {
     androidTestImplementation(libs.androidx.room.testing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// Sin credenciales, empaquetar el release falla con un mensaje claro (el debug y ./gradlew check no se ven afectados).
+tasks.matching { it.name in setOf("packageRelease", "bundleRelease") }.configureEach {
+    // Copia local: la acción no puede referenciar el script (configuration cache).
+    val motivoSinFirma: String? = faltaParaFirmar
+    doFirst {
+        if (motivoSinFirma != null) {
+            throw GradleException(
+                "No se puede firmar el release: $motivoSinFirma. Copia keystore.properties.example a " +
+                    "keystore.properties (o define CIMUCE_STORE_PASSWORD) y vuelve a ejecutar assembleRelease."
+            )
+        }
+    }
 }

@@ -1,0 +1,67 @@
+Verificación de la firma del APK release — CIM UC Explora v1.0.0
+Generado: 2026-11-27 02:26 -0300 · Sin contraseñas (keytool leyó la contraseña desde una variable de entorno).
+
+== Archivo
+release/CIMUCE-v1.0.0-release.apk  25668718 bytes
+SHA-256 del APK: 69aa955e00d47b8bf5a20013f54c48e9cb2902c3284bf571933cb572e81b62af
+
+== aapt2 dump badging (primera línea)
+package: name='cl.uc.cimuce' versionCode='1' versionName='1.0.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+
+== apksigner verify --verbose --print-certs
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=CIM UC Explora, OU=Equipo CIMUCE, O=Duoc UC, L=Santiago, ST=RM, C=CL
+Signer #1 certificate SHA-256 digest: fb384e823e2e910486bcb3f1dcf4e2749de3d8da62fca7fce29624df7673c65b
+Signer #1 certificate SHA-1 digest: 287a8aa54193c9638c1c3f642b140491333fde05
+Signer #1 certificate MD5 digest: 0ce3934aabb822b3d49cf377688027fc
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: bc101f84b435877231e9aa0199a84225179f4d04e4bee95f159c7531cb2032b2
+Signer #1 public key SHA-1 digest: 8368ac2a00dfcae089f6f04081676beae844391c
+Signer #1 public key MD5 digest: 44daf74c39c8a8e605bdfbf519b71d66
+
+== keytool -list -v -keystore keystore/cimuce-release.jks
+Keystore type: PKCS12
+Keystore provider: SUN
+
+Your keystore contains 1 entry
+
+Alias name: cimuce
+Creation date: 27 Nov 2026
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+Certificate[1]:
+Owner: CN=CIM UC Explora, OU=Equipo CIMUCE, O=Duoc UC, L=Santiago, ST=RM, C=CL
+Issuer: CN=CIM UC Explora, OU=Equipo CIMUCE, O=Duoc UC, L=Santiago, ST=RM, C=CL
+Serial number: 34bc01e64a4b8e13
+Valid from: Fri Nov 27 02:10:31 CLST 2026 until: Tue Apr 14 01:10:31 CLT 2054
+Certificate fingerprints:
+	 SHA1: 28:7A:8A:A5:41:93:C9:63:8C:1C:3F:64:2B:14:04:91:33:3F:DE:05
+	 SHA256: FB:38:4E:82:3E:2E:91:04:86:BC:B3:F1:DC:F4:E2:74:9D:E3:D8:DA:62:FC:A7:FC:E2:96:24:DF:76:73:C6:5B
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 3
+
+Extensions: 
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: 58 D0 11 92 24 9A B6 C8   A3 D8 52 AB D1 23 17 D3  X...$.....R..#..
+0010: FE 70 76 69                                        .pvi
+]
+]
+
+
+
+*******************************************
+*******************************************
+
+

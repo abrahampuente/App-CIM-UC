@@ -26,7 +26,7 @@ Entorno: Windows 11, AGP 9.4.1, Kotlin 2.2.10, Gradle 9.6.0, JDK 21 (backend), D
 | **IE 3.1.3** CRUD completo desde la UI | Solicitudes (crear, listar, editar, eliminar) **idempotentes con `idCliente`** (A2); favoritos y escaneos sincronizados | Smoke test + access log; un timeout simulado tras guardar no deja duplicados (`IdempotenciaBackendRealTest` contra el backend real) | OK |
 | **IE 3.1.4** API externa con Retrofit, integrada y sin interferir | Open-Meteo con su propio Retrofit y OkHttp; tarjeta en Inicio | MockWebServer con la respuesta real + tarjeta con datos en vivo en el emulador | OK |
 | **IE 3.2.1** JUnit + MockK con cobertura ≥ 80 % | 192 tests JVM; Kover en `check` | `koverVerifyDebug`: 98,6 % de líneas / 87,8 % de ramas. Backend: JaCoCo ≥ 85 % | OK |
-| **IE 3.3.1** APK release firmado con .jks | `keystore/cimuce-release.jks` + `signingConfigs.release` | Ver `docs/firma/FIRMA.md` (Fase 8B) | Fase 8B |
+| **IE 3.3.1** APK release firmado con .jks | `keystore/cimuce-release.jks` (versionado) + `signingConfigs.release` en `app/build.gradle.kts` (keystore.properties o variables de entorno), R8 activo | `apksigner verify`: v2 y v3 OK, certificado SHA-256 `FB:38:4E…C6:5B` igual al de `keytool`; smoke test completo del APK release en el emulador (`docs/firma/FIRMA.md`) | OK |
 | **IE 3.3.2** GitHub con commits técnicos | Conventional Commits en `main` | `main` diverge de `origin/main` (README subido desde la web); falta el merge y el push (requieren tu autorización) | Parcial |
 | **NF1** Kotlin nativo, optimizado para Android | 139 `.kt` / 0 `.java`, Compose, minSdk 26 | Conteo de fuentes; arranque en frío de 1,6–2,4 s (debug); R8 en release | OK |
 | **NF2** Máximo 3 niveles (Inicio > Listado > Detalle) | Pestañas + Detalle; sheets y diálogos no suman niveles; la navegación cruzada reemplaza el detalle | Emulador: Detalle → sheet → otra iniciativa → BACK vuelve a Explorar | OK |
@@ -109,7 +109,7 @@ Ninguno.
 | B5 | ✅ (Fase 8) Un solo usuario MySQL (`cimuce`) con `ALL` sobre `catalogo_db` y `vinculacion_db` | Un usuario por microservicio, cada uno solo con su base (mínimo privilegio) |
 | B6 | ✅ (Fase 8) Plantillas `ExampleUnitTest` y `ExampleInstrumentedTest` sin valor | Eliminarlas (no se borraron: no se crearon en esta sesión) |
 | B7 | ✅ (Fase 8, el `ModifierParameter`) Lint: `ModifierParameter` en `EstadosCarga.kt:86` y 22 sugerencias de versiones | Reordenar el parámetro; las versiones no se suben a propósito (D3.1, D6.1) |
-| B8 | Release sin R8 (`optimization.enable = false`) → se aborda en la Fase 8B | Activar minify + shrink en la Fase 8 (las reglas de kotlinx.serialization y Retrofit vienen en sus AAR) |
+| B8 | ✅ (Fase 8B) Release sin R8 (`optimization.enable = false`) → ahora `isMinifyEnabled` + `isShrinkResources` y reglas en `keepRules/rules.keep` | Activar minify + shrink en la Fase 8 (las reglas de kotlinx.serialization y Retrofit vienen en sus AAR) |
 | B9 | El cleartext a 10.0.2.2/localhost/`api.host` también llega a release | Necesario para la demo con backend local; en un despliegue real, HTTPS y sacar el `domain-config` del release |
 | B10 | Sin escaneo automático de dependencias vulnerables | Dependabot u OWASP dependency-check en CI. Las versiones actuales (Boot 3.5.16, springdoc 2.10.1, OkHttp 4.12, Retrofit 3) no tienen CVE evidentes conocidos |
 | B11 | `main` diverge de `origin/main` (README subido desde la web) | `git pull --no-rebase origin main` (merge sin conflictos esperados) antes del push de la Fase 9 |

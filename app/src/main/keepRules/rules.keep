@@ -1,12 +1,43 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# Reglas de R8 propias de CIM UC Explora (AGP 9 combina todos los archivos de src/main/keepRules).
+# Las bibliotecas traen sus propias reglas (consumer rules): Retrofit 3, OkHttp, kotlinx.serialization, Room,
+# WorkManager, DataStore, CameraX y ML Kit. Aquí solo va lo que depende de NUESTRO código. Sin -dontobfuscate.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# --- Stack traces legibles en el release (el mapping.txt queda en app/build/outputs/mapping/release) ---
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# --- kotlinx.serialization: DTOs de la app (red y caché de Open-Meteo) ---
+# El converter de Retrofit busca el serializer de cada tipo (List<ProyectoDto>, SolicitudDto…) a partir del
+# Type del método, por reflexión sobre el companion: se conservan el companion y serializer() de cada
+# clase @Serializable propia, y las clases $$serializer generadas.
+-keepattributes *Annotation*, InnerClasses
+-keepclassmembers @kotlinx.serialization.Serializable class cl.uc.cimuce.** {
+    static ** Companion;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-if @kotlinx.serialization.Serializable class cl.uc.cimuce.**
+-keepclassmembers class <1>$Companion {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,includedescriptorclasses class cl.uc.cimuce.**$$serializer { *; }
+
+# --- Retrofit: interfaces de API con funciones suspend y tipos genéricos ---
+# R8 en modo completo elimina las firmas genéricas que Retrofit lee por reflexión (List<…>, Response<Unit>).
+-keepattributes Signature, Exceptions
+-keep,allowobfuscation,allowshrinking interface cl.uc.cimuce.data.remote.CatalogoApi
+-keep,allowobfuscation,allowshrinking interface cl.uc.cimuce.data.remote.VinculacionApi
+-keep,allowobfuscation,allowshrinking interface cl.uc.cimuce.data.remote.externo.OpenMeteoApi
+-keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
+
+# --- WorkManager: el Worker se instancia por reflexión con (Context, WorkerParameters) ---
+-keep class cl.uc.cimuce.data.sync.SincronizacionWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+
+# --- ML Kit: registrars de componentes ---
+# ML Kit (vía firebase-components) declara sus registrars como <meta-data> en el manifest y los instancia por
+# reflexión con su constructor vacío. Las reglas de la biblioteca no lo conservan en R8 modo completo: sin esto,
+# en release aparece "NoSuchMethodException: ...CommonComponentRegistrar.<init> []" y el escáner queda sin modelo.
+-keep class * implements com.google.firebase.components.ComponentRegistrar {
+    public <init>();
+}
