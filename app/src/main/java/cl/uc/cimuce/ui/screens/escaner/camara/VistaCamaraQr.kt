@@ -70,6 +70,9 @@ fun VistaCamaraQr(
         val principal = ContextCompat.getMainExecutor(contexto)
         val futuro = ProcessCameraProvider.getInstance(contexto)
         var proveedor: ProcessCameraProvider? = null
+        // El proveedor llega de forma asíncrona: si el diálogo se cerró antes, no se debe vincular la cámara
+        // (quedaría abierta sin nadie que la libere).
+        var desechado = false
 
         fun liberar(motivo: String) {
             if (camara != null) Log.i(TAG, "Cámara liberada ($motivo)")
@@ -78,6 +81,7 @@ fun VistaCamaraQr(
         }
 
         fun vincular() {
+            if (desechado) return
             val p = proveedor ?: return
             p.unbindAll()
             try {
@@ -105,7 +109,14 @@ fun VistaCamaraQr(
         }
 
         futuro.addListener({
-            proveedor = futuro.get()
+            if (desechado) return@addListener
+            proveedor = try {
+                futuro.get()
+            } catch (e: Exception) {
+                Log.e(TAG, "CameraX no está disponible", e)
+                alFallar("No se pudo abrir la cámara. Puedes ingresar el código manualmente.")
+                return@addListener
+            }
             if (ciclo.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) vincular()
         }, principal)
 
@@ -119,6 +130,7 @@ fun VistaCamaraQr(
         ciclo.lifecycle.addObserver(observador)
 
         onDispose {
+            desechado = true
             ciclo.lifecycle.removeObserver(observador)
             liberar("diálogo cerrado")
             lector.close()
