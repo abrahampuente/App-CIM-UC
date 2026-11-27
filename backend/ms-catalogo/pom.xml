@@ -20,8 +20,11 @@
         <java.version>21</java.version>
         <springdoc.version>2.10.1</springdoc.version>
         <jacoco.version>0.8.16</jacoco.version>
-        <!-- Cobertura mínima de líneas exigida a la capa service -->
-        <jacoco.service.minimo>0.80</jacoco.service.minimo>
+        <!-- Cobertura mínima (Fase 7: subida de 80 % a 85 %, se cumple con holgura): líneas de la capa service
+             y del módulo completo, y ramas del módulo completo. mvnw test falla si no se cumple. -->
+        <jacoco.service.minimo>0.85</jacoco.service.minimo>
+        <jacoco.total.lineas.minimo>0.85</jacoco.total.lineas.minimo>
+        <jacoco.total.ramas.minimo>0.80</jacoco.total.ramas.minimo>
     </properties>
 
     <dependencies>
@@ -107,6 +110,21 @@
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
                                             <minimum>${jacoco.service.minimo}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${jacoco.total.lineas.minimo}</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${jacoco.total.ramas.minimo}</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
