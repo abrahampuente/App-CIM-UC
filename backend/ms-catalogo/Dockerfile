@@ -15,4 +15,6 @@ USER cimuce
 EXPOSE 8081
 HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --retries=6 \
   CMD curl -fs http://localhost:8081/actuator/health | grep -q '"UP"' || exit 1
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
+# Huella de memoria acotada (Fase 7, D7.x): el heap es el 60 % del límite del contenedor (mem_limit en
+# docker-compose), Serial GC (menos memoria y hilos que G1 para un heap chico) y salida inmediata ante OOM.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-XX:+UseSerialGC", "-Xss512k", "-XX:+ExitOnOutOfMemoryError", "-jar", "/app/app.jar"]

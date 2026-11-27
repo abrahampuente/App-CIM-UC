@@ -5,6 +5,17 @@ spring:
     username: ${DB_USER:cimuce}
     password: ${DB_PASSWORD:cimuce_dev}
     driver-class-name: com.mysql.cj.jdbc.Driver
+    # Pool HikariCP (Fase 7): pocas conexiones para un servicio chico, keepalive para que las conexiones ociosas
+    # se validen en segundo plano (y no en el primer request tras un rato inactivo), vida máxima muy por debajo
+    # del wait_timeout de MySQL (8 h) y timeouts cortos para que el peor caso quede bajo el timeout de la app.
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 2
+      idle-timeout: 300000       # 5 min
+      max-lifetime: 900000       # 15 min
+      keepalive-time: 60000      # 1 min
+      connection-timeout: 5000   # 5 s
+      validation-timeout: 2000   # 2 s
   h2:
     console:
       enabled: false

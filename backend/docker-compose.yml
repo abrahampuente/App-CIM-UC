@@ -12,7 +12,10 @@ services:
       MYSQL_USER: ${DB_USER:-cimuce}
       MYSQL_PASSWORD: ${DB_PASSWORD:-cimuce_dev}
       TZ: America/Santiago
-    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    # Huella acotada (Fase 7): buffer pool de 128 MB (sobra para el catálogo) y sin performance_schema (~200 MB menos).
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci",
+              "--innodb-buffer-pool-size=128M", "--performance-schema=OFF"]
+    mem_limit: 640m
     ports:
       - "127.0.0.1:${MYSQL_PORT_HOST:-3307}:3306"
     volumes:
@@ -29,6 +32,8 @@ services:
   ms-catalogo:
     build: ./ms-catalogo
     image: cimuce/ms-catalogo:1.0.0
+    # Límite de memoria: el heap de la JVM es el 60 % de este valor (ver Dockerfile).
+    mem_limit: 512m
     container_name: cimuce-ms-catalogo
     environment:
       SPRING_PROFILES_ACTIVE: mysql
@@ -56,6 +61,7 @@ services:
   ms-vinculacion:
     build: ./ms-vinculacion
     image: cimuce/ms-vinculacion:1.0.0
+    mem_limit: 512m
     container_name: cimuce-ms-vinculacion
     environment:
       SPRING_PROFILES_ACTIVE: mysql

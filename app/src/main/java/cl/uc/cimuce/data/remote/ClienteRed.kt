@@ -17,12 +17,21 @@ object ClienteRed {
         coerceInputValues = true
     }
 
-    private const val TIMEOUT_S = 10L
+    /*
+     * Timeouts coherentes con el peor caso del backend (Fase 7): ms-vinculacion puede esperar hasta 5 s por una
+     * conexión del pool (Hikari connection-timeout) + 3 s de conexión y 3 s de lectura hacia ms-catalogo ≈ 11 s.
+     * La lectura de la app (15 s) queda por encima de eso, para no abandonar una escritura que el servidor sí
+     * completa (y reenviarla después como duplicado); el tope total de la llamada es 20 s.
+     */
+    const val CONNECT_TIMEOUT_S = 5L
+    const val READ_TIMEOUT_S = 15L
+    const val CALL_TIMEOUT_S = 20L
 
     fun okHttp(): OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(TIMEOUT_S, TimeUnit.SECONDS)
-        .readTimeout(TIMEOUT_S, TimeUnit.SECONDS)
-        .writeTimeout(TIMEOUT_S, TimeUnit.SECONDS)
+        .connectTimeout(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
+        .readTimeout(READ_TIMEOUT_S, TimeUnit.SECONDS)
+        .writeTimeout(READ_TIMEOUT_S, TimeUnit.SECONDS)
+        .callTimeout(CALL_TIMEOUT_S, TimeUnit.SECONDS)
         .apply { interceptoresDeDepuracion().forEach(::addInterceptor) }
         .build()
 
