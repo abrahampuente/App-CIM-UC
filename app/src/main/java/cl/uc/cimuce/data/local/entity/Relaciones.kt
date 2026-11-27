@@ -20,19 +20,4 @@ data class IntegranteConProyectos(
     val proyectos: List<ProyectoEntity>
 )
 
-/** Proyecto con su equipo (la UI usa la consulta ordenada; esta relación queda para consultas completas). */
-data class ProyectoConIntegrantes(
-    @Embedded val proyecto: ProyectoEntity,
-    @Relation(
-        parentColumn = "idProyecto",
-        entityColumn = "idIntegrante",
-        associateBy = Junction(
-            value = ProyectoIntegranteEntity::class,
-            parentColumn = "idProyecto",
-            entityColumn = "idIntegrante"
-        )
-    )
-    val integrantes: List<IntegranteEntity>
-)
-
 data class ConteoPorTipo(val tipoContenido: TipoContenido, val cantidad: Int)

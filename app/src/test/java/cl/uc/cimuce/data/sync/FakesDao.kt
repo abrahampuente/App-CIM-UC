@@ -24,7 +24,6 @@ class FakeSolicitudDao : SolicitudDao {
     }
     override fun observarPorLocalId(localId: Long): Flow<SolicitudEntity?> = filas.map { it[localId] }
     override suspend fun obtener(localId: Long) = filas.value[localId]
-    override suspend fun obtenerPorRemoteId(remoteId: Long) = filas.value.values.find { it.remoteId == remoteId }
     override suspend fun pendientes() = filas.value.values.filter { it.estadoSync != EstadoSyncSolicitud.SINCRONIZADO }.sortedBy { it.localId }
     override suspend fun todas() = filas.value.values.toList()
     override suspend fun insertar(solicitud: SolicitudEntity): Long {

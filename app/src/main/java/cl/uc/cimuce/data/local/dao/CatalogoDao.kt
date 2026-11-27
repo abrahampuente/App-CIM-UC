@@ -10,7 +10,6 @@ import cl.uc.cimuce.data.local.entity.ConteoPorTipo
 import cl.uc.cimuce.data.local.entity.IntegranteConProyectos
 import cl.uc.cimuce.data.local.entity.IntegranteEntity
 import cl.uc.cimuce.data.local.entity.NovedadEntity
-import cl.uc.cimuce.data.local.entity.ProyectoConIntegrantes
 import cl.uc.cimuce.data.local.entity.ProyectoEntity
 import cl.uc.cimuce.data.local.entity.ProyectoIntegranteEntity
 import cl.uc.cimuce.data.model.TipoContenido
@@ -40,9 +39,6 @@ interface CatalogoDao {
     @Query("SELECT * FROM proyecto WHERE idProyecto = :id")
     fun observarPorId(id: Int): Flow<ProyectoEntity?>
 
-    @Query("SELECT * FROM proyecto WHERE tipoContenido = :tipo ORDER BY idProyecto")
-    fun observarPorTipo(tipo: TipoContenido): Flow<List<ProyectoEntity>>
-
     @Query("SELECT tipoContenido, COUNT(*) AS cantidad FROM proyecto GROUP BY tipoContenido")
     fun observarConteoPorTipo(): Flow<List<ConteoPorTipo>>
 
@@ -67,10 +63,6 @@ interface CatalogoDao {
     @Transaction
     @Query("SELECT * FROM integrante WHERE idIntegrante = :idIntegrante")
     fun observarIntegranteConProyectos(idIntegrante: Int): Flow<IntegranteConProyectos?>
-
-    @Transaction
-    @Query("SELECT * FROM proyecto WHERE idProyecto = :idProyecto")
-    fun observarProyectoConIntegrantes(idProyecto: Int): Flow<ProyectoConIntegrantes?>
 
     @Query("SELECT * FROM novedad ORDER BY idNovedad")
     fun observarNovedades(): Flow<List<NovedadEntity>>

@@ -35,7 +35,6 @@ interface CatalogoRepository {
     fun observarTodos(): Flow<List<Proyecto>>
     fun observarFiltrados(tipo: TipoContenido?, area: String?, texto: String): Flow<List<Proyecto>>
     fun observarProyecto(idProyecto: Int): Flow<Proyecto?>
-    fun observarPorTipo(tipo: TipoContenido): Flow<List<Proyecto>>
     fun observarConteos(): Flow<Map<TipoContenido, Int>>
     fun observarRecientes(limite: Int): Flow<List<Proyecto>>
     fun observarRecomendados(perfil: PerfilUsuario): Flow<List<Proyecto>>

@@ -22,8 +22,3 @@ sealed interface Resultado<out T> {
     data class Exito<out T>(val datos: T) : Resultado<T>
     data class Error(val error: ApiError) : Resultado<Nothing>
 }
-
-inline fun <T, R> Resultado<T>.map(transformar: (T) -> R): Resultado<R> = when (this) {
-    is Resultado.Exito -> Resultado.Exito(transformar(datos))
-    is Resultado.Error -> this
-}

@@ -19,9 +19,6 @@ interface SolicitudDao {
     @Query("SELECT * FROM solicitud WHERE localId = :localId")
     suspend fun obtener(localId: Long): SolicitudEntity?
 
-    @Query("SELECT * FROM solicitud WHERE remoteId = :remoteId")
-    suspend fun obtenerPorRemoteId(remoteId: Long): SolicitudEntity?
-
     @Query("SELECT * FROM solicitud WHERE estadoSync != 'SINCRONIZADO' ORDER BY localId")
     suspend fun pendientes(): List<SolicitudEntity>
 

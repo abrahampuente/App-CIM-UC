@@ -62,8 +62,6 @@ class CatalogoRepositoryImpl(
     override fun observarProyecto(idProyecto: Int): Flow<Proyecto?> =
         dao.observarPorId(idProyecto).map { it?.aDominio() }.flowOn(io)
 
-    override fun observarPorTipo(tipo: TipoContenido) = dao.observarPorTipo(tipo).aProyectos()
-
     override fun observarConteos(): Flow<Map<TipoContenido, Int>> = dao.observarConteoPorTipo().map { conteos ->
         TipoContenido.entries.associateWith { tipo -> conteos.find { it.tipoContenido == tipo }?.cantidad ?: 0 }
     }.flowOn(io)
