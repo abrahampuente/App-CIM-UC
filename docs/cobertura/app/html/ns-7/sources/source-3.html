@@ -1,0 +1,141 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > PreferenciasRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.prefs</a>
+</div>
+
+<h1>Coverage Summary for Class: PreferenciasRepository (cl.uc.cimuce.data.prefs)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">PreferenciasRepository</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.prefs
+&nbsp;
+&nbsp;import android.content.Context
+&nbsp;import androidx.datastore.core.DataStore
+&nbsp;import androidx.datastore.preferences.core.Preferences
+&nbsp;import androidx.datastore.preferences.core.edit
+&nbsp;import androidx.datastore.preferences.core.emptyPreferences
+&nbsp;import androidx.datastore.preferences.core.longPreferencesKey
+&nbsp;import androidx.datastore.preferences.core.stringPreferencesKey
+&nbsp;import androidx.datastore.preferences.preferencesDataStore
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;import kotlinx.coroutines.flow.catch
+&nbsp;import kotlinx.coroutines.flow.first
+&nbsp;import kotlinx.coroutines.flow.map
+&nbsp;import java.io.IOException
+&nbsp;import java.util.UUID
+&nbsp;
+&nbsp;/** Preferencias del usuario (no hay login): perfil, identificador del dispositivo y última sincronización. */
+&nbsp;interface PreferenciasRepository {
+&nbsp;    /** null mientras el usuario no elige perfil en el onboarding. */
+&nbsp;    val perfil: Flow&lt;PerfilUsuario?&gt;
+&nbsp;    suspend fun guardarPerfil(perfil: PerfilUsuario)
+&nbsp;
+&nbsp;    /** UUID generado una sola vez; identifica a este dispositivo ante ms-vinculacion. */
+&nbsp;    suspend fun dispositivoId(): String
+&nbsp;
+&nbsp;    val ultimaSincronizacion: Flow&lt;Long?&gt;
+&nbsp;    suspend fun registrarSincronizacion(epochMillis: Long)
+&nbsp;}
+&nbsp;
+&nbsp;private val Context.dataStore: DataStore&lt;Preferences&gt; by preferencesDataStore(name = &quot;preferencias&quot;)
+&nbsp;
+&nbsp;class DataStorePreferencias(private val dataStore: DataStore&lt;Preferences&gt;) : PreferenciasRepository {
+&nbsp;
+&nbsp;    constructor(context: Context) : this(context.applicationContext.dataStore)
+&nbsp;
+&nbsp;    private val datos: Flow&lt;Preferences&gt; = dataStore.data.catch { e -&gt;
+&nbsp;        if (e is IOException) emit(emptyPreferences()) else throw e
+&nbsp;    }
+&nbsp;
+&nbsp;    override val perfil: Flow&lt;PerfilUsuario?&gt; = datos.map { prefs -&gt;
+&nbsp;        prefs[CLAVE_PERFIL]?.let { nombre -&gt; PerfilUsuario.entries.find { it.name == nombre } }
+&nbsp;    }
+&nbsp;
+&nbsp;    override suspend fun guardarPerfil(perfil: PerfilUsuario) {
+&nbsp;        dataStore.edit { it[CLAVE_PERFIL] = perfil.name }
+&nbsp;    }
+&nbsp;
+&nbsp;    override suspend fun dispositivoId(): String {
+&nbsp;        datos.first()[CLAVE_DISPOSITIVO]?.let { return it }
+&nbsp;        // edit es atómico: si dos llamadas compiten, solo la primera genera el UUID.
+&nbsp;        val prefs = dataStore.edit { if (it[CLAVE_DISPOSITIVO] == null) it[CLAVE_DISPOSITIVO] = UUID.randomUUID().toString() }
+&nbsp;        return prefs[CLAVE_DISPOSITIVO]!!
+&nbsp;    }
+&nbsp;
+&nbsp;    override val ultimaSincronizacion: Flow&lt;Long?&gt; = datos.map { it[CLAVE_SINCRONIZACION] }
+&nbsp;
+&nbsp;    override suspend fun registrarSincronizacion(epochMillis: Long) {
+&nbsp;        dataStore.edit { it[CLAVE_SINCRONIZACION] = epochMillis }
+&nbsp;    }
+&nbsp;
+&nbsp;    private companion object {
+&nbsp;        val CLAVE_PERFIL = stringPreferencesKey(&quot;perfil&quot;)
+&nbsp;        val CLAVE_DISPOSITIVO = stringPreferencesKey(&quot;dispositivo_id&quot;)
+&nbsp;        val CLAVE_SINCRONIZACION = longPreferencesKey(&quot;ultima_sincronizacion&quot;)
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:02</div>
+</div>
+</body>
+</html>

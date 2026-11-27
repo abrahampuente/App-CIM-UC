@@ -1,0 +1,152 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > IconoClima</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.domain.clima</a>
+</div>
+
+<h1>Coverage Summary for Class: IconoClima (cl.uc.cimuce.domain.clima)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">IconoClima</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (66/66)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.domain.clima
+&nbsp;
+&nbsp;/** Ícono genérico del clima (la UI lo traduce a un ícono Material). */
+<b class="fc">&nbsp;enum class IconoClima { DESPEJADO, PARCIAL, NUBLADO, NIEBLA, LLOVIZNA, LLUVIA, NIEVE, CHUBASCOS, TORMENTA, DESCONOCIDO }</b>
+&nbsp;
+&nbsp;data class CondicionClima(val descripcion: String, val icono: IconoClima)
+&nbsp;
+&nbsp;/** Códigos WMO que usa Open-Meteo en weather_code → texto corto en español. */
+&nbsp;object CodigosClima {
+&nbsp;    fun describir(codigo: Int): CondicionClima = when (codigo) {
+&nbsp;        0 -&gt; CondicionClima(&quot;Despejado&quot;, IconoClima.DESPEJADO)
+&nbsp;        1 -&gt; CondicionClima(&quot;Mayormente despejado&quot;, IconoClima.DESPEJADO)
+&nbsp;        2 -&gt; CondicionClima(&quot;Parcialmente nublado&quot;, IconoClima.PARCIAL)
+&nbsp;        3 -&gt; CondicionClima(&quot;Nublado&quot;, IconoClima.NUBLADO)
+&nbsp;        45, 48 -&gt; CondicionClima(&quot;Niebla&quot;, IconoClima.NIEBLA)
+&nbsp;        51, 53, 55 -&gt; CondicionClima(&quot;Llovizna&quot;, IconoClima.LLOVIZNA)
+&nbsp;        56, 57 -&gt; CondicionClima(&quot;Llovizna helada&quot;, IconoClima.LLOVIZNA)
+&nbsp;        61 -&gt; CondicionClima(&quot;Lluvia débil&quot;, IconoClima.LLUVIA)
+&nbsp;        63 -&gt; CondicionClima(&quot;Lluvia&quot;, IconoClima.LLUVIA)
+&nbsp;        65 -&gt; CondicionClima(&quot;Lluvia intensa&quot;, IconoClima.LLUVIA)
+&nbsp;        66, 67 -&gt; CondicionClima(&quot;Lluvia helada&quot;, IconoClima.LLUVIA)
+&nbsp;        71, 73, 75 -&gt; CondicionClima(&quot;Nieve&quot;, IconoClima.NIEVE)
+&nbsp;        77 -&gt; CondicionClima(&quot;Granos de nieve&quot;, IconoClima.NIEVE)
+&nbsp;        80, 81 -&gt; CondicionClima(&quot;Chubascos&quot;, IconoClima.CHUBASCOS)
+&nbsp;        82 -&gt; CondicionClima(&quot;Chubascos intensos&quot;, IconoClima.CHUBASCOS)
+&nbsp;        85, 86 -&gt; CondicionClima(&quot;Chubascos de nieve&quot;, IconoClima.NIEVE)
+&nbsp;        95 -&gt; CondicionClima(&quot;Tormenta&quot;, IconoClima.TORMENTA)
+&nbsp;        96, 99 -&gt; CondicionClima(&quot;Tormenta con granizo&quot;, IconoClima.TORMENTA)
+&nbsp;        else -&gt; CondicionClima(&quot;Condición sin descripción&quot;, IconoClima.DESCONOCIDO)
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

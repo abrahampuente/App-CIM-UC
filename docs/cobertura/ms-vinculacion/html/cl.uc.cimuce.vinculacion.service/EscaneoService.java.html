@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EscaneoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-vinculacion</a> &gt; <a href="index.source.html" class="el_package">cl.uc.cimuce.vinculacion.service</a> &gt; <span class="el_source">EscaneoService.java</span></div><h1>EscaneoService.java</h1><pre class="source lang-java linenums">package cl.uc.cimuce.vinculacion.service;
+
+import cl.uc.cimuce.vinculacion.client.CatalogoClient;
+import cl.uc.cimuce.vinculacion.client.ProyectoResumen;
+import cl.uc.cimuce.vinculacion.dto.EscaneoRequest;
+import cl.uc.cimuce.vinculacion.dto.EscaneoResponse;
+import cl.uc.cimuce.vinculacion.entity.Escaneo;
+import cl.uc.cimuce.vinculacion.entity.Favorito;
+import cl.uc.cimuce.vinculacion.exception.RecursoNoEncontradoException;
+import cl.uc.cimuce.vinculacion.mapper.VinculacionMapper;
+import cl.uc.cimuce.vinculacion.repository.EscaneoRepository;
+import cl.uc.cimuce.vinculacion.repository.FavoritoRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Locale;
+
+@Service
+@Transactional(readOnly = true)
+public class EscaneoService {
+
+    private final EscaneoRepository escaneoRepository;
+    private final FavoritoRepository favoritoRepository;
+    private final CatalogoClient catalogoClient;
+
+    public EscaneoService(EscaneoRepository escaneoRepository, FavoritoRepository favoritoRepository,
+<span class="fc" id="L28">                          CatalogoClient catalogoClient) {</span>
+<span class="fc" id="L29">        this.escaneoRepository = escaneoRepository;</span>
+<span class="fc" id="L30">        this.favoritoRepository = favoritoRepository;</span>
+<span class="fc" id="L31">        this.catalogoClient = catalogoClient;</span>
+<span class="fc" id="L32">    }</span>
+
+    /**
+     * Resuelve el QR en ms-catalogo, guarda el escaneo y agrega el proyecto a favoritos si aún no estaba
+     * (idempotente: escanear dos veces el mismo QR no duplica el favorito).
+     */
+    @Transactional
+    public EscaneoResponse registrar(EscaneoRequest request) {
+<span class="fc" id="L40">        String dispositivo = Dispositivo.normalizar(request.dispositivoId());</span>
+<span class="fc" id="L41">        String codigo = request.codigoQr().trim().toUpperCase(Locale.ROOT);</span>
+<span class="fc" id="L42">        ProyectoResumen proyecto = catalogoClient.resolverQr(codigo)</span>
+<span class="fc" id="L43">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(</span>
+                        &quot;El código QR &quot; + codigo + &quot; no corresponde a ningún proyecto&quot;));
+
+<span class="fc" id="L46">        Escaneo escaneo = new Escaneo();</span>
+<span class="fc" id="L47">        escaneo.setDispositivoId(dispositivo);</span>
+<span class="fc" id="L48">        escaneo.setCodigoQr(codigo);</span>
+<span class="fc" id="L49">        escaneo.setIdProyecto(proyecto.idProyecto());</span>
+<span class="fc" id="L50">        escaneo.setTituloProyecto(proyecto.titulo());</span>
+<span class="fc" id="L51">        Escaneo guardado = escaneoRepository.save(escaneo);</span>
+
+<span class="fc" id="L53">        boolean favoritoCreado = false;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (!favoritoRepository.existsByDispositivoIdAndIdProyecto(dispositivo, proyecto.idProyecto())) {</span>
+<span class="fc" id="L55">            favoritoRepository.save(new Favorito(dispositivo, proyecto.idProyecto()));</span>
+<span class="fc" id="L56">            favoritoCreado = true;</span>
+        }
+<span class="fc" id="L58">        return VinculacionMapper.toResponse(guardado, favoritoCreado);</span>
+    }
+
+    public List&lt;EscaneoResponse&gt; listar(String dispositivoId) {
+<span class="fc" id="L62">        return escaneoRepository.findByDispositivoIdOrderByFechaEscaneoDescIdEscaneoDesc(Dispositivo.normalizar(dispositivoId))</span>
+<span class="fc" id="L63">                .stream().map(e -&gt; VinculacionMapper.toResponse(e, null)).toList();</span>
+    }
+
+    public EscaneoResponse obtener(Long id) {
+<span class="fc" id="L67">        return escaneoRepository.findById(id)</span>
+<span class="fc" id="L68">                .map(e -&gt; VinculacionMapper.toResponse(e, null))</span>
+<span class="fc" id="L69">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(&quot;No existe un escaneo con id &quot; + id));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

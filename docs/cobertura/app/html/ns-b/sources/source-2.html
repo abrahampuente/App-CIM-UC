@@ -1,0 +1,522 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FuenteSeed</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.seed</a>
+</div>
+
+<h1>Coverage Summary for Class: FuenteSeed (cl.uc.cimuce.data.seed)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">FuenteSeed</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.seed
+&nbsp;
+&nbsp;import androidx.annotation.DrawableRes
+&nbsp;import cl.uc.cimuce.R
+&nbsp;import cl.uc.cimuce.data.model.AreaTematica.CONSTRUCCION_INDUSTRIALIZADA
+&nbsp;import cl.uc.cimuce.data.model.AreaTematica.INGENIERIA_ESTRUCTURAL
+&nbsp;import cl.uc.cimuce.data.model.AreaTematica.NORMALIZACION
+&nbsp;import cl.uc.cimuce.data.model.AreaTematica.SUSTENTABILIDAD
+&nbsp;import cl.uc.cimuce.data.model.EstadoProyecto.EN_CURSO
+&nbsp;import cl.uc.cimuce.data.model.EstadoProyecto.FINALIZADO
+&nbsp;import cl.uc.cimuce.data.model.EstadoProyecto.PUBLICADO
+&nbsp;import cl.uc.cimuce.data.model.Integrante
+&nbsp;import cl.uc.cimuce.data.model.Novedad
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario.ACADEMIA
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario.EMPRESA
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario.SECTOR_PUBLICO
+&nbsp;import cl.uc.cimuce.data.model.Proyecto
+&nbsp;import cl.uc.cimuce.data.model.ProyectoIntegrante
+&nbsp;import cl.uc.cimuce.data.model.TipoContenido
+&nbsp;import cl.uc.cimuce.data.model.TipoContenido.CAPACIDAD_ID
+&nbsp;import cl.uc.cimuce.data.model.TipoContenido.PROYECTO
+&nbsp;import cl.uc.cimuce.data.model.TipoContenido.PUBLICACION
+&nbsp;import cl.uc.cimuce.data.util.normalizarTexto
+&nbsp;
+&nbsp;/**
+&nbsp; * Datos ficticios embebidos en la app (Req NF3). Desde la Fase 3 la app lee de Room y del backend;
+&nbsp; * este seed se usa SOLO como respaldo: si en el primer arranque Room está vacío y la API no responde.
+&nbsp; * También alimenta los @Preview de Compose. Son los mismos datos que siembra ms-catalogo.
+&nbsp; */
+&nbsp;object SeedLocal : FuenteSeed {
+&nbsp;
+&nbsp;    private val imagenes = listOf(
+&nbsp;        R.drawable.img_madera_1,
+&nbsp;        R.drawable.img_madera_2,
+&nbsp;        R.drawable.img_madera_3,
+&nbsp;        R.drawable.img_madera_4,
+&nbsp;        R.drawable.img_madera_5,
+&nbsp;        R.drawable.img_madera_6
+&nbsp;    )
+&nbsp;
+&nbsp;    /** Asigna las imágenes rotando según el id (1 → img_madera_1, 7 → img_madera_1, ...). */
+&nbsp;    @DrawableRes
+&nbsp;    private fun imagenPara(id: Int): Int = imagenes[(id - 1) % imagenes.size]
+&nbsp;
+&nbsp;    private fun item(
+&nbsp;        id: Int,
+&nbsp;        tipo: TipoContenido,
+&nbsp;        titulo: String,
+&nbsp;        area: String,
+&nbsp;        ano: Int,
+&nbsp;        estado: String,
+&nbsp;        breve: String,
+&nbsp;        detallada: String,
+&nbsp;        perfiles: List&lt;PerfilUsuario&gt;
+&nbsp;    ) = Proyecto(
+&nbsp;        idProyecto = id,
+&nbsp;        titulo = titulo,
+&nbsp;        descripcionBreve = breve,
+&nbsp;        descripcionDetallada = detallada,
+&nbsp;        tipoContenido = tipo,
+&nbsp;        areaTematica = area,
+&nbsp;        anoEjecucion = ano,
+&nbsp;        estadoProyecto = estado,
+&nbsp;        urlImagen = &quot;img_madera_${(id - 1) % imagenes.size + 1}&quot;,
+&nbsp;        imagenRes = imagenPara(id),
+&nbsp;        perfilesAfines = perfiles,
+&nbsp;        // Igual que ms-catalogo: solo los ítems de tipo PROYECTO tienen QR para la feria.
+&nbsp;        codigoQr = if (tipo == PROYECTO) &quot;CIMUC-P-%03d&quot;.format(id) else null
+&nbsp;    )
+&nbsp;
+&nbsp;    private val items = listOf(
+&nbsp;        // ---------- Proyectos (12) ----------
+&nbsp;        item(
+&nbsp;            1, PROYECTO, &quot;Sistema de Uniones Mecánicas para CLT en Zonas Sísmicas&quot;,
+&nbsp;            INGENIERIA_ESTRUCTURAL, 2024, EN_CURSO,
+&nbsp;            &quot;Uniones mecánicas para paneles CLT sometidos a cargas sísmicas.&quot;,
+&nbsp;            &quot;Investigación aplicada sobre el comportamiento de uniones mecánicas en paneles de madera &quot; +
+&nbsp;                &quot;contralaminada (CLT) bajo cargas sísmicas. Se desarrollaron protocolos de ensayo y &quot; +
+&nbsp;                &quot;especificaciones técnicas para edificios de altura media en Chile. El trabajo considera &quot; +
+&nbsp;                &quot;normativa nacional e internacional para asegurar su aplicabilidad.&quot;,
+&nbsp;            listOf(EMPRESA, ACADEMIA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            2, PROYECTO, &quot;Ciclo de Vida de Edificios en Madera: Huella de Carbono&quot;,
+&nbsp;            SUSTENTABILIDAD, 2023, FINALIZADO,
+&nbsp;            &quot;Medición del carbono incorporado en edificios de madera.&quot;,
+&nbsp;            &quot;Se aplicó la metodología de análisis de ciclo de vida a cinco edificios de madera construidos &quot; +
+&nbsp;                &quot;en el centro-sur de Chile. El estudio cuantificó el carbono almacenado y las emisiones de &quot; +
+&nbsp;                &quot;fabricación, transporte y montaje. Los resultados se compararon con soluciones equivalentes &quot; +
+&nbsp;                &quot;en hormigón armado. Como producto se entregó una base de datos abierta para equipos de diseño.&quot;,
+&nbsp;            listOf(SECTOR_PUBLICO, ACADEMIA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            3, PROYECTO, &quot;Prefabricación Digital para Vivienda Social en Madera&quot;,
+&nbsp;            CONSTRUCCION_INDUSTRIALIZADA, 2024, EN_CURSO,
+&nbsp;            &quot;Flujo digital de diseño y fabricación para vivienda social.&quot;,
+&nbsp;            &quot;El proyecto integra modelación BIM con fabricación por control numérico para producir &quot; +
+&nbsp;                &quot;viviendas sociales de madera en planta. Busca reducir los plazos de obra y las pérdidas de &quot; +
+&nbsp;                &quot;material respecto de la construcción tradicional. Se trabaja junto a entidades patrocinantes &quot; +
+&nbsp;                &quot;para validar el sistema en un conjunto piloto.&quot;,
+&nbsp;            listOf(SECTOR_PUBLICO, EMPRESA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            4, PROYECTO, &quot;Edificio Experimental de Seis Pisos en Madera&quot;,
+&nbsp;            INGENIERIA_ESTRUCTURAL, 2025, EN_CURSO,
+&nbsp;            &quot;Prototipo instrumentado de edificio residencial en madera.&quot;,
+&nbsp;            &quot;Se diseña y construye un edificio experimental de seis pisos con muros y losas de madera &quot; +
+&nbsp;                &quot;contralaminada. La estructura será instrumentada con sensores de vibración y humedad durante &quot; +
+&nbsp;                &quot;sus primeros años de uso. Los datos permitirán calibrar modelos de diseño sísmico para la &quot; +
+&nbsp;                &quot;realidad chilena.&quot;,
+&nbsp;            listOf(EMPRESA, SECTOR_PUBLICO)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            5, PROYECTO, &quot;Módulos Volumétricos para Viviendas de Emergencia&quot;,
+&nbsp;            CONSTRUCCION_INDUSTRIALIZADA, 2022, FINALIZADO,
+&nbsp;            &quot;Módulos transportables de madera para respuesta ante desastres.&quot;,
+&nbsp;            &quot;Se desarrolló un sistema de módulos volumétricos de madera que se fabrican en planta y se &quot; +
+&nbsp;                &quot;transportan completos al lugar de emplazamiento. Cada módulo se instala en menos de un día &quot; +
+&nbsp;                &quot;y puede ampliarse posteriormente como vivienda definitiva. El prototipo fue evaluado en &quot; +
+&nbsp;                &quot;confort térmico y resistencia estructural.&quot;,
+&nbsp;            listOf(SECTOR_PUBLICO)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            6, PROYECTO, &quot;Paneles Aislantes a partir de Residuos Forestales&quot;,
+&nbsp;            SUSTENTABILIDAD, 2025, EN_CURSO,
+&nbsp;            &quot;Aislación térmica elaborada con corteza y aserrín.&quot;,
+&nbsp;            &quot;La investigación explora aglomerantes de origen biológico para fabricar paneles aislantes con &quot; +
+&nbsp;                &quot;residuos de aserraderos. Se caracterizan sus propiedades térmicas, acústicas y de &quot; +
+&nbsp;                &quot;comportamiento al fuego. El objetivo es ofrecer una alternativa local y de baja huella a los &quot; +
+&nbsp;                &quot;aislantes sintéticos.&quot;,
+&nbsp;            listOf(EMPRESA, ACADEMIA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            7, PROYECTO, &quot;Guía de Diseño para Entramados Ligeros&quot;,
+&nbsp;            NORMALIZACION, 2021, FINALIZADO,
+&nbsp;            &quot;Recomendaciones de diseño para viviendas de entramado ligero.&quot;,
+&nbsp;            &quot;Se elaboró una guía técnica con criterios de diseño estructural y constructivo para viviendas &quot; +
+&nbsp;                &quot;de entramado ligero en madera. El documento reúne detalles tipo, tablas de dimensionamiento &quot; +
+&nbsp;                &quot;y buenas prácticas de obra. Fue revisado por profesionales del sector público y privado &quot; +
+&nbsp;                &quot;antes de su difusión.&quot;,
+&nbsp;            listOf(SECTOR_PUBLICO, EMPRESA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            8, PROYECTO, &quot;Escuelas Rurales Industrializadas en Madera&quot;,
+&nbsp;            CONSTRUCCION_INDUSTRIALIZADA, 2026, EN_CURSO,
+&nbsp;            &quot;Diseño tipo replicable para establecimientos rurales.&quot;,
+&nbsp;            &quot;El proyecto propone un diseño tipo de escuelas rurales construidas con componentes &quot; +
+&nbsp;                &quot;prefabricados de madera. Considera confort térmico y acústico para distintas zonas &quot; +
+&nbsp;                &quot;climáticas del país. La propuesta se desarrolla junto a comunidades educativas para &quot; +
+&nbsp;                &quot;recoger sus necesidades.&quot;,
+&nbsp;            listOf(SECTOR_PUBLICO)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            9, PROYECTO, &quot;Economía Circular y Desmontaje de Estructuras de Madera&quot;,
+&nbsp;            SUSTENTABILIDAD, 2024, EN_CURSO,
+&nbsp;            &quot;Uniones reversibles para reutilizar piezas de madera.&quot;,
+&nbsp;            &quot;Se diseñan uniones reversibles que permiten desmontar edificios de madera al final de su vida &quot; +
+&nbsp;                &quot;útil. El proyecto genera un catálogo de componentes reutilizables y criterios para su &quot; +
+&nbsp;                &quot;reclasificación. Con ello se busca disminuir los residuos de construcción y demolición.&quot;,
+&nbsp;            listOf(ACADEMIA, EMPRESA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            10, PROYECTO, &quot;Gemelo Digital para Plantas de Prefabricación&quot;,
+&nbsp;            CONSTRUCCION_INDUSTRIALIZADA, 2025, EN_CURSO,
+&nbsp;            &quot;Simulación digital de líneas de producción de paneles.&quot;,
+&nbsp;            &quot;Se construye un gemelo digital que integra datos de sensores y planificación de producción en &quot; +
+&nbsp;                &quot;plantas de paneles de madera. El modelo permite anticipar cuellos de botella y optimizar el &quot; +
+&nbsp;                &quot;uso de materia prima. Su validación se realiza en una planta industrial asociada.&quot;,
+&nbsp;            listOf(EMPRESA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            11, PROYECTO, &quot;Monitoreo Estructural de Puentes de Madera&quot;,
+&nbsp;            INGENIERIA_ESTRUCTURAL, 2023, FINALIZADO,
+&nbsp;            &quot;Seguimiento de deformaciones y humedad en pasarelas.&quot;,
+&nbsp;            &quot;Se instalaron sistemas de monitoreo en tres pasarelas peatonales de madera laminada. Durante &quot; +
+&nbsp;                &quot;dos años se registraron deformaciones, contenido de humedad y respuesta ante el tránsito. &quot; +
+&nbsp;                &quot;Los resultados permitieron proponer planes de mantención preventiva para este tipo de obras.&quot;,
+&nbsp;            listOf(SECTOR_PUBLICO, ACADEMIA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            12, PROYECTO, &quot;Clasificación Visual de Pino Radiata Estructural&quot;,
+&nbsp;            NORMALIZACION, 2022, FINALIZADO,
+&nbsp;            &quot;Actualización de criterios de clasificación por resistencia.&quot;,
+&nbsp;            &quot;El proyecto revisó los criterios de clasificación visual de pino radiata para uso estructural. &quot; +
+&nbsp;                &quot;Se ensayaron más de mil piezas para relacionar sus singularidades con la resistencia real. &quot; +
+&nbsp;                &quot;Las conclusiones se entregaron como insumo para la actualización de la norma correspondiente.&quot;,
+&nbsp;            listOf(EMPRESA, SECTOR_PUBLICO)
+&nbsp;        ),
+&nbsp;
+&nbsp;        // ---------- Capacidades I+D (8) ----------
+&nbsp;        item(
+&nbsp;            13, CAPACIDAD_ID, &quot;Capacidad Sísmica de Marcos de Madera Laminada&quot;,
+&nbsp;            INGENIERIA_ESTRUCTURAL, 2022, FINALIZADO,
+&nbsp;            &quot;Evaluación experimental de marcos resistentes a momento.&quot;,
+&nbsp;            &quot;El centro cuenta con experiencia en ensayos cíclicos de marcos de madera laminada encolada. &quot; +
+&nbsp;                &quot;Se evalúan rigidez, ductilidad y modos de falla de las conexiones. Esta capacidad apoya a &quot; +
+&nbsp;                &quot;empresas y oficinas de cálculo en la validación de sistemas estructurales.&quot;,
+&nbsp;            listOf(ACADEMIA, EMPRESA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            14, CAPACIDAD_ID, &quot;Innovación en Protecciones contra Incendio en Madera&quot;,
+&nbsp;            NORMALIZACION, 2024, EN_CURSO,
+&nbsp;            &quot;Desarrollo y evaluación de soluciones de protección pasiva.&quot;,
+&nbsp;            &quot;Se desarrollan y evalúan recubrimientos y encapsulados para mejorar la resistencia al fuego de &quot; +
+&nbsp;                &quot;elementos de madera. Los ensayos miden tasas de carbonización y capacidad residual. Los &quot; +
+&nbsp;                &quot;resultados apoyan la especificación técnica de proyectos y la discusión normativa.&quot;,
+&nbsp;            listOf(EMPRESA, SECTOR_PUBLICO)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            15, CAPACIDAD_ID, &quot;Ensayos Cíclicos de Conexiones Metálicas&quot;,
+&nbsp;            INGENIERIA_ESTRUCTURAL, 2023, EN_CURSO,
+&nbsp;            &quot;Laboratorio para caracterizar conectores y anclajes.&quot;,
+&nbsp;            &quot;Esta capacidad permite caracterizar conectores, tornillos y anclajes usados en estructuras de &quot; +
+&nbsp;                &quot;madera. Se aplican protocolos de carga monotónica y cíclica según estándares internacionales. &quot; +
+&nbsp;                &quot;Los informes entregan parámetros listos para el diseño estructural.&quot;,
+&nbsp;            listOf(ACADEMIA, EMPRESA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            16, CAPACIDAD_ID, &quot;Análisis de Ciclo de Vida para Productos de Madera&quot;,
+&nbsp;            SUSTENTABILIDAD, 2024, EN_CURSO,
+&nbsp;            &quot;Declaraciones ambientales y cálculo de huella.&quot;,
+&nbsp;            &quot;El equipo realiza análisis de ciclo de vida para productos y sistemas constructivos de madera. &quot; +
+&nbsp;                &quot;Se apoya a empresas en la preparación de declaraciones ambientales de producto. También se &quot; +
+&nbsp;                &quot;asesora a organismos públicos en criterios de compra sustentable.&quot;,
+&nbsp;            listOf(EMPRESA, SECTOR_PUBLICO)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            17, CAPACIDAD_ID, &quot;Diseño para Manufactura y Ensamblaje (DfMA)&quot;,
+&nbsp;            CONSTRUCCION_INDUSTRIALIZADA, 2025, EN_CURSO,
+&nbsp;            &quot;Optimización de diseños para fabricación en planta.&quot;,
+&nbsp;            &quot;Se asesora a equipos de diseño para adaptar sus proyectos a la fabricación industrializada. &quot; +
+&nbsp;                &quot;La metodología reduce la variedad de piezas y simplifica el montaje en obra. Esta capacidad &quot; +
+&nbsp;                &quot;se complementa con simulaciones de producción y logística.&quot;,
+&nbsp;            listOf(EMPRESA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            18, CAPACIDAD_ID, &quot;Caracterización Higrotérmica de Envolventes&quot;,
+&nbsp;            SUSTENTABILIDAD, 2023, FINALIZADO,
+&nbsp;            &quot;Estudio de humedad y temperatura en muros de madera.&quot;,
+&nbsp;            &quot;Se evalúa el comportamiento higrotérmico de envolventes de madera mediante simulación y &quot; +
+&nbsp;                &quot;mediciones en terreno. El análisis identifica riesgos de condensación y pudrición. Las &quot; +
+&nbsp;                &quot;recomendaciones mejoran la durabilidad y el confort de las viviendas.&quot;,
+&nbsp;            listOf(ACADEMIA, SECTOR_PUBLICO)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            19, CAPACIDAD_ID, &quot;Modelación BIM para Construcción en Madera&quot;,
+&nbsp;            CONSTRUCCION_INDUSTRIALIZADA, 2024, EN_CURSO,
+&nbsp;            &quot;Bibliotecas y flujos BIM especializados en madera.&quot;,
+&nbsp;            &quot;El centro desarrolla bibliotecas de objetos BIM para sistemas constructivos en madera. Se &quot; +
+&nbsp;                &quot;definen flujos de trabajo que conectan el modelo con la fabricación digital. Esta capacidad &quot; +
+&nbsp;                &quot;se ofrece mediante capacitaciones y acompañamiento a proyectos.&quot;,
+&nbsp;            listOf(EMPRESA, ACADEMIA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            20, CAPACIDAD_ID, &quot;Asesoría en Evaluación de Conformidad Normativa&quot;,
+&nbsp;            NORMALIZACION, 2022, FINALIZADO,
+&nbsp;            &quot;Apoyo técnico para cumplir normas de madera estructural.&quot;,
+&nbsp;            &quot;Se apoya a fabricantes en la verificación del cumplimiento de normas técnicas para productos de &quot; +
+&nbsp;                &quot;madera estructural. El servicio incluye revisión documental, planes de ensayo y &quot; +
+&nbsp;                &quot;recomendaciones de mejora. Ha permitido a varias empresas acceder a mercados más exigentes.&quot;,
+&nbsp;            listOf(SECTOR_PUBLICO, EMPRESA)
+&nbsp;        ),
+&nbsp;
+&nbsp;        // ---------- Publicaciones (6) ----------
+&nbsp;        item(
+&nbsp;            21, PUBLICACION, &quot;Normalización Técnica para Madera Estructural Chilena&quot;,
+&nbsp;            NORMALIZACION, 2023, PUBLICADO,
+&nbsp;            &quot;Revisión del marco normativo nacional para madera estructural.&quot;,
+&nbsp;            &quot;La publicación analiza el estado actual de las normas chilenas para madera estructural. Se &quot; +
+&nbsp;                &quot;comparan con referentes internacionales y se identifican vacíos relevantes. El documento &quot; +
+&nbsp;                &quot;propone una hoja de ruta para su actualización en los próximos años.&quot;,
+&nbsp;            listOf(SECTOR_PUBLICO, ACADEMIA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            22, PUBLICACION, &quot;Comportamiento Sísmico de Edificios CLT: Estado del Arte&quot;,
+&nbsp;            INGENIERIA_ESTRUCTURAL, 2024, PUBLICADO,
+&nbsp;            &quot;Revisión de la literatura sobre CLT en zonas sísmicas.&quot;,
+&nbsp;            &quot;El artículo revisa la evidencia experimental y numérica sobre edificios de CLT en zonas &quot; +
+&nbsp;                &quot;sísmicas. Se sintetizan los factores de modificación de respuesta propuestos en distintos &quot; +
+&nbsp;                &quot;países. Finalmente, se discuten las necesidades de investigación para Chile.&quot;,
+&nbsp;            listOf(ACADEMIA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            23, PUBLICACION, &quot;Manual de Construcción Industrializada en Madera&quot;,
+&nbsp;            CONSTRUCCION_INDUSTRIALIZADA, 2025, PUBLICADO,
+&nbsp;            &quot;Guía práctica para proyectos prefabricados en madera.&quot;,
+&nbsp;            &quot;El manual reúne criterios para planificar, diseñar y ejecutar proyectos industrializados en &quot; +
+&nbsp;                &quot;madera. Incluye ejemplos de sistemas de paneles y módulos, junto con detalles de unión. &quot; +
+&nbsp;                &quot;Está dirigido a mandantes, constructoras y equipos técnicos municipales.&quot;,
+&nbsp;            listOf(EMPRESA, SECTOR_PUBLICO)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            24, PUBLICACION, &quot;Carbono Almacenado en el Parque Habitacional de Madera&quot;,
+&nbsp;            SUSTENTABILIDAD, 2024, PUBLICADO,
+&nbsp;            &quot;Estimación del carbono retenido en viviendas de madera.&quot;,
+&nbsp;            &quot;El estudio estima el carbono almacenado en las viviendas de madera construidas en Chile en la &quot; +
+&nbsp;                &quot;última década. Se combinan estadísticas de edificación con factores de conversión por &quot; +
+&nbsp;                &quot;producto. Los resultados aportan antecedentes para políticas de mitigación climática.&quot;,
+&nbsp;            listOf(SECTOR_PUBLICO, ACADEMIA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            25, PUBLICACION, &quot;Recomendaciones para la Durabilidad de Uniones Encoladas&quot;,
+&nbsp;            NORMALIZACION, 2023, PUBLICADO,
+&nbsp;            &quot;Criterios de durabilidad para climas lluviosos.&quot;,
+&nbsp;            &quot;La publicación recopila ensayos de envejecimiento acelerado en uniones encoladas de madera. Se &quot; +
+&nbsp;                &quot;proponen criterios de selección de adhesivos según la exposición climática. El documento &quot; +
+&nbsp;                &quot;busca servir como base para futuras especificaciones técnicas.&quot;,
+&nbsp;            listOf(ACADEMIA, EMPRESA)
+&nbsp;        ),
+&nbsp;        item(
+&nbsp;            26, PUBLICACION, &quot;Diseño Sísmico de Muros de Corte en Madera&quot;,
+&nbsp;            INGENIERIA_ESTRUCTURAL, 2025, PUBLICADO,
+&nbsp;            &quot;Método simplificado para muros de entramado ligero.&quot;,
+&nbsp;            &quot;El artículo presenta un método simplificado para el diseño sísmico de muros de corte de &quot; +
+&nbsp;                &quot;entramado ligero. El procedimiento se validó con ensayos a escala real realizados en el &quot; +
+&nbsp;                &quot;laboratorio. Se incluyen ejemplos de aplicación para viviendas de uno y dos pisos.&quot;,
+&nbsp;            listOf(ACADEMIA, EMPRESA)
+&nbsp;        )
+&nbsp;    )
+&nbsp;
+&nbsp;    private val integrantes = listOf(
+&nbsp;        Integrante(1, &quot;Dra. Valentina Rocamora&quot;, &quot;Dra. Valentina&quot;, &quot;Investigadora Principal&quot;, &quot;Centro UC de Innovación en Madera&quot;),
+&nbsp;        Integrante(2, &quot;Dr. Andrés Iturriaga&quot;, &quot;Dr. Andrés&quot;, &quot;Coinvestigador&quot;, &quot;Escuela de Ingeniería UC&quot;),
+&nbsp;        Integrante(3, &quot;Dr. Ignacio Quillay&quot;, &quot;Dr. Ignacio&quot;, &quot;Ingeniero de Proyectos&quot;, &quot;Centro UC de Innovación en Madera&quot;),
+&nbsp;        Integrante(4, &quot;Arq. Camila Errázuriz&quot;, &quot;Arq. Camila&quot;, &quot;Arquitecta Investigadora&quot;, &quot;Escuela de Arquitectura UC&quot;),
+&nbsp;        Integrante(5, &quot;Dra. Javiera Pehuén&quot;, &quot;Dra. Javiera&quot;, &quot;Investigadora Asociada&quot;, &quot;Laboratorio de Biomateriales&quot;),
+&nbsp;        Integrante(6, &quot;Mg. Felipe Antilef&quot;, &quot;Mg. Felipe&quot;, &quot;Analista de Sustentabilidad&quot;, &quot;Centro UC de Innovación en Madera&quot;),
+&nbsp;        Integrante(7, &quot;Ing. Matías Lonquimay&quot;, &quot;Ing. Matías&quot;, &quot;Jefe de Proyectos&quot;, &quot;Constructora Bosque Sur&quot;),
+&nbsp;        Integrante(8, &quot;Mg. Sofía Maturana&quot;, &quot;Mg. Sofía&quot;, &quot;Asesora Normativa&quot;, &quot;Instituto de Normalización Técnica&quot;)
+&nbsp;    )
+&nbsp;
+&nbsp;    /** Integrantes por ítem (2 a 4 cada uno); de aquí se genera la tabla intermedia. */
+&nbsp;    private val equipos = mapOf(
+&nbsp;        1 to listOf(1, 2, 3),
+&nbsp;        2 to listOf(6, 1),
+&nbsp;        3 to listOf(4, 3, 7),
+&nbsp;        4 to listOf(1, 2, 4, 7),
+&nbsp;        5 to listOf(4, 7),
+&nbsp;        6 to listOf(5, 6),
+&nbsp;        7 to listOf(8, 2, 4),
+&nbsp;        8 to listOf(4, 3),
+&nbsp;        9 to listOf(6, 2, 4),
+&nbsp;        10 to listOf(3, 7),
+&nbsp;        11 to listOf(2, 3),
+&nbsp;        12 to listOf(8, 1),
+&nbsp;        13 to listOf(2, 1, 3),
+&nbsp;        14 to listOf(5, 8, 3),
+&nbsp;        15 to listOf(2, 3),
+&nbsp;        16 to listOf(6, 5),
+&nbsp;        17 to listOf(3, 7, 4),
+&nbsp;        18 to listOf(6, 5, 4),
+&nbsp;        19 to listOf(4, 3),
+&nbsp;        20 to listOf(8, 7),
+&nbsp;        21 to listOf(8, 1, 2),
+&nbsp;        22 to listOf(1, 2),
+&nbsp;        23 to listOf(4, 7, 3),
+&nbsp;        24 to listOf(6, 1),
+&nbsp;        25 to listOf(5, 8),
+&nbsp;        26 to listOf(2, 1, 3, 8)
+&nbsp;    )
+&nbsp;
+&nbsp;    private val relaciones: List&lt;ProyectoIntegrante&gt; =
+&nbsp;        equipos.flatMap { (idProyecto, ids) -&gt; ids.map { idProyecto to it } }
+&nbsp;            .mapIndexed { i, (idProyecto, idIntegrante) -&gt;
+&nbsp;                ProyectoIntegrante(i + 1, idProyecto, idIntegrante)
+&nbsp;            }
+&nbsp;
+&nbsp;    private val novedades = listOf(
+&nbsp;        Novedad(
+&nbsp;            1, &quot;CIM UC presenta resultados en Congreso Internacional de Construcción en Madera&quot;,
+&nbsp;            &quot;El equipo expuso avances en uniones mecánicas para CLT y en huella de carbono de edificios. &quot; +
+&nbsp;                &quot;Las presentaciones generaron interés de grupos de investigación de Canadá y Nueva Zelanda. &quot; +
+&nbsp;                &quot;Se acordó preparar una propuesta conjunta para el próximo año.&quot;,
+&nbsp;            &quot;Septiembre 2026&quot;, imagenPara(1)
+&nbsp;        ),
+&nbsp;        Novedad(
+&nbsp;            2, &quot;Inicia la construcción del edificio experimental de seis pisos&quot;,
+&nbsp;            &quot;La obra contará con sensores para monitorear su comportamiento durante los próximos años. &quot; +
+&nbsp;                &quot;Los paneles de CLT se fabrican en planta y se montan en menos de tres semanas. &quot; +
+&nbsp;                &quot;Los datos servirán para calibrar modelos de diseño sísmico.&quot;,
+&nbsp;            &quot;Agosto 2026&quot;, imagenPara(2)
+&nbsp;        ),
+&nbsp;        Novedad(
+&nbsp;            3, &quot;Nuevo ciclo de capacitaciones en modelación BIM para madera&quot;,
+&nbsp;            &quot;Abiertas las inscripciones para profesionales de oficinas técnicas y municipios. &quot; +
+&nbsp;                &quot;El curso cubre bibliotecas de objetos, coordinación de especialidades y fabricación digital. &quot; +
+&nbsp;                &quot;Las sesiones serán híbridas y se entregará certificado de participación.&quot;,
+&nbsp;            &quot;Julio 2026&quot;, imagenPara(3)
+&nbsp;        ),
+&nbsp;        Novedad(
+&nbsp;            4, &quot;Publicado el Manual de Construcción Industrializada en Madera&quot;,
+&nbsp;            &quot;La guía está disponible para mandantes, constructoras y equipos técnicos. &quot; +
+&nbsp;                &quot;Reúne criterios de planificación, diseño y montaje de sistemas de paneles y módulos. &quot; +
+&nbsp;                &quot;Puede solicitarse una copia al equipo del centro.&quot;,
+&nbsp;            &quot;Junio 2026&quot;, imagenPara(4)
+&nbsp;        )
+&nbsp;    )
+&nbsp;
+&nbsp;    override fun proyectos(): List&lt;Proyecto&gt; = items
+&nbsp;
+&nbsp;    override fun integrantes(): List&lt;Integrante&gt; = integrantes
+&nbsp;
+&nbsp;    override fun relaciones(): List&lt;ProyectoIntegrante&gt; = relaciones
+&nbsp;
+&nbsp;    override fun novedades(): List&lt;Novedad&gt; = novedades
+&nbsp;
+&nbsp;    fun getTodos(): List&lt;Proyecto&gt; = items
+&nbsp;
+&nbsp;    fun getPorId(id: Int): Proyecto? = items.find { it.idProyecto == id }
+&nbsp;
+&nbsp;    fun getPorTipo(tipo: TipoContenido): List&lt;Proyecto&gt; = items.filter { it.tipoContenido == tipo }
+&nbsp;
+&nbsp;    fun contarPorTipo(tipo: TipoContenido): Int = items.count { it.tipoContenido == tipo }
+&nbsp;
+&nbsp;    /** Filtros combinables; tipo o área nulos no filtran. El texto ignora mayúsculas y tildes. */
+&nbsp;    fun filtrar(tipo: TipoContenido?, area: String?, texto: String): List&lt;Proyecto&gt; {
+&nbsp;        val consulta = normalizarTexto(texto)
+&nbsp;        return items.filter { p -&gt;
+&nbsp;            (tipo == null || p.tipoContenido == tipo) &amp;&amp;
+&nbsp;                (area == null || p.areaTematica == area) &amp;&amp;
+&nbsp;                (consulta.isEmpty() || listOf(p.titulo, p.areaTematica, p.descripcionBreve, p.descripcionDetallada)
+&nbsp;                    .any { normalizarTexto(it).contains(consulta) })
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    fun getRecientes(n: Int): List&lt;Proyecto&gt; =
+&nbsp;        getPorTipo(PROYECTO).sortedByDescending { it.anoEjecucion }.take(n)
+&nbsp;
+&nbsp;    fun getIntegrantesDe(idProyecto: Int): List&lt;Integrante&gt; =
+&nbsp;        relaciones.filter { it.idProyecto == idProyecto }.mapNotNull { getIntegrante(it.idIntegrante) }
+&nbsp;
+&nbsp;    fun getProyectosDeIntegrante(idIntegrante: Int): List&lt;Proyecto&gt; =
+&nbsp;        relaciones.filter { it.idIntegrante == idIntegrante }.mapNotNull { getPorId(it.idProyecto) }
+&nbsp;
+&nbsp;    fun getIntegrante(id: Int): Integrante? = integrantes.find { it.idIntegrante == id }
+&nbsp;
+&nbsp;    fun getRecomendados(perfil: PerfilUsuario): List&lt;Proyecto&gt; = items.filter { perfil in it.perfilesAfines }
+&nbsp;
+&nbsp;    fun getNovedades(): List&lt;Novedad&gt; = novedades
+&nbsp;}
+&nbsp;
+&nbsp;/** Origen de los datos de respaldo; interfaz para poder reemplazarlo en los tests. */
+&nbsp;interface FuenteSeed {
+&nbsp;    fun proyectos(): List&lt;Proyecto&gt;
+&nbsp;    fun integrantes(): List&lt;Integrante&gt;
+&nbsp;    fun relaciones(): List&lt;ProyectoIntegrante&gt;
+&nbsp;    fun novedades(): List&lt;Novedad&gt;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

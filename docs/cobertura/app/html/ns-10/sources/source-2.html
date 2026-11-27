@@ -1,0 +1,266 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > EstadoSesion</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.ui</a>
+</div>
+
+<h1>Coverage Summary for Class: EstadoSesion (cl.uc.cimuce.ui)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+  <tr>
+    <td class="name">EstadoSesion$Cargando</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">EstadoSesion$ConPerfil</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">EstadoSesion$SinPerfil</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (11/11)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.ui
+&nbsp;
+&nbsp;import cl.uc.cimuce.data.sync.VinculacionRepository
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario
+&nbsp;import cl.uc.cimuce.data.model.Proyecto
+&nbsp;import cl.uc.cimuce.data.prefs.PreferenciasRepository
+&nbsp;import cl.uc.cimuce.data.repository.CatalogoRepository
+&nbsp;import cl.uc.cimuce.data.repository.FavoritoRepository
+&nbsp;import kotlinx.coroutines.flow.SharingStarted
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;import kotlinx.coroutines.flow.combine
+&nbsp;import kotlinx.coroutines.flow.map
+&nbsp;import kotlinx.coroutines.flow.stateIn
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;
+&nbsp;/** Sesión sin login: el perfil elegido en el onboarding define si se muestra el onboarding. */
+&nbsp;sealed interface EstadoSesion {
+<b class="fc">&nbsp;    data object Cargando : EstadoSesion</b>
+<b class="fc">&nbsp;    data object SinPerfil : EstadoSesion</b>
+<b class="fc">&nbsp;    data class ConPerfil(val perfil: PerfilUsuario) : EstadoSesion</b>
+&nbsp;}
+&nbsp;
+&nbsp;/** Estado global de la sesión, compartido a nivel de Activity (perfil y favoritos). */
+&nbsp;class AppViewModel(
+&nbsp;    private val catalogo: CatalogoRepository,
+&nbsp;    private val favoritosRepo: FavoritoRepository,
+&nbsp;    private val preferencias: PreferenciasRepository,
+&nbsp;    private val vinculacion: VinculacionRepository
+&nbsp;) : ViewModel() {
+&nbsp;
+&nbsp;    val sesion: StateFlow&lt;EstadoSesion&gt; = preferencias.perfil
+&nbsp;        .map { perfil -&gt; perfil?.let { EstadoSesion.ConPerfil(it) } ?: EstadoSesion.SinPerfil }
+&nbsp;        .stateIn(viewModelScope, SharingStarted.Eagerly, EstadoSesion.Cargando)
+&nbsp;
+&nbsp;    val perfil: StateFlow&lt;PerfilUsuario?&gt; = preferencias.perfil
+&nbsp;        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+&nbsp;
+&nbsp;    private val idsFavoritos: StateFlow&lt;List&lt;Int&gt;&gt; = favoritosRepo.favoritos
+&nbsp;        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+&nbsp;
+&nbsp;    val favoritos: StateFlow&lt;Set&lt;Int&gt;&gt; = idsFavoritos
+&nbsp;        .map { it.toSet() }
+&nbsp;        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+&nbsp;
+&nbsp;    private val catalogoCompleto: StateFlow&lt;List&lt;Proyecto&gt;&gt; = catalogo.observarTodos()
+&nbsp;        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+&nbsp;
+&nbsp;    /** &quot;Mis guardados&quot;: proyectos favoritos, del más reciente al más antiguo. */
+&nbsp;    val guardados: StateFlow&lt;List&lt;Proyecto&gt;&gt; = combine(idsFavoritos, catalogoCompleto) { ids, todos -&gt;
+&nbsp;        val porId = todos.associateBy { it.idProyecto }
+&nbsp;        ids.mapNotNull(porId::get)
+&nbsp;    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+&nbsp;
+&nbsp;    init {
+&nbsp;        // Refresco al abrir la app; si falla y Room está vacío, el repositorio carga el seed local.
+&nbsp;        viewModelScope.launch { catalogo.refrescar() }
+&nbsp;        // Y sube/baja solicitudes, favoritos y escaneos pendientes.
+&nbsp;        vinculacion.sincronizarEnSegundoPlano()
+&nbsp;    }
+&nbsp;
+&nbsp;    fun elegirPerfil(perfil: PerfilUsuario) {
+&nbsp;        viewModelScope.launch { preferencias.guardarPerfil(perfil) }
+&nbsp;    }
+&nbsp;
+&nbsp;    fun toggleFavorito(id: Int) {
+&nbsp;        viewModelScope.launch {
+&nbsp;            favoritosRepo.alternar(id) // Room primero: la UI responde al instante
+&nbsp;            vinculacion.sincronizar() // luego al servidor (si no hay red queda pendiente)
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

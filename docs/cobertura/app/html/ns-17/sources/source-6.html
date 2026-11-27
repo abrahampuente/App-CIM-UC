@@ -1,0 +1,281 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ResultadoFormulario</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.ui.screens.solicitud</a>
+</div>
+
+<h1>Coverage Summary for Class: ResultadoFormulario (cl.uc.cimuce.ui.screens.solicitud)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ResultadoFormulario</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (12/12)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.ui.screens.solicitud
+&nbsp;
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario
+&nbsp;import cl.uc.cimuce.data.model.Proyecto
+&nbsp;import cl.uc.cimuce.data.prefs.PreferenciasRepository
+&nbsp;import cl.uc.cimuce.data.repository.CatalogoRepository
+&nbsp;import cl.uc.cimuce.data.sync.ResultadoEnvio
+&nbsp;import cl.uc.cimuce.data.sync.VinculacionRepository
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.flow.SharingStarted
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;import kotlinx.coroutines.flow.asStateFlow
+&nbsp;import kotlinx.coroutines.flow.first
+&nbsp;import kotlinx.coroutines.flow.firstOrNull
+&nbsp;import kotlinx.coroutines.flow.stateIn
+&nbsp;import kotlinx.coroutines.flow.update
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;import java.io.Serializable
+&nbsp;
+&nbsp;/** Cómo se abre el formulario: nuevo (con proyecto y mensaje opcionales) o editando una solicitud. */
+&nbsp;data class AperturaFormulario(
+&nbsp;    val idProyecto: Int? = null,
+&nbsp;    val mensaje: String = &quot;&quot;,
+&nbsp;    val localIdEdicion: Long? = null
+&nbsp;) : Serializable
+&nbsp;
+&nbsp;/** Lo que muestra el DialogExito al terminar. */
+<b class="fc">&nbsp;data class ResultadoFormulario(val titulo: String, val mensaje: String) : Serializable</b>
+&nbsp;
+&nbsp;data class EstadoFormulario(
+&nbsp;    val campos: CamposSolicitud = CamposSolicitud(),
+&nbsp;    /** Campos que el usuario ya visitó: su error se muestra al perder el foco. */
+&nbsp;    val tocados: Set&lt;CampoSolicitud&gt; = emptySet(),
+&nbsp;    /** Tras intentar enviar se muestran todos los errores. */
+&nbsp;    val intentoEnviar: Boolean = false,
+&nbsp;    /** Errores 400 del backend por campo; se borran al editar ese campo. */
+&nbsp;    val erroresServidor: Map&lt;CampoSolicitud, String&gt; = emptyMap(),
+&nbsp;    val enviando: Boolean = false,
+&nbsp;    val localIdEdicion: Long? = null,
+&nbsp;    val esCreacion: Boolean = true,
+&nbsp;    val mensajeGeneral: String? = null,
+&nbsp;    val resultado: ResultadoFormulario? = null
+&nbsp;) {
+&nbsp;    val erroresLocales: Map&lt;CampoSolicitud, String&gt; get() = ValidadorSolicitud.validar(campos)
+&nbsp;
+&nbsp;    fun errorDe(campo: CampoSolicitud): String? =
+&nbsp;        (if (intentoEnviar || campo in tocados) erroresLocales[campo] else null) ?: erroresServidor[campo]
+&nbsp;
+&nbsp;    val textoBoton: String get() = if (localIdEdicion != null &amp;&amp; !esCreacion) &quot;Guardar cambios&quot; else &quot;Enviar solicitud&quot;
+&nbsp;    val titulo: String get() = if (esCreacion) &quot;Nueva solicitud&quot; else &quot;Editar solicitud&quot;
+&nbsp;}
+&nbsp;
+&nbsp;class FormularioSolicitudViewModel(
+&nbsp;    private val vinculacion: VinculacionRepository,
+&nbsp;    catalogo: CatalogoRepository,
+&nbsp;    private val preferencias: PreferenciasRepository
+&nbsp;) : ViewModel() {
+&nbsp;
+&nbsp;    private val _estado = MutableStateFlow(EstadoFormulario())
+&nbsp;    val estado: StateFlow&lt;EstadoFormulario&gt; = _estado.asStateFlow()
+&nbsp;
+&nbsp;    /** Para el selector &quot;Proyecto relacionado&quot;. */
+&nbsp;    val proyectos: StateFlow&lt;List&lt;Proyecto&gt;&gt; = catalogo.observarTodos()
+&nbsp;        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+&nbsp;
+&nbsp;    /** Se llama cada vez que se abre el sheet: limpia lo anterior y precarga según la apertura. */
+&nbsp;    fun iniciar(apertura: AperturaFormulario) {
+&nbsp;        val edicion = apertura.localIdEdicion
+&nbsp;        _estado.value = EstadoFormulario(localIdEdicion = edicion, esCreacion = edicion == null)
+&nbsp;        viewModelScope.launch {
+&nbsp;            if (edicion != null) {
+&nbsp;                val s = vinculacion.observarSolicitud(edicion).firstOrNull() ?: return@launch
+&nbsp;                _estado.update {
+&nbsp;                    it.copy(
+&nbsp;                        campos = CamposSolicitud(
+&nbsp;                            s.datos.nombre, s.datos.organizacion, s.datos.email, s.datos.perfil, s.datos.idProyecto, s.datos.mensaje
+&nbsp;                        ),
+&nbsp;                        erroresServidor = mapearCampos(s.camposError).first,
+&nbsp;                        mensajeGeneral = s.errorSync
+&nbsp;                    )
+&nbsp;                }
+&nbsp;            } else {
+&nbsp;                val perfil = preferencias.perfil.first()
+&nbsp;                _estado.update {
+&nbsp;                    it.copy(campos = CamposSolicitud(perfil = perfil, idProyecto = apertura.idProyecto, mensaje = apertura.mensaje))
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    fun cambiarNombre(valor: String) = editar(CampoSolicitud.NOMBRE) { it.copy(nombre = valor) }
+&nbsp;    fun cambiarOrganizacion(valor: String) = editar(CampoSolicitud.ORGANIZACION) { it.copy(organizacion = valor) }
+&nbsp;    fun cambiarEmail(valor: String) = editar(CampoSolicitud.EMAIL) { it.copy(email = valor) }
+&nbsp;    fun cambiarPerfil(valor: PerfilUsuario) = editar(CampoSolicitud.PERFIL) { it.copy(perfil = valor) }
+&nbsp;    fun cambiarProyecto(valor: Int?) = editar(CampoSolicitud.PROYECTO) { it.copy(idProyecto = valor) }
+&nbsp;    fun cambiarMensaje(valor: String) = editar(CampoSolicitud.MENSAJE) { it.copy(mensaje = valor) }
+&nbsp;
+&nbsp;    fun perderFoco(campo: CampoSolicitud) = _estado.update { it.copy(tocados = it.tocados + campo) }
+&nbsp;
+&nbsp;    /** Con algún error local no sale ninguna request: solo se marcan los campos. */
+&nbsp;    fun enviar() {
+&nbsp;        val actual = _estado.value
+&nbsp;        if (actual.enviando) return
+&nbsp;        _estado.update { it.copy(intentoEnviar = true, mensajeGeneral = null) }
+&nbsp;        if (actual.erroresLocales.isNotEmpty()) return
+&nbsp;
+&nbsp;        val datos = actual.campos.aDatos()
+&nbsp;        _estado.update { it.copy(enviando = true) }
+&nbsp;        viewModelScope.launch {
+&nbsp;            val edicion = actual.localIdEdicion
+&nbsp;            val resultado = if (edicion != null) vinculacion.actualizarSolicitud(edicion, datos)
+&nbsp;            else vinculacion.crearSolicitud(datos)
+&nbsp;            _estado.update { aplicar(it, resultado) }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /** El sheet ya mostró el resultado (cerró y abrió el DialogExito). */
+&nbsp;    fun consumirResultado() = _estado.update { it.copy(resultado = null) }
+&nbsp;
+&nbsp;    private fun editar(campo: CampoSolicitud, cambio: (CamposSolicitud) -&gt; CamposSolicitud) =
+&nbsp;        _estado.update { it.copy(campos = cambio(it.campos), erroresServidor = it.erroresServidor - campo) }
+&nbsp;
+&nbsp;    private fun aplicar(e: EstadoFormulario, r: ResultadoEnvio): EstadoFormulario = when (r) {
+&nbsp;        is ResultadoEnvio.Enviada -&gt; e.copy(
+&nbsp;            enviando = false,
+&nbsp;            resultado = if (e.esCreacion) ResultadoFormulario(&quot;¡Solicitud enviada con éxito!&quot;, &quot;El equipo de CIM UC revisará tu requerimiento&quot;)
+&nbsp;            else ResultadoFormulario(&quot;¡Cambios guardados!&quot;, &quot;Tu solicitud se actualizó en el servidor&quot;)
+&nbsp;        )
+&nbsp;        is ResultadoEnvio.Pendiente -&gt; e.copy(
+&nbsp;            enviando = false,
+&nbsp;            resultado = ResultadoFormulario(&quot;Solicitud guardada&quot;, &quot;Guardada · se enviará al recuperar conexión&quot;)
+&nbsp;        )
+&nbsp;        is ResultadoEnvio.Rechazada -&gt; {
+&nbsp;            // Queda guardada con el error: desde aquí el formulario la edita (no crea otra).
+&nbsp;            val (porCampo, otros) = mapearCampos(r.campos)
+&nbsp;            e.copy(
+&nbsp;                enviando = false,
+&nbsp;                localIdEdicion = r.localId,
+&nbsp;                erroresServidor = porCampo,
+&nbsp;                mensajeGeneral = (listOf(r.mensaje) + otros).joinToString(&quot; · &quot;)
+&nbsp;            )
+&nbsp;        }
+&nbsp;        is ResultadoEnvio.Conflicto -&gt; e.copy(enviando = false, mensajeGeneral = r.mensaje)
+&nbsp;        is ResultadoEnvio.Fallida -&gt; e.copy(enviando = false, mensajeGeneral = r.mensaje)
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Errores del backend → campos del formulario; los que no son de un campo visible van al mensaje general. */
+&nbsp;    private fun mapearCampos(campos: Map&lt;String, String&gt;): Pair&lt;Map&lt;CampoSolicitud, String&gt;, List&lt;String&gt;&gt; {
+&nbsp;        val porCampo = mutableMapOf&lt;CampoSolicitud, String&gt;()
+&nbsp;        val otros = mutableListOf&lt;String&gt;()
+&nbsp;        campos.forEach { (clave, mensaje) -&gt;
+&nbsp;            val campo = CampoSolicitud.deServidor(clave)
+&nbsp;            if (campo != null) porCampo[campo] = mensaje.replaceFirstChar { it.uppercase() }
+&nbsp;            else otros += &quot;$clave: $mensaje&quot;
+&nbsp;        }
+&nbsp;        return porCampo to otros
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

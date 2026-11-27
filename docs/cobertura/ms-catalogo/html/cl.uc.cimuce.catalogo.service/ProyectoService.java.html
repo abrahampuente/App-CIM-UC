@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProyectoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-catalogo</a> &gt; <a href="index.source.html" class="el_package">cl.uc.cimuce.catalogo.service</a> &gt; <span class="el_source">ProyectoService.java</span></div><h1>ProyectoService.java</h1><pre class="source lang-java linenums">package cl.uc.cimuce.catalogo.service;
+
+import cl.uc.cimuce.catalogo.dto.IntegranteResponse;
+import cl.uc.cimuce.catalogo.dto.ProyectoRequest;
+import cl.uc.cimuce.catalogo.dto.ProyectoResponse;
+import cl.uc.cimuce.catalogo.entity.Catalogos;
+import cl.uc.cimuce.catalogo.entity.PerfilUsuario;
+import cl.uc.cimuce.catalogo.entity.Proyecto;
+import cl.uc.cimuce.catalogo.entity.TipoContenido;
+import cl.uc.cimuce.catalogo.exception.ConflictoException;
+import cl.uc.cimuce.catalogo.exception.RecursoNoEncontradoException;
+import cl.uc.cimuce.catalogo.mapper.CatalogoMapper;
+import cl.uc.cimuce.catalogo.repository.ProyectoIntegranteRepository;
+import cl.uc.cimuce.catalogo.repository.ProyectoRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Stream;
+
+@Service
+@Transactional(readOnly = true)
+public class ProyectoService {
+
+    private final ProyectoRepository proyectoRepository;
+    private final ProyectoIntegranteRepository relacionRepository;
+
+<span class="fc" id="L29">    public ProyectoService(ProyectoRepository proyectoRepository, ProyectoIntegranteRepository relacionRepository) {</span>
+<span class="fc" id="L30">        this.proyectoRepository = proyectoRepository;</span>
+<span class="fc" id="L31">        this.relacionRepository = relacionRepository;</span>
+<span class="fc" id="L32">    }</span>
+
+    /**
+     * Filtros combinables: tipo (enum), área y texto libre. Los nulos o vacíos no filtran.
+     * Área y texto se comparan sin distinguir mayúsculas ni tildes.
+     */
+    public List&lt;ProyectoResponse&gt; listar(String tipo, String area, String q) {
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        TipoContenido tipoFiltro = vacio(tipo) ? null : TextoNormalizado.aEnum(TipoContenido.class, tipo, &quot;tipo&quot;);</span>
+<span class="fc" id="L40">        String areaFiltro = TextoNormalizado.normalizar(area);</span>
+<span class="fc" id="L41">        String consulta = TextoNormalizado.normalizar(q);</span>
+
+<span class="fc" id="L43">        return proyectoRepository.findAllByOrderByIdProyectoAsc().stream()</span>
+<span class="fc bfc" id="L44" title="All 4 branches covered.">                .filter(p -&gt; tipoFiltro == null || p.getTipoContenido() == tipoFiltro)</span>
+<span class="fc bfc" id="L45" title="All 4 branches covered.">                .filter(p -&gt; areaFiltro.isEmpty() || TextoNormalizado.normalizar(p.getAreaTematica()).equals(areaFiltro))</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">                .filter(p -&gt; consulta.isEmpty() || coincideTexto(p, consulta))</span>
+<span class="fc" id="L47">                .map(CatalogoMapper::toResponse)</span>
+<span class="fc" id="L48">                .toList();</span>
+    }
+
+    public ProyectoResponse obtener(Long id) {
+<span class="fc" id="L52">        return CatalogoMapper.toResponse(buscar(id));</span>
+    }
+
+    public List&lt;ProyectoResponse&gt; recomendados(String perfil) {
+<span class="fc" id="L56">        PerfilUsuario perfilUsuario = TextoNormalizado.aEnum(PerfilUsuario.class, perfil, &quot;perfil&quot;);</span>
+<span class="fc" id="L57">        return proyectoRepository.findAllByOrderByIdProyectoAsc().stream()</span>
+<span class="fc" id="L58">                .filter(p -&gt; p.getPerfilesAfines().contains(perfilUsuario))</span>
+<span class="fc" id="L59">                .map(CatalogoMapper::toResponse)</span>
+<span class="fc" id="L60">                .toList();</span>
+    }
+
+    public ProyectoResponse porCodigoQr(String codigoQr) {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        String codigo = codigoQr == null ? &quot;&quot; : codigoQr.trim();</span>
+<span class="fc" id="L65">        return proyectoRepository.findByCodigoQrIgnoreCase(codigo)</span>
+<span class="fc" id="L66">                .map(CatalogoMapper::toResponse)</span>
+<span class="fc" id="L67">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(</span>
+                        &quot;No existe un proyecto asociado al código QR '&quot; + codigo + &quot;'&quot;));
+    }
+
+    public List&lt;IntegranteResponse&gt; integrantesDe(Long idProyecto) {
+<span class="fc" id="L72">        buscar(idProyecto);</span>
+<span class="fc" id="L73">        return relacionRepository.findIntegrantesDeProyecto(idProyecto).stream()</span>
+<span class="fc" id="L74">                .map(CatalogoMapper::toResponse)</span>
+<span class="fc" id="L75">                .toList();</span>
+    }
+
+    @Transactional
+    public ProyectoResponse crear(ProyectoRequest request) {
+<span class="fc" id="L80">        validarCodigoQrLibre(request.codigoQr(), null);</span>
+<span class="fc" id="L81">        Proyecto proyecto = new Proyecto();</span>
+<span class="fc" id="L82">        CatalogoMapper.copiar(request, proyecto);</span>
+<span class="fc" id="L83">        Proyecto guardado = proyectoRepository.save(proyecto);</span>
+<span class="fc" id="L84">        asignarCodigoQrSiFalta(guardado);</span>
+<span class="fc" id="L85">        return CatalogoMapper.toResponse(guardado);</span>
+    }
+
+    @Transactional
+    public ProyectoResponse actualizar(Long id, ProyectoRequest request) {
+<span class="fc" id="L90">        Proyecto proyecto = buscar(id);</span>
+<span class="fc" id="L91">        validarCodigoQrLibre(request.codigoQr(), id);</span>
+<span class="fc" id="L92">        String codigoAnterior = proyecto.getCodigoQr();</span>
+<span class="fc" id="L93">        CatalogoMapper.copiar(request, proyecto);</span>
+<span class="pc bpc" id="L94" title="1 of 4 branches missed.">        if (proyecto.getCodigoQr() == null &amp;&amp; proyecto.getTipoContenido() == TipoContenido.PROYECTO) {</span>
+<span class="fc" id="L95">            proyecto.setCodigoQr(codigoAnterior); // un PUT sin código conserva el QR ya impreso</span>
+        }
+<span class="fc" id="L97">        asignarCodigoQrSiFalta(proyecto);</span>
+<span class="fc" id="L98">        return CatalogoMapper.toResponse(proyectoRepository.save(proyecto));</span>
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+<span class="fc" id="L103">        Proyecto proyecto = buscar(id);</span>
+<span class="fc" id="L104">        relacionRepository.deleteByProyectoId(id);</span>
+<span class="fc" id="L105">        proyectoRepository.delete(proyecto);</span>
+<span class="fc" id="L106">    }</span>
+
+    private Proyecto buscar(Long id) {
+<span class="fc" id="L109">        return proyectoRepository.findById(id)</span>
+<span class="fc" id="L110">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(&quot;No existe un proyecto con id &quot; + id));</span>
+    }
+
+    private void validarCodigoQrLibre(String codigoQr, Long idActual) {
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (codigoQr == null) {</span>
+<span class="fc" id="L115">            return;</span>
+        }
+<span class="fc" id="L117">        proyectoRepository.findByCodigoQrIgnoreCase(codigoQr)</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">                .filter(otro -&gt; !otro.getIdProyecto().equals(idActual))</span>
+<span class="fc" id="L119">                .ifPresent(otro -&gt; {</span>
+<span class="fc" id="L120">                    throw new ConflictoException(&quot;El código QR &quot; + codigoQr.toUpperCase(Locale.ROOT)</span>
+<span class="fc" id="L121">                            + &quot; ya está asignado al proyecto &quot; + otro.getIdProyecto());</span>
+                });
+<span class="fc" id="L123">    }</span>
+
+    /** Los ítems de tipo PROYECTO sin QR reciben CIMUC-P-{id}, si ese código está libre. */
+    private void asignarCodigoQrSiFalta(Proyecto proyecto) {
+<span class="fc bfc" id="L127" title="All 4 branches covered.">        if (proyecto.getTipoContenido() != TipoContenido.PROYECTO || proyecto.getCodigoQr() != null) {</span>
+<span class="fc" id="L128">            return;</span>
+        }
+<span class="fc" id="L130">        String codigo = String.format(Catalogos.FORMATO_CODIGO_QR, proyecto.getIdProyecto());</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        if (proyectoRepository.findByCodigoQrIgnoreCase(codigo).isEmpty()) {</span>
+<span class="fc" id="L132">            proyecto.setCodigoQr(codigo);</span>
+        }
+<span class="fc" id="L134">    }</span>
+
+    private static boolean coincideTexto(Proyecto p, String consulta) {
+<span class="fc" id="L137">        return Stream.of(p.getTitulo(), p.getAreaTematica(), p.getDescripcionBreve(), p.getDescripcionDetallada())</span>
+<span class="fc" id="L138">                .anyMatch(campo -&gt; TextoNormalizado.normalizar(campo).contains(consulta));</span>
+    }
+
+    private static boolean vacio(String s) {
+<span class="fc bfc" id="L142" title="All 4 branches covered.">        return s == null || s.isBlank();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

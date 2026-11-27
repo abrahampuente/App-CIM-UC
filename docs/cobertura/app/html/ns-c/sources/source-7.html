@@ -1,0 +1,132 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ProgramadorSincronizacion</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.sync</a>
+</div>
+
+<h1>Coverage Summary for Class: ProgramadorSincronizacion (cl.uc.cimuce.data.sync)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">ProgramadorSincronizacion</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.sync
+&nbsp;
+&nbsp;import android.content.Context
+&nbsp;import androidx.work.BackoffPolicy
+&nbsp;import androidx.work.Constraints
+&nbsp;import androidx.work.CoroutineWorker
+&nbsp;import androidx.work.ExistingWorkPolicy
+&nbsp;import androidx.work.NetworkType
+&nbsp;import androidx.work.OneTimeWorkRequestBuilder
+&nbsp;import androidx.work.WorkManager
+&nbsp;import androidx.work.WorkerParameters
+&nbsp;import cl.uc.cimuce.CimuceApplication
+&nbsp;import cl.uc.cimuce.data.remote.Resultado
+&nbsp;import cl.uc.cimuce.data.remote.TipoError
+&nbsp;import java.util.concurrent.TimeUnit
+&nbsp;
+&nbsp;/** Agenda un envío de pendientes que sobrevive a que la app pase a segundo plano. */
+&nbsp;interface ProgramadorSincronizacion {
+&nbsp;    fun programar()
+&nbsp;}
+&nbsp;
+&nbsp;/**
+&nbsp; * OneTimeWorkRequest único (KEEP: nunca hay dos en cola), solo con red (CONNECTED)
+&nbsp; * y reintentos con backoff exponencial mientras el servidor no responda.
+&nbsp; */
+&nbsp;class ProgramadorWorkManager(private val context: Context) : ProgramadorSincronizacion {
+&nbsp;
+&nbsp;    override fun programar() {
+&nbsp;        val solicitud = OneTimeWorkRequestBuilder&lt;SincronizacionWorker&gt;()
+&nbsp;            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+&nbsp;            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_INICIAL_S, TimeUnit.SECONDS)
+&nbsp;            .build()
+&nbsp;        WorkManager.getInstance(context.applicationContext)
+&nbsp;            .enqueueUniqueWork(NOMBRE_TRABAJO, ExistingWorkPolicy.KEEP, solicitud)
+&nbsp;    }
+&nbsp;
+&nbsp;    companion object {
+&nbsp;        const val NOMBRE_TRABAJO = &quot;sincronizacion-vinculacion&quot;
+&nbsp;        private const val BACKOFF_INICIAL_S = 15L
+&nbsp;    }
+&nbsp;}
+&nbsp;
+&nbsp;class SincronizacionWorker(contexto: Context, parametros: WorkerParameters) : CoroutineWorker(contexto, parametros) {
+&nbsp;
+&nbsp;    override suspend fun doWork(): Result {
+&nbsp;        val repositorio = (applicationContext as CimuceApplication).container.vinculacionRepository
+&nbsp;        return resultadoDeTrabajo(repositorio.sincronizar())
+&nbsp;    }
+&nbsp;
+&nbsp;    companion object {
+&nbsp;        private val REINTENTABLES = setOf(TipoError.SIN_CONEXION, TipoError.SERVIDOR)
+&nbsp;
+&nbsp;        /** Sin red o servidor caído: WorkManager reintenta con backoff exponencial; lo demás no se arregla reintentando. */
+&nbsp;        fun resultadoDeTrabajo(resultado: Resultado&lt;Unit&gt;): Result = when (resultado) {
+&nbsp;            is Resultado.Exito -&gt; Result.success()
+&nbsp;            is Resultado.Error -&gt; if (resultado.error.tipo in REINTENTABLES) Result.retry() else Result.success()
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,187 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > EscaneoEntity</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.local.entity</a>
+</div>
+
+<h1>Coverage Summary for Class: EscaneoEntity (cl.uc.cimuce.data.local.entity)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">EscaneoEntity</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (34/34)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.local.entity
+&nbsp;
+&nbsp;import androidx.room.ColumnInfo
+&nbsp;import androidx.room.Entity
+&nbsp;import androidx.room.Index
+&nbsp;import androidx.room.PrimaryKey
+&nbsp;import cl.uc.cimuce.data.model.EstadoSolicitud
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario
+&nbsp;
+&nbsp;/** Estado de sincronización de un favorito con ms-vinculacion. */
+&nbsp;enum class EstadoSyncFavorito { SINCRONIZADO, PENDIENTE_AGREGAR, PENDIENTE_ELIMINAR }
+&nbsp;
+&nbsp;/** Estado de sincronización de una solicitud con ms-vinculacion. */
+&nbsp;enum class EstadoSyncSolicitud { SINCRONIZADO, PENDIENTE_CREAR, PENDIENTE_ACTUALIZAR, PENDIENTE_ELIMINAR }
+&nbsp;
+&nbsp;/** Estado de sincronización de un escaneo (solo se crean). */
+&nbsp;enum class EstadoSyncEscaneo { SINCRONIZADO, PENDIENTE_CREAR }
+&nbsp;
+&nbsp;/** Un favorito por proyecto en este dispositivo. Sin FK al catálogo: reemplazar el catálogo no borra favoritos. */
+&nbsp;@Entity(tableName = &quot;favorito&quot;, indices = [Index(&quot;estadoSync&quot;)])
+&nbsp;data class FavoritoEntity(
+&nbsp;    @PrimaryKey val idProyecto: Int,
+&nbsp;    /** epoch millis */
+&nbsp;    val fechaCreacion: Long,
+&nbsp;    val estadoSync: EstadoSyncFavorito
+&nbsp;)
+&nbsp;
+&nbsp;@Entity(
+&nbsp;    tableName = &quot;solicitud&quot;,
+&nbsp;    indices = [Index(value = [&quot;remoteId&quot;], unique = true), Index(&quot;estadoSync&quot;)]
+&nbsp;)
+&nbsp;data class SolicitudEntity(
+&nbsp;    @PrimaryKey(autoGenerate = true) val localId: Long = 0,
+&nbsp;    /** idSolicitud en ms-vinculacion; null mientras no se ha creado en el servidor. */
+&nbsp;    val remoteId: Long? = null,
+&nbsp;    val nombre: String,
+&nbsp;    val organizacion: String,
+&nbsp;    val email: String,
+&nbsp;    val perfil: PerfilUsuario,
+&nbsp;    val mensaje: String,
+&nbsp;    val idProyecto: Int? = null,
+&nbsp;    val estado: EstadoSolicitud = EstadoSolicitud.PENDIENTE,
+&nbsp;    val dispositivoId: String,
+&nbsp;    /** epoch millis */
+&nbsp;    val fechaCreacion: Long,
+&nbsp;    val fechaActualizacion: Long,
+&nbsp;    val estadoSync: EstadoSyncSolicitud,
+&nbsp;    /** Mensaje del último rechazo del servidor (400/404); null si no hay nada que corregir. (v2) */
+&nbsp;    val errorSync: String? = null,
+&nbsp;    /** Errores por campo del backend ({&quot;email&quot;: &quot;debe ser un email válido&quot;}). (v2) */
+&nbsp;    @ColumnInfo(defaultValue = &quot;{}&quot;) val camposError: Map&lt;String, String&gt; = emptyMap()
+&nbsp;)
+&nbsp;
+&nbsp;@Entity(
+&nbsp;    tableName = &quot;escaneo&quot;,
+&nbsp;    indices = [Index(value = [&quot;remoteId&quot;], unique = true), Index(&quot;estadoSync&quot;)]
+&nbsp;)
+&nbsp;data class EscaneoEntity(
+<b class="fc">&nbsp;    @PrimaryKey(autoGenerate = true) val localId: Long = 0,</b>
+<b class="fc">&nbsp;    val remoteId: Long? = null,</b>
+<b class="fc">&nbsp;    val codigoQr: String,</b>
+<b class="fc">&nbsp;    val idProyecto: Int,</b>
+&nbsp;    /** epoch millis */
+<b class="fc">&nbsp;    val fechaEscaneo: Long,</b>
+<b class="fc">&nbsp;    val estadoSync: EstadoSyncEscaneo</b>
+&nbsp;)
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

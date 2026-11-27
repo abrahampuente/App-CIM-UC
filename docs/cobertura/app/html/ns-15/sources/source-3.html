@@ -1,0 +1,207 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > InicioUiState</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.ui.screens.inicio</a>
+</div>
+
+<h1>Coverage Summary for Class: InicioUiState (cl.uc.cimuce.ui.screens.inicio)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">InicioUiState</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (35/35)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.ui.screens.inicio
+&nbsp;
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import cl.uc.cimuce.data.model.Novedad
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario
+&nbsp;import cl.uc.cimuce.data.model.Proyecto
+&nbsp;import cl.uc.cimuce.data.model.TipoContenido
+&nbsp;import cl.uc.cimuce.data.repository.CatalogoRepository
+&nbsp;import cl.uc.cimuce.data.repository.EstadoCatalogo
+&nbsp;import cl.uc.cimuce.ui.UiState
+&nbsp;import kotlinx.coroutines.ExperimentalCoroutinesApi
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.flow.SharingStarted
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;import kotlinx.coroutines.flow.asStateFlow
+&nbsp;import kotlinx.coroutines.flow.combine
+&nbsp;import kotlinx.coroutines.flow.flatMapLatest
+&nbsp;import kotlinx.coroutines.flow.flowOf
+&nbsp;import kotlinx.coroutines.flow.map
+&nbsp;import kotlinx.coroutines.flow.stateIn
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;
+&nbsp;data class InicioUiState(
+<b class="fc">&nbsp;    val perfil: PerfilUsuario? = null,</b>
+<b class="fc">&nbsp;    val recomendados: List&lt;Proyecto&gt; = emptyList(),</b>
+<b class="fc">&nbsp;    val conteos: Map&lt;TipoContenido, Int&gt; = emptyMap(),</b>
+<b class="fc">&nbsp;    val novedadDestacada: Novedad? = null,</b>
+<b class="fc">&nbsp;    val recientes: List&lt;Proyecto&gt; = emptyList()</b>
+&nbsp;)
+&nbsp;
+&nbsp;@OptIn(ExperimentalCoroutinesApi::class)
+&nbsp;class InicioViewModel(private val catalogo: CatalogoRepository) : ViewModel() {
+&nbsp;
+&nbsp;    private val perfil = MutableStateFlow&lt;PerfilUsuario?&gt;(null)
+&nbsp;
+&nbsp;    /** Para el banner &quot;Sin conexión&quot; y el indicador del pull-to-refresh. */
+&nbsp;    val estadoCatalogo: StateFlow&lt;EstadoCatalogo&gt; = catalogo.estado
+&nbsp;
+&nbsp;    private val recomendados = perfil.flatMapLatest { p -&gt;
+&nbsp;        if (p == null) flowOf(null to emptyList()) else catalogo.observarRecomendados(p).map { p to it }
+&nbsp;    }
+&nbsp;
+&nbsp;    val uiState: StateFlow&lt;UiState&lt;InicioUiState&gt;&gt; = combine(
+&nbsp;        recomendados,
+&nbsp;        catalogo.observarConteos(),
+&nbsp;        catalogo.observarNovedades(),
+&nbsp;        catalogo.observarRecientes(3),
+&nbsp;        catalogo.estado
+&nbsp;    ) { (perfilActual, recomendadosPerfil), conteos, novedades, recientes, estado -&gt;
+&nbsp;        when {
+&nbsp;            conteos.values.sum() &gt; 0 -&gt; UiState.Exito(
+&nbsp;                InicioUiState(
+&nbsp;                    perfil = perfilActual,
+&nbsp;                    recomendados = recomendadosPerfil,
+&nbsp;                    conteos = conteos,
+&nbsp;                    novedadDestacada = novedades.firstOrNull(),
+&nbsp;                    recientes = recientes
+&nbsp;                )
+&nbsp;            )
+&nbsp;            estado.esperandoPrimeraCarga -&gt; UiState.Cargando
+&nbsp;            else -&gt; UiState.Error(estado.ultimoError?.mensaje ?: &quot;No hay contenido disponible&quot;)
+&nbsp;        }
+&nbsp;    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Cargando)
+&nbsp;
+&nbsp;    /** El perfil vive en AppViewModel; aquí solo se recalculan sus recomendados. */
+&nbsp;    fun actualizarPerfil(nuevo: PerfilUsuario?) {
+&nbsp;        perfil.value = nuevo
+&nbsp;    }
+&nbsp;
+&nbsp;    private val _refrescandoManual = MutableStateFlow(false)
+&nbsp;
+&nbsp;    /** Solo el refresco pedido por el usuario (pull-to-refresh) muestra el indicador; el automático no. */
+&nbsp;    val refrescandoManual: StateFlow&lt;Boolean&gt; = _refrescandoManual.asStateFlow()
+&nbsp;
+&nbsp;    fun refrescar() {
+&nbsp;        viewModelScope.launch {
+&nbsp;            _refrescandoManual.value = true
+&nbsp;            try {
+&nbsp;                catalogo.refrescar()
+&nbsp;            } finally {
+&nbsp;                _refrescandoManual.value = false
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

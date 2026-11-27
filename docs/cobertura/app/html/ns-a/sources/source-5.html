@@ -1,0 +1,173 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > OrigenDatos</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: OrigenDatos (cl.uc.cimuce.data.repository)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">OrigenDatos</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (30/30)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.repository
+&nbsp;
+&nbsp;import cl.uc.cimuce.data.model.Integrante
+&nbsp;import cl.uc.cimuce.data.model.Novedad
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario
+&nbsp;import cl.uc.cimuce.data.model.Proyecto
+&nbsp;import cl.uc.cimuce.data.model.TipoContenido
+&nbsp;import cl.uc.cimuce.data.remote.ApiError
+&nbsp;import cl.uc.cimuce.data.remote.Resultado
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;
+&nbsp;/** De dónde vienen los datos que muestra la UI en este momento. */
+<b class="fc">&nbsp;enum class OrigenDatos { DESCONOCIDO, SERVIDOR, CACHE, SEED }</b>
+&nbsp;
+&nbsp;/** Estado del último refresco del catálogo; ultimoError != null → banner &quot;Sin conexión&quot;. */
+&nbsp;data class EstadoCatalogo(
+&nbsp;    val refrescando: Boolean = false,
+&nbsp;    val ultimoError: ApiError? = null,
+&nbsp;    val origen: OrigenDatos = OrigenDatos.DESCONOCIDO
+&nbsp;) {
+&nbsp;    val sinConexion: Boolean get() = ultimoError != null
+&nbsp;
+&nbsp;    /** Aún no hay datos ni un resultado definitivo del primer refresco. */
+&nbsp;    val esperandoPrimeraCarga: Boolean get() = refrescando || origen == OrigenDatos.DESCONOCIDO
+&nbsp;}
+&nbsp;
+&nbsp;/**
+&nbsp; * Catálogo offline-first: la UI observa Flows de Room; [refrescar] descarga del backend y reemplaza las tablas.
+&nbsp; * Si Room está vacío y la API falla, se carga el seed local para que la app nunca quede vacía.
+&nbsp; */
+&nbsp;interface CatalogoRepository {
+&nbsp;    val estado: StateFlow&lt;EstadoCatalogo&gt;
+&nbsp;
+&nbsp;    fun observarTodos(): Flow&lt;List&lt;Proyecto&gt;&gt;
+&nbsp;    fun observarFiltrados(tipo: TipoContenido?, area: String?, texto: String): Flow&lt;List&lt;Proyecto&gt;&gt;
+&nbsp;    fun observarProyecto(idProyecto: Int): Flow&lt;Proyecto?&gt;
+&nbsp;    fun observarConteos(): Flow&lt;Map&lt;TipoContenido, Int&gt;&gt;
+&nbsp;    fun observarRecientes(limite: Int): Flow&lt;List&lt;Proyecto&gt;&gt;
+&nbsp;    fun observarRecomendados(perfil: PerfilUsuario): Flow&lt;List&lt;Proyecto&gt;&gt;
+&nbsp;    fun observarIntegrantesDe(idProyecto: Int): Flow&lt;List&lt;Integrante&gt;&gt;
+&nbsp;    fun observarProyectosDeIntegrante(idIntegrante: Int): Flow&lt;List&lt;Proyecto&gt;&gt;
+&nbsp;    fun observarNovedades(): Flow&lt;List&lt;Novedad&gt;&gt;
+&nbsp;
+&nbsp;    suspend fun refrescar(): Resultado&lt;Unit&gt;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Proyecto de un código QR del Modo Feria: primero en Room (funciona sin conexión); si no está,
+&nbsp;     * GET /api/v1/proyectos/qr/{codigo} y se guarda en Room. 404 → Error NO_ENCONTRADO.
+&nbsp;     */
+&nbsp;    suspend fun buscarPorCodigoQr(codigoQr: String): Resultado&lt;Proyecto&gt;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

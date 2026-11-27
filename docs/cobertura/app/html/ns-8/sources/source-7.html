@@ -1,0 +1,137 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > VinculacionApi</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.remote</a>
+</div>
+
+<h1>Coverage Summary for Class: VinculacionApi (cl.uc.cimuce.data.remote)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">VinculacionApi</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.remote
+&nbsp;
+&nbsp;import cl.uc.cimuce.data.remote.dto.EscaneoDto
+&nbsp;import cl.uc.cimuce.data.remote.dto.EscaneoRequestDto
+&nbsp;import cl.uc.cimuce.data.remote.dto.EstadoRequestDto
+&nbsp;import cl.uc.cimuce.data.remote.dto.FavoritoDto
+&nbsp;import cl.uc.cimuce.data.remote.dto.FavoritoRequestDto
+&nbsp;import cl.uc.cimuce.data.remote.dto.SolicitudDto
+&nbsp;import cl.uc.cimuce.data.remote.dto.SolicitudRequestDto
+&nbsp;import retrofit2.Response
+&nbsp;import retrofit2.http.Body
+&nbsp;import retrofit2.http.DELETE
+&nbsp;import retrofit2.http.GET
+&nbsp;import retrofit2.http.PATCH
+&nbsp;import retrofit2.http.POST
+&nbsp;import retrofit2.http.PUT
+&nbsp;import retrofit2.http.Path
+&nbsp;import retrofit2.http.Query
+&nbsp;
+&nbsp;/** ms-vinculacion (puerto 8082), base /api/v1. Se usa por completo en la Fase 4. */
+&nbsp;interface VinculacionApi {
+&nbsp;
+&nbsp;    @POST(&quot;api/v1/solicitudes&quot;)
+&nbsp;    suspend fun crearSolicitud(@Body cuerpo: SolicitudRequestDto): SolicitudDto
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/solicitudes&quot;)
+&nbsp;    suspend fun solicitudes(@Query(&quot;dispositivoId&quot;) dispositivoId: String): List&lt;SolicitudDto&gt;
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/solicitudes/{id}&quot;)
+&nbsp;    suspend fun solicitud(@Path(&quot;id&quot;) id: Long): SolicitudDto
+&nbsp;
+&nbsp;    @PUT(&quot;api/v1/solicitudes/{id}&quot;)
+&nbsp;    suspend fun actualizarSolicitud(@Path(&quot;id&quot;) id: Long, @Body cuerpo: SolicitudRequestDto): SolicitudDto
+&nbsp;
+&nbsp;    @PATCH(&quot;api/v1/solicitudes/{id}/estado&quot;)
+&nbsp;    suspend fun cambiarEstadoSolicitud(@Path(&quot;id&quot;) id: Long, @Body cuerpo: EstadoRequestDto): SolicitudDto
+&nbsp;
+&nbsp;    @DELETE(&quot;api/v1/solicitudes/{id}&quot;)
+&nbsp;    suspend fun eliminarSolicitud(@Path(&quot;id&quot;) id: Long): Response&lt;Unit&gt;
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/favoritos&quot;)
+&nbsp;    suspend fun favoritos(@Query(&quot;dispositivoId&quot;) dispositivoId: String): List&lt;FavoritoDto&gt;
+&nbsp;
+&nbsp;    @POST(&quot;api/v1/favoritos&quot;)
+&nbsp;    suspend fun agregarFavorito(@Body cuerpo: FavoritoRequestDto): FavoritoDto
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/favoritos/{dispositivoId}/{idProyecto}&quot;)
+&nbsp;    suspend fun favorito(@Path(&quot;dispositivoId&quot;) dispositivoId: String, @Path(&quot;idProyecto&quot;) idProyecto: Long): FavoritoDto
+&nbsp;
+&nbsp;    @DELETE(&quot;api/v1/favoritos/{dispositivoId}/{idProyecto}&quot;)
+&nbsp;    suspend fun eliminarFavorito(
+&nbsp;        @Path(&quot;dispositivoId&quot;) dispositivoId: String,
+&nbsp;        @Path(&quot;idProyecto&quot;) idProyecto: Long
+&nbsp;    ): Response&lt;Unit&gt;
+&nbsp;
+&nbsp;    @POST(&quot;api/v1/escaneos&quot;)
+&nbsp;    suspend fun registrarEscaneo(@Body cuerpo: EscaneoRequestDto): EscaneoDto
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/escaneos&quot;)
+&nbsp;    suspend fun escaneos(@Query(&quot;dispositivoId&quot;) dispositivoId: String): List&lt;EscaneoDto&gt;
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/escaneos/{id}&quot;)
+&nbsp;    suspend fun escaneo(@Path(&quot;id&quot;) id: Long): EscaneoDto
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

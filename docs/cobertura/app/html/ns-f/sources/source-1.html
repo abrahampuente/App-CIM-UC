@@ -1,0 +1,151 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > QrParser</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.domain.qr</a>
+</div>
+
+<h1>Coverage Summary for Class: QrParser (cl.uc.cimuce.domain.qr)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">QrParser</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80%
+  </span>
+  <span class="absValue">
+    (8/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    96.7%
+  </span>
+  <span class="absValue">
+    (58/60)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.domain.qr
+&nbsp;
+&nbsp;import java.util.Locale
+&nbsp;
+&nbsp;/**
+&nbsp; * Lee el contenido de un QR del Modo Feria. Acepta el texto plano &quot;CIMUC-P-001&quot; y la URI
+&nbsp; * &quot;cimuc://proyecto/CIMUC-P-001&quot; (sin distinguir mayúsculas y sin espacios extremos).
+&nbsp; * Kotlin puro: se testea en la JVM y lo usan la cámara y el ingreso manual.
+&nbsp; */
+&nbsp;object QrParser {
+&nbsp;
+<b class="fc">&nbsp;    private val PATRON = Regex(&quot;^CIMUC-P-\\d{3}$&quot;)</b>
+&nbsp;    private const val PREFIJO_URI = &quot;CIMUC://PROYECTO/&quot;
+&nbsp;
+&nbsp;    /** Código normalizado (&quot;CIMUC-P-001&quot;) o null si el contenido no es un QR del CIM UC. */
+&nbsp;    fun parsear(contenido: String?): String? {
+<b class="pc">&nbsp;        val texto = contenido?.trim()?.uppercase(Locale.ROOT) ?: return null</b>
+<b class="fc">&nbsp;        val codigo = if (texto.startsWith(PREFIJO_URI)) texto.removePrefix(PREFIJO_URI).removeSuffix(&quot;/&quot;) else texto</b>
+<b class="fc">&nbsp;        return codigo.takeIf { PATRON.matches(it) }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    const val MENSAJE_NO_RECONOCIDO = &quot;Código no reconocido&quot;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

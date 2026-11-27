@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Proyecto.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-catalogo</a> &gt; <a href="index.source.html" class="el_package">cl.uc.cimuce.catalogo.entity</a> &gt; <span class="el_source">Proyecto.java</span></div><h1>Proyecto.java</h1><pre class="source lang-java linenums">package cl.uc.cimuce.catalogo.entity;
+
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Ítem del catálogo: proyecto, capacidad I+D o publicación. */
+@Entity
+@Table(name = &quot;proyecto&quot;)
+<span class="fc" id="L23">public class Proyecto {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;id_proyecto&quot;)
+    private Long idProyecto;
+
+    @Column(nullable = false, length = 150)
+    private String titulo;
+
+    @Column(name = &quot;descripcion_breve&quot;, nullable = false, length = 300)
+    private String descripcionBreve;
+
+    @Column(name = &quot;descripcion_detallada&quot;, nullable = false, length = 2000)
+    private String descripcionDetallada;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;tipo_contenido&quot;, nullable = false, length = 20)
+    private TipoContenido tipoContenido;
+
+    @Column(name = &quot;area_tematica&quot;, nullable = false, length = 60)
+    private String areaTematica;
+
+    @Column(name = &quot;ano_ejecucion&quot;, nullable = false)
+    private Integer anoEjecucion;
+
+    @Column(name = &quot;estado_proyecto&quot;, nullable = false, length = 30)
+    private String estadoProyecto;
+
+    @Column(name = &quot;imagen_key&quot;, nullable = false, length = 60)
+    private String imagenKey;
+
+    /** Código impreso en el QR de la feria (solo ítems de tipo PROYECTO). */
+    @Column(name = &quot;codigo_qr&quot;, unique = true, length = 20)
+    private String codigoQr;
+
+<span class="fc" id="L59">    @ElementCollection(fetch = FetchType.EAGER)</span>
+    @CollectionTable(name = &quot;proyecto_perfil&quot;, joinColumns = @JoinColumn(name = &quot;id_proyecto&quot;))
+    @OrderColumn(name = &quot;orden&quot;)
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;perfil&quot;, nullable = false, length = 20)
+    private List&lt;PerfilUsuario&gt; perfilesAfines = new ArrayList&lt;&gt;();
+
+    public Long getIdProyecto() {
+<span class="fc" id="L67">        return idProyecto;</span>
+    }
+
+    public void setIdProyecto(Long idProyecto) {
+<span class="fc" id="L71">        this.idProyecto = idProyecto;</span>
+<span class="fc" id="L72">    }</span>
+
+    public String getTitulo() {
+<span class="fc" id="L75">        return titulo;</span>
+    }
+
+    public void setTitulo(String titulo) {
+<span class="fc" id="L79">        this.titulo = titulo;</span>
+<span class="fc" id="L80">    }</span>
+
+    public String getDescripcionBreve() {
+<span class="fc" id="L83">        return descripcionBreve;</span>
+    }
+
+    public void setDescripcionBreve(String descripcionBreve) {
+<span class="fc" id="L87">        this.descripcionBreve = descripcionBreve;</span>
+<span class="fc" id="L88">    }</span>
+
+    public String getDescripcionDetallada() {
+<span class="fc" id="L91">        return descripcionDetallada;</span>
+    }
+
+    public void setDescripcionDetallada(String descripcionDetallada) {
+<span class="fc" id="L95">        this.descripcionDetallada = descripcionDetallada;</span>
+<span class="fc" id="L96">    }</span>
+
+    public TipoContenido getTipoContenido() {
+<span class="fc" id="L99">        return tipoContenido;</span>
+    }
+
+    public void setTipoContenido(TipoContenido tipoContenido) {
+<span class="fc" id="L103">        this.tipoContenido = tipoContenido;</span>
+<span class="fc" id="L104">    }</span>
+
+    public String getAreaTematica() {
+<span class="fc" id="L107">        return areaTematica;</span>
+    }
+
+    public void setAreaTematica(String areaTematica) {
+<span class="fc" id="L111">        this.areaTematica = areaTematica;</span>
+<span class="fc" id="L112">    }</span>
+
+    public Integer getAnoEjecucion() {
+<span class="fc" id="L115">        return anoEjecucion;</span>
+    }
+
+    public void setAnoEjecucion(Integer anoEjecucion) {
+<span class="fc" id="L119">        this.anoEjecucion = anoEjecucion;</span>
+<span class="fc" id="L120">    }</span>
+
+    public String getEstadoProyecto() {
+<span class="fc" id="L123">        return estadoProyecto;</span>
+    }
+
+    public void setEstadoProyecto(String estadoProyecto) {
+<span class="fc" id="L127">        this.estadoProyecto = estadoProyecto;</span>
+<span class="fc" id="L128">    }</span>
+
+    public String getImagenKey() {
+<span class="fc" id="L131">        return imagenKey;</span>
+    }
+
+    public void setImagenKey(String imagenKey) {
+<span class="fc" id="L135">        this.imagenKey = imagenKey;</span>
+<span class="fc" id="L136">    }</span>
+
+    public String getCodigoQr() {
+<span class="fc" id="L139">        return codigoQr;</span>
+    }
+
+    public void setCodigoQr(String codigoQr) {
+<span class="fc" id="L143">        this.codigoQr = codigoQr;</span>
+<span class="fc" id="L144">    }</span>
+
+    public List&lt;PerfilUsuario&gt; getPerfilesAfines() {
+<span class="fc" id="L147">        return perfilesAfines;</span>
+    }
+
+    public void setPerfilesAfines(List&lt;PerfilUsuario&gt; perfilesAfines) {
+<span class="nc" id="L151">        this.perfilesAfines = perfilesAfines;</span>
+<span class="nc" id="L152">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

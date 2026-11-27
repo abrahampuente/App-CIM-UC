@@ -1,0 +1,109 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FeriaRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: FeriaRepository (cl.uc.cimuce.data.repository)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">FeriaRepository</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.repository
+&nbsp;
+&nbsp;import cl.uc.cimuce.data.local.dao.EscaneoDao
+&nbsp;import cl.uc.cimuce.data.local.entity.EscaneoEntity
+&nbsp;import cl.uc.cimuce.data.local.entity.EstadoSyncEscaneo
+&nbsp;import cl.uc.cimuce.data.model.Proyecto
+&nbsp;
+&nbsp;/** Modo Feria: cada QR escaneado queda registrado y su proyecto pasa a &quot;Mis guardados&quot;. */
+&nbsp;interface FeriaRepository {
+&nbsp;    /** Devuelve true si el escaneo agregó el proyecto a favoritos (false si ya estaba). */
+&nbsp;    suspend fun registrarEscaneo(proyecto: Proyecto): Boolean
+&nbsp;}
+&nbsp;
+&nbsp;class FeriaRepositoryImpl(
+&nbsp;    private val escaneoDao: EscaneoDao,
+&nbsp;    private val favoritos: FavoritoRepository,
+&nbsp;    /** Ejecuta el bloque en una transacción de Room (en tests, directamente). */
+&nbsp;    private val enTransaccion: suspend (suspend () -&gt; Boolean) -&gt; Boolean,
+&nbsp;    private val reloj: () -&gt; Long = System::currentTimeMillis
+&nbsp;) : FeriaRepository {
+&nbsp;
+&nbsp;    override suspend fun registrarEscaneo(proyecto: Proyecto): Boolean {
+&nbsp;        val codigo = requireNotNull(proyecto.codigoQr) { &quot;El proyecto ${proyecto.idProyecto} no tiene código QR&quot; }
+&nbsp;        return enTransaccion {
+&nbsp;            escaneoDao.insertar(
+&nbsp;                EscaneoEntity(
+&nbsp;                    codigoQr = codigo,
+&nbsp;                    idProyecto = proyecto.idProyecto,
+&nbsp;                    fechaEscaneo = reloj(),
+&nbsp;                    estadoSync = EstadoSyncEscaneo.PENDIENTE_CREAR
+&nbsp;                )
+&nbsp;            )
+&nbsp;            favoritos.agregarSiFalta(proyecto.idProyecto)
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

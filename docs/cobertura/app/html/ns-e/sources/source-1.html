@@ -1,0 +1,176 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > CalculadoraHumedadMadera</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.domain.clima</a>
+</div>
+
+<h1>Coverage Summary for Class: CalculadoraHumedadMadera (cl.uc.cimuce.domain.clima)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CalculadoraHumedadMadera</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (14/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (125/125)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.domain.clima
+&nbsp;
+&nbsp;/**
+&nbsp; * Contenido de humedad de equilibrio (CHE) de la madera según la ecuación de Hailwood–Horrobin
+&nbsp; * con los coeficientes de Simpson (1973), la misma del USDA Wood Handbook (cap. 4).
+&nbsp; * Kotlin puro (sin Android) para poder testearla en la JVM.
+&nbsp; */
+&nbsp;object CalculadoraHumedadMadera {
+&nbsp;
+&nbsp;    /**
+&nbsp;     * @param temperaturaC temperatura del aire en °C (se convierte a °F, como la fórmula original).
+&nbsp;     * @param humedadRelativa humedad relativa en % (0–100; fuera de rango se acota).
+&nbsp;     * @return CHE en % (masa de agua / masa de madera seca).
+&nbsp;     */
+&nbsp;    fun calcularCHE(temperaturaC: Double, humedadRelativa: Double): Double {
+<b class="fc">&nbsp;        val t = temperaturaC * 9.0 / 5.0 + 32.0</b>
+<b class="fc">&nbsp;        val h = humedadRelativa.coerceIn(0.0, 100.0) / 100.0</b>
+<b class="fc">&nbsp;        val w = 330.0 + 0.452 * t + 0.00415 * t * t</b>
+<b class="fc">&nbsp;        val k = 0.791 + 0.000463 * t - 0.000000844 * t * t</b>
+<b class="fc">&nbsp;        val k1 = 6.34 + 0.000775 * t - 0.0000935 * t * t</b>
+<b class="fc">&nbsp;        val k2 = 1.09 + 0.0284 * t - 0.0000904 * t * t</b>
+<b class="fc">&nbsp;        val kh = k * h</b>
+<b class="fc">&nbsp;        val termino1 = kh / (1 - kh)</b>
+<b class="fc">&nbsp;        val termino2 = (k1 * kh + 2 * k1 * k2 * kh * kh) / (1 + k1 * kh + k1 * k2 * kh * kh)</b>
+<b class="fc">&nbsp;        return 1800.0 / w * (termino1 + termino2)</b>
+&nbsp;    }
+&nbsp;
+<b class="fc">&nbsp;    fun clasificar(che: Double): ClasificacionCHE = when {</b>
+<b class="fc">&nbsp;        che &lt; LIMITE_OPTIMO -&gt; ClasificacionCHE.OPTIMO</b>
+<b class="fc">&nbsp;        che &lt;= LIMITE_MODERADO -&gt; ClasificacionCHE.MODERADO</b>
+<b class="fc">&nbsp;        else -&gt; ClasificacionCHE.ALTA</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    const val LIMITE_OPTIMO = 12.0
+&nbsp;    const val LIMITE_MODERADO = 16.0
+&nbsp;}
+&nbsp;
+&nbsp;/** Recomendación para trabajar con madera según el CHE. */
+&nbsp;enum class ClasificacionCHE(val texto: String) {
+&nbsp;    /** CHE &lt; 12 % */
+&nbsp;    OPTIMO(&quot;Óptimo para obra&quot;),
+&nbsp;
+&nbsp;    /** 12 % ≤ CHE ≤ 16 % */
+&nbsp;    MODERADO(&quot;Moderado · proteger el material&quot;),
+&nbsp;
+&nbsp;    /** CHE &gt; 16 % */
+&nbsp;    ALTA(&quot;Alta humedad · almacenar bajo techo&quot;)
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

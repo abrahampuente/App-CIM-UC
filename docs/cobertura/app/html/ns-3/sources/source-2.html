@@ -1,0 +1,171 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > EscaneoDao</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.local.dao</a>
+</div>
+
+<h1>Coverage Summary for Class: EscaneoDao (cl.uc.cimuce.data.local.dao)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">EscaneoDao</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">EscaneoDao$DefaultImpls</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.local.dao
+&nbsp;
+&nbsp;import androidx.room.Dao
+&nbsp;import androidx.room.Insert
+&nbsp;import androidx.room.Query
+&nbsp;import cl.uc.cimuce.data.local.entity.EscaneoEntity
+&nbsp;import cl.uc.cimuce.data.local.entity.EstadoSyncEscaneo
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;
+&nbsp;@Dao
+&nbsp;interface EscaneoDao {
+&nbsp;
+&nbsp;    @Query(&quot;SELECT * FROM escaneo ORDER BY fechaEscaneo DESC, localId DESC&quot;)
+&nbsp;    fun observarTodos(): Flow&lt;List&lt;EscaneoEntity&gt;&gt;
+&nbsp;
+&nbsp;    @Query(&quot;SELECT * FROM escaneo WHERE estadoSync = &#39;PENDIENTE_CREAR&#39; ORDER BY localId&quot;)
+&nbsp;    suspend fun pendientes(): List&lt;EscaneoEntity&gt;
+&nbsp;
+&nbsp;    @Query(&quot;SELECT * FROM escaneo&quot;)
+&nbsp;    suspend fun todos(): List&lt;EscaneoEntity&gt;
+&nbsp;
+&nbsp;    @Insert
+&nbsp;    suspend fun insertar(escaneo: EscaneoEntity): Long
+&nbsp;
+&nbsp;    @Query(&quot;DELETE FROM escaneo WHERE localId = :localId&quot;)
+&nbsp;    suspend fun eliminar(localId: Long)
+&nbsp;
+&nbsp;    @Query(&quot;UPDATE escaneo SET remoteId = :remoteId, estadoSync = :estado WHERE localId = :localId&quot;)
+<b class="fc">&nbsp;    suspend fun marcarSincronizado(localId: Long, remoteId: Long, estado: EstadoSyncEscaneo = EstadoSyncEscaneo.SINCRONIZADO)</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

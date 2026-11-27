@@ -1,0 +1,173 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > OpenMeteoApi</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.remote.externo</a>
+</div>
+
+<h1>Coverage Summary for Class: OpenMeteoApi (cl.uc.cimuce.data.remote.externo)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">OpenMeteoApi</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">OpenMeteoApi$Companion</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">OpenMeteoApi$DefaultImpls</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.remote.externo
+&nbsp;
+&nbsp;import retrofit2.http.GET
+&nbsp;import retrofit2.http.Query
+&nbsp;
+&nbsp;/**
+&nbsp; * API externa Open-Meteo (https://open-meteo.com, sin API key). Totalmente independiente de los
+&nbsp; * microservicios propios: su propio Retrofit, OkHttp, Json y caché (ver ClienteOpenMeteo y CacheClima).
+&nbsp; */
+&nbsp;interface OpenMeteoApi {
+&nbsp;
+&nbsp;    @GET(&quot;v1/forecast&quot;)
+&nbsp;    suspend fun pronostico(
+&nbsp;        @Query(&quot;latitude&quot;) latitud: Double,
+&nbsp;        @Query(&quot;longitude&quot;) longitud: Double,
+<b class="fc">&nbsp;        @Query(&quot;current&quot;) actual: String = VARIABLES_ACTUALES,</b>
+<b class="fc">&nbsp;        @Query(&quot;hourly&quot;) horario: String = VARIABLES_HORARIAS,</b>
+<b class="fc">&nbsp;        @Query(&quot;forecast_hours&quot;) horas: Int = HORAS_PRONOSTICO,</b>
+<b class="fc">&nbsp;        @Query(&quot;timezone&quot;) zonaHoraria: String = ZONA_HORARIA</b>
+&nbsp;    ): PronosticoDto
+&nbsp;
+&nbsp;    companion object {
+&nbsp;        const val VARIABLES_ACTUALES = &quot;temperature_2m,relative_humidity_2m,weather_code&quot;
+&nbsp;        const val VARIABLES_HORARIAS = &quot;relative_humidity_2m,temperature_2m&quot;
+&nbsp;        const val HORAS_PRONOSTICO = 12
+&nbsp;        const val ZONA_HORARIA = &quot;America/Santiago&quot;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

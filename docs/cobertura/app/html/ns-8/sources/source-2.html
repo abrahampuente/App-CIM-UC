@@ -1,0 +1,204 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > CatalogoApi</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.remote</a>
+</div>
+
+<h1>Coverage Summary for Class: CatalogoApi (cl.uc.cimuce.data.remote)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CatalogoApi</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">CatalogoApi$DefaultImpls</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.remote
+&nbsp;
+&nbsp;import cl.uc.cimuce.data.remote.dto.IntegranteDto
+&nbsp;import cl.uc.cimuce.data.remote.dto.NovedadDto
+&nbsp;import cl.uc.cimuce.data.remote.dto.ProyectoDto
+&nbsp;import cl.uc.cimuce.data.remote.dto.ProyectoRequestDto
+&nbsp;import cl.uc.cimuce.data.remote.dto.RelacionDto
+&nbsp;import retrofit2.Response
+&nbsp;import retrofit2.http.Body
+&nbsp;import retrofit2.http.DELETE
+&nbsp;import retrofit2.http.GET
+&nbsp;import retrofit2.http.POST
+&nbsp;import retrofit2.http.PUT
+&nbsp;import retrofit2.http.Path
+&nbsp;import retrofit2.http.Query
+&nbsp;
+&nbsp;/** ms-catalogo (puerto 8081), base /api/v1. */
+&nbsp;interface CatalogoApi {
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/proyectos&quot;)
+&nbsp;    suspend fun proyectos(
+<b class="fc">&nbsp;        @Query(&quot;tipo&quot;) tipo: String? = null,</b>
+<b class="fc">&nbsp;        @Query(&quot;area&quot;) area: String? = null,</b>
+<b class="fc">&nbsp;        @Query(&quot;q&quot;) q: String? = null</b>
+&nbsp;    ): List&lt;ProyectoDto&gt;
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/proyectos/{id}&quot;)
+&nbsp;    suspend fun proyecto(@Path(&quot;id&quot;) id: Long): ProyectoDto
+&nbsp;
+&nbsp;    @POST(&quot;api/v1/proyectos&quot;)
+&nbsp;    suspend fun crearProyecto(@Body cuerpo: ProyectoRequestDto): ProyectoDto
+&nbsp;
+&nbsp;    @PUT(&quot;api/v1/proyectos/{id}&quot;)
+&nbsp;    suspend fun actualizarProyecto(@Path(&quot;id&quot;) id: Long, @Body cuerpo: ProyectoRequestDto): ProyectoDto
+&nbsp;
+&nbsp;    @DELETE(&quot;api/v1/proyectos/{id}&quot;)
+&nbsp;    suspend fun eliminarProyecto(@Path(&quot;id&quot;) id: Long): Response&lt;Unit&gt;
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/proyectos/{id}/integrantes&quot;)
+&nbsp;    suspend fun integrantesDeProyecto(@Path(&quot;id&quot;) id: Long): List&lt;IntegranteDto&gt;
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/proyectos/recomendados&quot;)
+&nbsp;    suspend fun recomendados(@Query(&quot;perfil&quot;) perfil: String): List&lt;ProyectoDto&gt;
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/proyectos/qr/{codigoQr}&quot;)
+&nbsp;    suspend fun proyectoPorQr(@Path(&quot;codigoQr&quot;) codigoQr: String): ProyectoDto
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/integrantes&quot;)
+&nbsp;    suspend fun integrantes(): List&lt;IntegranteDto&gt;
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/integrantes/{id}&quot;)
+&nbsp;    suspend fun integrante(@Path(&quot;id&quot;) id: Long): IntegranteDto
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/integrantes/{id}/proyectos&quot;)
+&nbsp;    suspend fun proyectosDeIntegrante(@Path(&quot;id&quot;) id: Long): List&lt;ProyectoDto&gt;
+&nbsp;
+&nbsp;    /** Todas las relaciones proyecto-integrante con su orden: el refresco completo son 4 GET (no N+1). */
+&nbsp;    @GET(&quot;api/v1/proyectos-integrantes&quot;)
+&nbsp;    suspend fun relaciones(): List&lt;RelacionDto&gt;
+&nbsp;
+&nbsp;    @GET(&quot;api/v1/novedades&quot;)
+&nbsp;    suspend fun novedades(): List&lt;NovedadDto&gt;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

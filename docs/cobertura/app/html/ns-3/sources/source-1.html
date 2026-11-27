@@ -1,0 +1,293 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > CatalogoDao</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.local.dao</a>
+</div>
+
+<h1>Coverage Summary for Class: CatalogoDao (cl.uc.cimuce.data.local.dao)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CatalogoDao</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (214/214)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">CatalogoDao$DefaultImpls</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/7)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">CatalogoDao$reemplazarCatalogo$1</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (1/2)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    88.9%
+  </span>
+  <span class="absValue">
+    (8/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    96.8%
+  </span>
+  <span class="absValue">
+    (214/221)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.local.dao
+&nbsp;
+&nbsp;import androidx.room.Upsert
+&nbsp;import androidx.room.Dao
+&nbsp;import androidx.room.Insert
+&nbsp;import androidx.room.OnConflictStrategy
+&nbsp;import androidx.room.Query
+&nbsp;import androidx.room.Transaction
+&nbsp;import cl.uc.cimuce.data.local.entity.ConteoPorTipo
+&nbsp;import cl.uc.cimuce.data.local.entity.IntegranteConProyectos
+&nbsp;import cl.uc.cimuce.data.local.entity.IntegranteEntity
+&nbsp;import cl.uc.cimuce.data.local.entity.NovedadEntity
+&nbsp;import cl.uc.cimuce.data.local.entity.ProyectoEntity
+&nbsp;import cl.uc.cimuce.data.local.entity.ProyectoIntegranteEntity
+&nbsp;import cl.uc.cimuce.data.model.TipoContenido
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;
+&nbsp;@Dao
+&nbsp;interface CatalogoDao {
+&nbsp;
+&nbsp;    @Query(&quot;SELECT * FROM proyecto ORDER BY idProyecto&quot;)
+&nbsp;    fun observarTodos(): Flow&lt;List&lt;ProyectoEntity&gt;&gt;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Filtro combinado (Req F1). tipo y área nulos no filtran; texto ya viene normalizado
+&nbsp;     * (minúsculas, sin tildes). instr() evita que % o _ del usuario actúen como comodines.
+&nbsp;     */
+&nbsp;    @Query(
+&nbsp;        &quot;&quot;&quot;
+&nbsp;        SELECT * FROM proyecto
+&nbsp;        WHERE (:tipo IS NULL OR tipoContenido = :tipo)
+&nbsp;          AND (:area IS NULL OR areaTematica = :area)
+&nbsp;          AND (:texto = &#39;&#39; OR instr(textoBusqueda, :texto) &gt; 0)
+&nbsp;        ORDER BY idProyecto
+&nbsp;        &quot;&quot;&quot;
+&nbsp;    )
+&nbsp;    fun observarFiltrados(tipo: TipoContenido?, area: String?, texto: String): Flow&lt;List&lt;ProyectoEntity&gt;&gt;
+&nbsp;
+&nbsp;    @Query(&quot;SELECT * FROM proyecto WHERE idProyecto = :id&quot;)
+&nbsp;    fun observarPorId(id: Int): Flow&lt;ProyectoEntity?&gt;
+&nbsp;
+&nbsp;    @Query(&quot;SELECT tipoContenido, COUNT(*) AS cantidad FROM proyecto GROUP BY tipoContenido&quot;)
+&nbsp;    fun observarConteoPorTipo(): Flow&lt;List&lt;ConteoPorTipo&gt;&gt;
+&nbsp;
+&nbsp;    /** Más recientes por año; a igual año, por id (mismo orden que el repositorio en memoria original). */
+&nbsp;    @Query(&quot;SELECT * FROM proyecto WHERE tipoContenido = :tipo ORDER BY anoEjecucion DESC, idProyecto ASC LIMIT :limite&quot;)
+&nbsp;    fun observarRecientes(tipo: TipoContenido, limite: Int): Flow&lt;List&lt;ProyectoEntity&gt;&gt;
+&nbsp;
+&nbsp;    /** perfilesAfines se guarda como &quot;EMPRESA,ACADEMIA&quot;: se busca el perfil entre comas. */
+&nbsp;    @Query(&quot;SELECT * FROM proyecto WHERE instr(&#39;,&#39; || perfilesAfines || &#39;,&#39;, &#39;,&#39; || :perfil || &#39;,&#39;) &gt; 0 ORDER BY idProyecto&quot;)
+&nbsp;    fun observarRecomendados(perfil: String): Flow&lt;List&lt;ProyectoEntity&gt;&gt;
+&nbsp;
+&nbsp;    @Query(
+&nbsp;        &quot;&quot;&quot;
+&nbsp;        SELECT i.* FROM integrante i
+&nbsp;        INNER JOIN proyecto_integrante pi ON pi.idIntegrante = i.idIntegrante
+&nbsp;        WHERE pi.idProyecto = :idProyecto
+&nbsp;        ORDER BY pi.orden
+&nbsp;        &quot;&quot;&quot;
+&nbsp;    )
+&nbsp;    fun observarIntegrantesDe(idProyecto: Int): Flow&lt;List&lt;IntegranteEntity&gt;&gt;
+&nbsp;
+&nbsp;    @Transaction
+&nbsp;    @Query(&quot;SELECT * FROM integrante WHERE idIntegrante = :idIntegrante&quot;)
+&nbsp;    fun observarIntegranteConProyectos(idIntegrante: Int): Flow&lt;IntegranteConProyectos?&gt;
+&nbsp;
+&nbsp;    @Query(&quot;SELECT * FROM novedad ORDER BY idNovedad&quot;)
+&nbsp;    fun observarNovedades(): Flow&lt;List&lt;NovedadEntity&gt;&gt;
+&nbsp;
+&nbsp;    @Query(&quot;SELECT * FROM proyecto WHERE codigoQr = :codigoQr COLLATE NOCASE LIMIT 1&quot;)
+&nbsp;    suspend fun obtenerPorCodigoQr(codigoQr: String): ProyectoEntity?
+&nbsp;
+&nbsp;    /** Upsert (no REPLACE): reemplazar borraría en cascada las relaciones del proyecto. */
+&nbsp;    @Upsert
+&nbsp;    suspend fun guardarProyecto(proyecto: ProyectoEntity)
+&nbsp;
+&nbsp;    @Query(&quot;SELECT COUNT(*) FROM proyecto&quot;)
+&nbsp;    suspend fun contarProyectos(): Int
+&nbsp;
+&nbsp;    @Query(&quot;DELETE FROM proyecto_integrante&quot;)
+&nbsp;    suspend fun borrarRelaciones()
+&nbsp;
+&nbsp;    @Query(&quot;DELETE FROM proyecto&quot;)
+&nbsp;    suspend fun borrarProyectos()
+&nbsp;
+&nbsp;    @Query(&quot;DELETE FROM integrante&quot;)
+&nbsp;    suspend fun borrarIntegrantes()
+&nbsp;
+&nbsp;    @Query(&quot;DELETE FROM novedad&quot;)
+&nbsp;    suspend fun borrarNovedades()
+&nbsp;
+&nbsp;    @Insert(onConflict = OnConflictStrategy.REPLACE)
+&nbsp;    suspend fun insertarProyectos(proyectos: List&lt;ProyectoEntity&gt;)
+&nbsp;
+&nbsp;    @Insert(onConflict = OnConflictStrategy.REPLACE)
+&nbsp;    suspend fun insertarIntegrantes(integrantes: List&lt;IntegranteEntity&gt;)
+&nbsp;
+&nbsp;    @Insert(onConflict = OnConflictStrategy.REPLACE)
+&nbsp;    suspend fun insertarRelaciones(relaciones: List&lt;ProyectoIntegranteEntity&gt;)
+&nbsp;
+&nbsp;    @Insert(onConflict = OnConflictStrategy.REPLACE)
+&nbsp;    suspend fun insertarNovedades(novedades: List&lt;NovedadEntity&gt;)
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Reemplaza todo el catálogo en una sola transacción: lo que el servidor eliminó desaparece
+&nbsp;     * y la UI (que observa Flows) recibe un único cambio consistente.
+&nbsp;     */
+<b class="nc">&nbsp;    @Transaction</b>
+&nbsp;    suspend fun reemplazarCatalogo(
+&nbsp;        proyectos: List&lt;ProyectoEntity&gt;,
+&nbsp;        integrantes: List&lt;IntegranteEntity&gt;,
+&nbsp;        relaciones: List&lt;ProyectoIntegranteEntity&gt;,
+&nbsp;        novedades: List&lt;NovedadEntity&gt;
+&nbsp;    ) {
+<b class="fc">&nbsp;        borrarRelaciones()</b>
+<b class="fc">&nbsp;        borrarProyectos()</b>
+<b class="fc">&nbsp;        borrarIntegrantes()</b>
+<b class="fc">&nbsp;        borrarNovedades()</b>
+<b class="fc">&nbsp;        insertarProyectos(proyectos)</b>
+<b class="fc">&nbsp;        insertarIntegrantes(integrantes)</b>
+<b class="fc">&nbsp;        insertarRelaciones(relaciones)</b>
+<b class="fc">&nbsp;        insertarNovedades(novedades)</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VinculacionMapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-vinculacion</a> &gt; <a href="index.source.html" class="el_package">cl.uc.cimuce.vinculacion.mapper</a> &gt; <span class="el_source">VinculacionMapper.java</span></div><h1>VinculacionMapper.java</h1><pre class="source lang-java linenums">package cl.uc.cimuce.vinculacion.mapper;
+
+import cl.uc.cimuce.vinculacion.dto.EscaneoResponse;
+import cl.uc.cimuce.vinculacion.dto.FavoritoResponse;
+import cl.uc.cimuce.vinculacion.dto.SolicitudRequest;
+import cl.uc.cimuce.vinculacion.dto.SolicitudResponse;
+import cl.uc.cimuce.vinculacion.entity.Escaneo;
+import cl.uc.cimuce.vinculacion.entity.Favorito;
+import cl.uc.cimuce.vinculacion.entity.PerfilUsuario;
+import cl.uc.cimuce.vinculacion.entity.Solicitud;
+
+/** Mapper manual entidad &lt;-&gt; DTO. */
+public final class VinculacionMapper {
+
+    private VinculacionMapper() {
+    }
+
+    /** Copia los datos editables (no toca estado, dispositivoId ni fechas). */
+    public static void copiarDatos(SolicitudRequest r, Solicitud s) {
+<span class="fc" id="L20">        s.setNombre(r.nombre().trim());</span>
+<span class="fc" id="L21">        s.setOrganizacion(r.organizacion().trim());</span>
+<span class="fc" id="L22">        s.setEmail(r.email().trim().toLowerCase());</span>
+<span class="fc" id="L23">        s.setPerfil(PerfilUsuario.valueOf(r.perfil()));</span>
+<span class="fc" id="L24">        s.setMensaje(r.mensaje().trim());</span>
+<span class="fc" id="L25">        s.setIdProyecto(r.idProyecto());</span>
+<span class="fc" id="L26">    }</span>
+
+    public static SolicitudResponse toResponse(Solicitud s) {
+<span class="fc" id="L29">        return new SolicitudResponse(s.getIdSolicitud(), s.getNombre(), s.getOrganizacion(), s.getEmail(),</span>
+<span class="fc" id="L30">                s.getPerfil(), s.getMensaje(), s.getIdProyecto(), s.getEstado(), s.getDispositivoId(),</span>
+<span class="fc" id="L31">                s.getFechaCreacion(), s.getFechaActualizacion());</span>
+    }
+
+    public static FavoritoResponse toResponse(Favorito f) {
+<span class="fc" id="L35">        return new FavoritoResponse(f.getIdFavorito(), f.getDispositivoId(), f.getIdProyecto(), f.getFechaCreacion());</span>
+    }
+
+    public static EscaneoResponse toResponse(Escaneo e, Boolean favoritoCreado) {
+<span class="fc" id="L39">        return new EscaneoResponse(e.getIdEscaneo(), e.getDispositivoId(), e.getCodigoQr(), e.getIdProyecto(),</span>
+<span class="fc" id="L40">                e.getTituloProyecto(), e.getFechaEscaneo(), favoritoCreado);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SeedDataLoader.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-catalogo</a> &gt; <a href="index.source.html" class="el_package">cl.uc.cimuce.catalogo.config</a> &gt; <span class="el_source">SeedDataLoader.java</span></div><h1>SeedDataLoader.java</h1><pre class="source lang-java linenums">package cl.uc.cimuce.catalogo.config;
+
+import cl.uc.cimuce.catalogo.entity.Catalogos;
+import cl.uc.cimuce.catalogo.entity.Integrante;
+import cl.uc.cimuce.catalogo.entity.Novedad;
+import cl.uc.cimuce.catalogo.entity.PerfilUsuario;
+import cl.uc.cimuce.catalogo.entity.Proyecto;
+import cl.uc.cimuce.catalogo.entity.ProyectoIntegrante;
+import cl.uc.cimuce.catalogo.entity.TipoContenido;
+import cl.uc.cimuce.catalogo.repository.IntegranteRepository;
+import cl.uc.cimuce.catalogo.repository.NovedadRepository;
+import cl.uc.cimuce.catalogo.repository.ProyectoIntegranteRepository;
+import cl.uc.cimuce.catalogo.repository.ProyectoRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Carga los datos sintéticos (26 ítems, 8 integrantes, relaciones y 4 novedades) cuando la base está vacía.
+ * El JSON se generó desde el ProyectoRepository en memoria de la app para conservar exactamente los textos.
+ */
+@Component
+@ConditionalOnProperty(name = &quot;catalogo.seed.enabled&quot;, havingValue = &quot;true&quot;, matchIfMissing = true)
+public class SeedDataLoader implements CommandLineRunner {
+
+<span class="fc" id="L37">    private static final Logger log = LoggerFactory.getLogger(SeedDataLoader.class);</span>
+    private static final String RUTA_SEED = &quot;seed/catalogo-seed.json&quot;;
+
+    private final ProyectoRepository proyectoRepository;
+    private final IntegranteRepository integranteRepository;
+    private final ProyectoIntegranteRepository relacionRepository;
+    private final NovedadRepository novedadRepository;
+    private final ObjectMapper objectMapper;
+
+    public SeedDataLoader(ProyectoRepository proyectoRepository, IntegranteRepository integranteRepository,
+                          ProyectoIntegranteRepository relacionRepository, NovedadRepository novedadRepository,
+<span class="fc" id="L48">                          ObjectMapper objectMapper) {</span>
+<span class="fc" id="L49">        this.proyectoRepository = proyectoRepository;</span>
+<span class="fc" id="L50">        this.integranteRepository = integranteRepository;</span>
+<span class="fc" id="L51">        this.relacionRepository = relacionRepository;</span>
+<span class="fc" id="L52">        this.novedadRepository = novedadRepository;</span>
+<span class="fc" id="L53">        this.objectMapper = objectMapper;</span>
+<span class="fc" id="L54">    }</span>
+
+    @Override
+    @Transactional
+    public void run(String... args) throws IOException {
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        if (proyectoRepository.count() &gt; 0) {</span>
+<span class="nc" id="L60">            log.info(&quot;Seed omitido: la base de catálogo ya tiene datos&quot;);</span>
+<span class="nc" id="L61">            return;</span>
+        }
+        Seed seed;
+<span class="fc" id="L64">        try (InputStream in = new ClassPathResource(RUTA_SEED).getInputStream()) {</span>
+<span class="fc" id="L65">            seed = objectMapper.readValue(in, Seed.class);</span>
+        }
+
+<span class="fc" id="L68">        Map&lt;Long, Proyecto&gt; proyectos = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (SeedProyecto s : seed.proyectos()) {</span>
+<span class="fc" id="L70">            Proyecto p = new Proyecto();</span>
+<span class="fc" id="L71">            p.setTitulo(s.titulo());</span>
+<span class="fc" id="L72">            p.setDescripcionBreve(s.descripcionBreve());</span>
+<span class="fc" id="L73">            p.setDescripcionDetallada(s.descripcionDetallada());</span>
+<span class="fc" id="L74">            p.setTipoContenido(s.tipoContenido());</span>
+<span class="fc" id="L75">            p.setAreaTematica(s.areaTematica());</span>
+<span class="fc" id="L76">            p.setAnoEjecucion(s.anoEjecucion());</span>
+<span class="fc" id="L77">            p.setEstadoProyecto(s.estadoProyecto());</span>
+<span class="fc" id="L78">            p.setImagenKey(s.imagenKey());</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            if (s.tipoContenido() == TipoContenido.PROYECTO) {</span>
+<span class="fc" id="L80">                p.setCodigoQr(String.format(Catalogos.FORMATO_CODIGO_QR, s.idProyecto()));</span>
+            }
+<span class="fc" id="L82">            p.getPerfilesAfines().addAll(s.perfilesAfines());</span>
+<span class="fc" id="L83">            Proyecto guardado = proyectoRepository.save(p);</span>
+<span class="fc" id="L84">            avisarSiCambiaId(&quot;proyecto&quot;, s.idProyecto(), guardado.getIdProyecto());</span>
+<span class="fc" id="L85">            proyectos.put(s.idProyecto(), guardado);</span>
+<span class="fc" id="L86">        }</span>
+
+<span class="fc" id="L88">        Map&lt;Long, Integrante&gt; integrantes = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (SeedIntegrante s : seed.integrantes()) {</span>
+<span class="fc" id="L90">            Integrante i = new Integrante();</span>
+<span class="fc" id="L91">            i.setNombreCompleto(s.nombreCompleto());</span>
+<span class="fc" id="L92">            i.setNombreCorto(s.nombreCorto());</span>
+<span class="fc" id="L93">            i.setRolCargo(s.rolCargo());</span>
+<span class="fc" id="L94">            i.setOrganizacionAsociada(s.organizacionAsociada());</span>
+<span class="fc" id="L95">            Integrante guardado = integranteRepository.save(i);</span>
+<span class="fc" id="L96">            avisarSiCambiaId(&quot;integrante&quot;, s.idIntegrante(), guardado.getIdIntegrante());</span>
+<span class="fc" id="L97">            integrantes.put(s.idIntegrante(), guardado);</span>
+<span class="fc" id="L98">        }</span>
+
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (SeedRelacion r : seed.relaciones()) {</span>
+<span class="fc" id="L101">            relacionRepository.save(new ProyectoIntegrante(proyectos.get(r.idProyecto()), integrantes.get(r.idIntegrante())));</span>
+<span class="fc" id="L102">        }</span>
+
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (SeedNovedad s : seed.novedades()) {</span>
+<span class="fc" id="L105">            Novedad n = new Novedad();</span>
+<span class="fc" id="L106">            n.setTitulo(s.titulo());</span>
+<span class="fc" id="L107">            n.setResumen(s.resumen());</span>
+<span class="fc" id="L108">            n.setFecha(s.fecha());</span>
+<span class="fc" id="L109">            n.setImagenKey(s.imagenKey());</span>
+<span class="fc" id="L110">            novedadRepository.save(n);</span>
+<span class="fc" id="L111">        }</span>
+<span class="fc" id="L112">        log.info(&quot;Seed cargado: {} ítems, {} integrantes, {} relaciones, {} novedades&quot;,</span>
+<span class="fc" id="L113">                seed.proyectos().size(), seed.integrantes().size(), seed.relaciones().size(), seed.novedades().size());</span>
+<span class="fc" id="L114">    }</span>
+
+    private static void avisarSiCambiaId(String entidad, Long esperado, Long real) {
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        if (!esperado.equals(real)) {</span>
+<span class="nc" id="L118">            log.warn(&quot;El {} del seed con id {} quedó con id {}; la app usa los ids del seed&quot;, entidad, esperado, real);</span>
+        }
+<span class="fc" id="L120">    }</span>
+
+<span class="fc" id="L122">    record Seed(List&lt;SeedProyecto&gt; proyectos, List&lt;SeedIntegrante&gt; integrantes,</span>
+                List&lt;SeedRelacion&gt; relaciones, List&lt;SeedNovedad&gt; novedades) {
+    }
+
+<span class="fc" id="L126">    record SeedProyecto(Long idProyecto, String titulo, String descripcionBreve, String descripcionDetallada,</span>
+                        TipoContenido tipoContenido, String areaTematica, Integer anoEjecucion, String estadoProyecto,
+                        String imagenKey, List&lt;PerfilUsuario&gt; perfilesAfines) {
+    }
+
+<span class="fc" id="L131">    record SeedIntegrante(Long idIntegrante, String nombreCompleto, String nombreCorto, String rolCargo,</span>
+                          String organizacionAsociada) {
+    }
+
+<span class="fc" id="L135">    record SeedRelacion(Long idRelacion, Long idProyecto, Long idIntegrante) {</span>
+    }
+
+<span class="fc" id="L138">    record SeedNovedad(Long idNovedad, String titulo, String resumen, String fecha, String imagenKey) {</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

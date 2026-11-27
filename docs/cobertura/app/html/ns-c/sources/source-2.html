@@ -1,0 +1,301 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ResultadoEnvio</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.sync</a>
+</div>
+
+<h1>Coverage Summary for Class: ResultadoEnvio (cl.uc.cimuce.data.sync)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+  <tr>
+    <td class="name">ResultadoEnvio$Conflicto</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">ResultadoEnvio$Enviada</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">ResultadoEnvio$Fallida</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">ResultadoEnvio$Pendiente</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">ResultadoEnvio$Rechazada</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (17/17)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (45/45)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.sync
+&nbsp;
+&nbsp;import cl.uc.cimuce.data.model.DatosSolicitud
+&nbsp;import cl.uc.cimuce.data.model.Solicitud
+&nbsp;import cl.uc.cimuce.data.remote.ApiError
+&nbsp;import cl.uc.cimuce.data.remote.Resultado
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;import kotlinx.coroutines.flow.SharedFlow
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;
+&nbsp;/** Resultado de crear o editar una solicitud, para que el formulario sepa qué mostrar. */
+&nbsp;sealed interface ResultadoEnvio {
+&nbsp;    /** Llegó al servidor. */
+<b class="fc">&nbsp;    data class Enviada(val localId: Long) : ResultadoEnvio</b>
+&nbsp;
+&nbsp;    /** Quedó guardada en el teléfono; se enviará al recuperar conexión. */
+<b class="fc">&nbsp;    data class Pendiente(val localId: Long) : ResultadoEnvio</b>
+&nbsp;
+&nbsp;    /** El servidor la rechazó (400 o proyecto inexistente): hay que corregir los campos. */
+<b class="fc">&nbsp;    data class Rechazada(val localId: Long, val mensaje: String, val campos: Map&lt;String, String&gt;) : ResultadoEnvio</b>
+&nbsp;
+&nbsp;    /** 409: la solicitud ya estaba RESPONDIDA; se restauraron los datos del servidor. */
+<b class="fc">&nbsp;    data class Conflicto(val mensaje: String) : ResultadoEnvio</b>
+&nbsp;
+<b class="fc">&nbsp;    data class Fallida(val mensaje: String) : ResultadoEnvio</b>
+&nbsp;}
+&nbsp;
+&nbsp;data class EstadoVinculacion(val sincronizando: Boolean = false, val ultimoError: ApiError? = null)
+&nbsp;
+&nbsp;/**
+&nbsp; * Solicitudes, favoritos y escaneos con ms-vinculacion (offline-first):
+&nbsp; * toda escritura va primero a Room con su estadoSync; luego se empujan los pendientes
+&nbsp; * (solicitudes → favoritos → escaneos) y se trae lo del servidor por dispositivoId.
+&nbsp; */
+&nbsp;interface VinculacionRepository {
+&nbsp;    val solicitudes: Flow&lt;List&lt;Solicitud&gt;&gt;
+&nbsp;    fun observarSolicitud(localId: Long): Flow&lt;Solicitud?&gt;
+&nbsp;    val estado: StateFlow&lt;EstadoVinculacion&gt;
+&nbsp;
+&nbsp;    /** Mensajes para la UI (p. ej. una edición revertida por 409). */
+&nbsp;    val avisos: SharedFlow&lt;String&gt;
+&nbsp;
+&nbsp;    suspend fun crearSolicitud(datos: DatosSolicitud): ResultadoEnvio
+&nbsp;    suspend fun actualizarSolicitud(localId: Long, datos: DatosSolicitud): ResultadoEnvio
+&nbsp;    suspend fun eliminarSolicitud(localId: Long)
+&nbsp;
+&nbsp;    /** Push de pendientes + pull y reconciliación. Error = algo quedó pendiente (sin conexión o servidor). */
+&nbsp;    suspend fun sincronizar(): Resultado&lt;Unit&gt;
+&nbsp;
+&nbsp;    /** Lanza [sincronizar] sin esperar (después de marcar un favorito o escanear un QR). */
+&nbsp;    fun sincronizarEnSegundoPlano()
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

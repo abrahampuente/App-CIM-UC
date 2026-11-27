@@ -1,0 +1,363 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ExplorarViewModel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.ui.screens.explorar</a>
+</div>
+
+<h1>Coverage Summary for Class: ExplorarViewModel (cl.uc.cimuce.ui.screens.explorar)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ExplorarViewModel</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (12/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (33/33)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (233/233)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">ExplorarViewModel$Companion</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">ExplorarViewModel$filtrados$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (11/11)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">ExplorarViewModel$refrescar$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (33/33)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">ExplorarViewModel$resultados$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    87.5%
+  </span>
+  <span class="absValue">
+    (7/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (31/31)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">ExplorarViewModel$special$$inlined$flatMapLatest$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    90%
+  </span>
+  <span class="absValue">
+    (9/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95%
+  </span>
+  <span class="absValue">
+    (19/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (41/41)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (308/308)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.ui.screens.explorar
+&nbsp;
+&nbsp;import androidx.lifecycle.SavedStateHandle
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import cl.uc.cimuce.data.model.Proyecto
+&nbsp;import cl.uc.cimuce.data.model.TipoContenido
+&nbsp;import cl.uc.cimuce.data.repository.CatalogoRepository
+&nbsp;import cl.uc.cimuce.data.repository.EstadoCatalogo
+&nbsp;import cl.uc.cimuce.ui.UiState
+&nbsp;import cl.uc.cimuce.ui.navigation.Rutas
+&nbsp;import kotlinx.coroutines.ExperimentalCoroutinesApi
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.flow.SharingStarted
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;import kotlinx.coroutines.flow.asStateFlow
+&nbsp;import kotlinx.coroutines.flow.combine
+&nbsp;import kotlinx.coroutines.flow.flatMapLatest
+&nbsp;import kotlinx.coroutines.flow.stateIn
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;
+&nbsp;/**
+&nbsp; * Filtros de Explorar (Req F1). tipo y q llegan como argumentos de navegación en el
+&nbsp; * SavedStateHandle; los cambios se guardan de vuelta ahí para sobrevivir a la recreación.
+&nbsp; * El filtrado lo hace Room (tipo + área + texto normalizado).
+&nbsp; */
+&nbsp;@OptIn(ExperimentalCoroutinesApi::class)
+&nbsp;class ExplorarViewModel(
+<b class="fc">&nbsp;    private val savedStateHandle: SavedStateHandle,</b>
+<b class="fc">&nbsp;    private val catalogo: CatalogoRepository</b>
+<b class="fc">&nbsp;) : ViewModel() {</b>
+&nbsp;
+<b class="fc">&nbsp;    private val _tipo = MutableStateFlow(</b>
+<b class="fc">&nbsp;        savedStateHandle.get&lt;String&gt;(Rutas.ARG_TIPO)</b>
+<b class="fc">&nbsp;            ?.let { nombre -&gt; TipoContenido.entries.find { it.name == nombre } }</b>
+&nbsp;    )
+<b class="fc">&nbsp;    val tipo: StateFlow&lt;TipoContenido?&gt; = _tipo.asStateFlow()</b>
+&nbsp;
+<b class="fc">&nbsp;    private val _area = MutableStateFlow(savedStateHandle.get&lt;String&gt;(CLAVE_AREA))</b>
+<b class="fc">&nbsp;    val area: StateFlow&lt;String?&gt; = _area.asStateFlow()</b>
+&nbsp;
+<b class="fc">&nbsp;    private val _texto = MutableStateFlow(savedStateHandle.get&lt;String&gt;(Rutas.ARG_Q).orEmpty())</b>
+<b class="fc">&nbsp;    val texto: StateFlow&lt;String&gt; = _texto.asStateFlow()</b>
+&nbsp;
+<b class="fc">&nbsp;    val estadoCatalogo: StateFlow&lt;EstadoCatalogo&gt; = catalogo.estado</b>
+&nbsp;
+<b class="fc">&nbsp;    private val filtrados = combine(_tipo, _area, _texto) { tipo, area, texto -&gt; Triple(tipo, area, texto) }</b>
+<b class="fc">&nbsp;        .flatMapLatest { (tipo, area, texto) -&gt; catalogo.observarFiltrados(tipo, area, texto) }</b>
+&nbsp;
+<b class="fc">&nbsp;    val resultados: StateFlow&lt;UiState&lt;List&lt;Proyecto&gt;&gt;&gt; = combine(</b>
+<b class="fc">&nbsp;        filtrados,</b>
+<b class="fc">&nbsp;        catalogo.observarConteos(),</b>
+<b class="fc">&nbsp;        catalogo.estado</b>
+&nbsp;    ) { lista, conteos, estado -&gt;
+<b class="fc">&nbsp;        when {</b>
+<b class="fc">&nbsp;            conteos.values.sum() &gt; 0 -&gt; UiState.Exito(lista)</b>
+<b class="fc">&nbsp;            estado.esperandoPrimeraCarga -&gt; UiState.Cargando</b>
+<b class="pc">&nbsp;            else -&gt; UiState.Error(estado.ultimoError?.mensaje ?: &quot;No hay contenido disponible&quot;)</b>
+&nbsp;        }
+<b class="fc">&nbsp;    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Cargando)</b>
+&nbsp;
+&nbsp;    fun elegirTipo(tipo: TipoContenido?) {
+<b class="fc">&nbsp;        _tipo.value = tipo</b>
+<b class="fc">&nbsp;        savedStateHandle[Rutas.ARG_TIPO] = tipo?.name</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Las áreas son opcionales y excluyentes: tocar la activa la desactiva. */
+&nbsp;    fun alternarArea(area: String) {
+<b class="fc">&nbsp;        val nueva = if (_area.value == area) null else area</b>
+<b class="fc">&nbsp;        _area.value = nueva</b>
+<b class="fc">&nbsp;        savedStateHandle[CLAVE_AREA] = nueva</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    fun cambiarTexto(texto: String) {
+<b class="fc">&nbsp;        _texto.value = texto</b>
+<b class="fc">&nbsp;        savedStateHandle[Rutas.ARG_Q] = texto</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    fun limpiarFiltros() {
+<b class="fc">&nbsp;        elegirTipo(null)</b>
+<b class="fc">&nbsp;        _area.value = null</b>
+<b class="fc">&nbsp;        savedStateHandle[CLAVE_AREA] = null</b>
+<b class="fc">&nbsp;        cambiarTexto(&quot;&quot;)</b>
+&nbsp;    }
+&nbsp;
+<b class="fc">&nbsp;    private val _refrescandoManual = MutableStateFlow(false)</b>
+&nbsp;
+&nbsp;    /** Solo el refresco pedido por el usuario (pull-to-refresh) muestra el indicador; el automático no. */
+<b class="fc">&nbsp;    val refrescandoManual: StateFlow&lt;Boolean&gt; = _refrescandoManual.asStateFlow()</b>
+&nbsp;
+&nbsp;    fun refrescar() {
+<b class="fc">&nbsp;        viewModelScope.launch {</b>
+<b class="fc">&nbsp;            _refrescandoManual.value = true</b>
+&nbsp;            try {
+<b class="fc">&nbsp;                catalogo.refrescar()</b>
+&nbsp;            } finally {
+<b class="fc">&nbsp;                _refrescandoManual.value = false</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private companion object {
+&nbsp;        const val CLAVE_AREA = &quot;area&quot;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:02</div>
+</div>
+</body>
+</html>

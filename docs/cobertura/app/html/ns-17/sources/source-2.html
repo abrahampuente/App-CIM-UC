@@ -1,0 +1,287 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > CampoSolicitud</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.ui.screens.solicitud</a>
+</div>
+
+<h1>Coverage Summary for Class: CampoSolicitud (cl.uc.cimuce.ui.screens.solicitud)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CampoSolicitud</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (62/62)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">CampoSolicitud$Companion</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (24/24)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (86/86)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.ui.screens.solicitud
+&nbsp;
+&nbsp;import cl.uc.cimuce.data.model.DatosSolicitud
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario
+&nbsp;
+&nbsp;/** Campos del formulario; claveServidor es el nombre del campo en el error 400 de ms-vinculacion. */
+<b class="fc">&nbsp;enum class CampoSolicitud(val claveServidor: String) {</b>
+<b class="fc">&nbsp;    NOMBRE(&quot;nombre&quot;),</b>
+<b class="fc">&nbsp;    ORGANIZACION(&quot;organizacion&quot;),</b>
+<b class="fc">&nbsp;    EMAIL(&quot;email&quot;),</b>
+<b class="fc">&nbsp;    PERFIL(&quot;perfil&quot;),</b>
+<b class="fc">&nbsp;    PROYECTO(&quot;idProyecto&quot;),</b>
+<b class="fc">&nbsp;    MENSAJE(&quot;mensaje&quot;);</b>
+&nbsp;
+&nbsp;    companion object {
+<b class="fc">&nbsp;        fun deServidor(clave: String): CampoSolicitud? = entries.find { it.claveServidor == clave }</b>
+&nbsp;    }
+&nbsp;}
+&nbsp;
+&nbsp;data class CamposSolicitud(
+&nbsp;    val nombre: String = &quot;&quot;,
+&nbsp;    val organizacion: String = &quot;&quot;,
+&nbsp;    val email: String = &quot;&quot;,
+&nbsp;    val perfil: PerfilUsuario? = null,
+&nbsp;    val idProyecto: Int? = null,
+&nbsp;    val mensaje: String = &quot;&quot;
+&nbsp;) {
+&nbsp;    /** Solo se llama con campos válidos (perfil no nulo). Se envían sin espacios en los extremos. */
+&nbsp;    fun aDatos() = DatosSolicitud(
+&nbsp;        nombre = nombre.trim(),
+&nbsp;        organizacion = organizacion.trim(),
+&nbsp;        email = email.trim(),
+&nbsp;        perfil = requireNotNull(perfil),
+&nbsp;        mensaje = mensaje.trim(),
+&nbsp;        idProyecto = idProyecto
+&nbsp;    )
+&nbsp;}
+&nbsp;
+&nbsp;/**
+&nbsp; * Mismas reglas que SolicitudRequest en ms-vinculacion (Bean Validation):
+&nbsp; * nombre 2–80, organización 2–120, email válido (≤120), perfil obligatorio y mensaje 10–1000.
+&nbsp; * Se valida el texto sin espacios en los extremos, que es lo que se envía.
+&nbsp; */
+&nbsp;object ValidadorSolicitud {
+&nbsp;    const val NOMBRE_MIN = 2
+&nbsp;    const val NOMBRE_MAX = 80
+&nbsp;    const val ORGANIZACION_MIN = 2
+&nbsp;    const val ORGANIZACION_MAX = 120
+&nbsp;    const val EMAIL_MAX = 120
+&nbsp;    const val MENSAJE_MIN = 10
+&nbsp;    const val MENSAJE_MAX = 1000
+&nbsp;
+&nbsp;    /**
+&nbsp;     * El backend aplica dos reglas al email: @Email de Hibernate Validator y su propia regexp
+&nbsp;     * (Formatos.REGEX_EMAIL: &quot;algo@algo.xx&quot;). Aquí se replican ambas, verificadas contra el servidor real:
+&nbsp;     * - parte local: &quot;átomos&quot; separados por un solo punto (sin punto inicial, final ni doble), máx. 64;
+&nbsp;     * - dominio: etiquetas separadas por un solo punto, sin guion al inicio o final, máx. 63 c/u y 255 en total;
+&nbsp;     *   Hibernate acepta en el dominio los mismos caracteres que en la parte local (incluso &quot;_&quot;);
+&nbsp;     * - al menos un punto en el dominio y una extensión de 2+ caracteres.
+&nbsp;     * No se aceptan partes locales entre comillas (&quot;a b&quot;@x.cl): son válidas en Hibernate pero no tienen uso real aquí.
+&nbsp;     */
+&nbsp;    private const val CARACTER_ATOMO = &quot;[A-Za-z0-9!#$%&amp;&#39;*+/=?^_`{|}~\\u0080-\\uFFFF]&quot;
+&nbsp;    private val REGEX_LOCAL = Regex(&quot;^[A-Za-z0-9!#$%&amp;&#39;*+/=?^_`{|}~\\u0080-\\uFFFF-]+(\\.[A-Za-z0-9!#$%&amp;&#39;*+/=?^_`{|}~\\u0080-\\uFFFF-]+)*$&quot;)
+&nbsp;    private val REGEX_ETIQUETA = Regex(&quot;^$CARACTER_ATOMO+(-+$CARACTER_ATOMO+)*$&quot;)
+&nbsp;    private const val LOCAL_MAX = 64
+&nbsp;    private const val ETIQUETA_MAX = 63
+&nbsp;    private const val DOMINIO_MAX = 255
+&nbsp;
+&nbsp;    /** true si el backend (Hibernate @Email + Formatos.REGEX_EMAIL) aceptaría este email. */
+&nbsp;    fun emailValido(email: String): Boolean {
+&nbsp;        val arroba = email.lastIndexOf(&#39;@&#39;)
+&nbsp;        if (arroba &lt;= 0 || arroba == email.length - 1) return false
+&nbsp;        val local = email.substring(0, arroba)
+&nbsp;        val dominio = email.substring(arroba + 1)
+&nbsp;        if (local.length &gt; LOCAL_MAX || !REGEX_LOCAL.matches(local)) return false
+&nbsp;        if (dominio.length &gt; DOMINIO_MAX) return false
+&nbsp;        val etiquetas = dominio.split(&#39;.&#39;)
+&nbsp;        if (etiquetas.size &lt; 2 || etiquetas.last().length &lt; 2) return false
+&nbsp;        return etiquetas.all { it.length &lt;= ETIQUETA_MAX &amp;&amp; REGEX_ETIQUETA.matches(it) }
+&nbsp;    }
+&nbsp;
+&nbsp;    fun validar(c: CamposSolicitud): Map&lt;CampoSolicitud, String&gt; = buildMap {
+&nbsp;        longitud(c.nombre, NOMBRE_MIN, NOMBRE_MAX)?.let { put(CampoSolicitud.NOMBRE, it) }
+&nbsp;        longitud(c.organizacion, ORGANIZACION_MIN, ORGANIZACION_MAX)?.let { put(CampoSolicitud.ORGANIZACION, it) }
+&nbsp;        email(c.email)?.let { put(CampoSolicitud.EMAIL, it) }
+&nbsp;        if (c.perfil == null) put(CampoSolicitud.PERFIL, &quot;Elige un perfil&quot;)
+&nbsp;        longitud(c.mensaje, MENSAJE_MIN, MENSAJE_MAX)?.let { put(CampoSolicitud.MENSAJE, it) }
+&nbsp;    }
+&nbsp;
+&nbsp;    private fun longitud(valor: String, min: Int, max: Int): String? {
+&nbsp;        val largo = valor.trim().length
+&nbsp;        return when {
+&nbsp;            largo == 0 -&gt; &quot;Es obligatorio&quot;
+&nbsp;            largo &lt; min || largo &gt; max -&gt; &quot;Debe tener entre $min y $max caracteres&quot;
+&nbsp;            else -&gt; null
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private fun email(valor: String): String? {
+&nbsp;        val limpio = valor.trim()
+&nbsp;        return when {
+&nbsp;            limpio.isEmpty() -&gt; &quot;Es obligatorio&quot;
+&nbsp;            limpio.length &gt; EMAIL_MAX -&gt; &quot;No puede superar $EMAIL_MAX caracteres&quot;
+&nbsp;            !emailValido(limpio) -&gt; &quot;Debe ser un email válido&quot;
+&nbsp;            else -&gt; null
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

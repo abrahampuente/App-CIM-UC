@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-catalogo</a> &gt; <a href="index.source.html" class="el_package">cl.uc.cimuce.catalogo.exception</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package cl.uc.cimuce.catalogo.exception;
+
+import cl.uc.cimuce.catalogo.dto.ErrorResponse;
+import jakarta.validation.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Traduce las excepciones a respuestas JSON uniformes, sin exponer stacktraces. */
+@RestControllerAdvice
+<span class="fc" id="L28">public class GlobalExceptionHandler {</span>
+
+<span class="fc" id="L30">    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);</span>
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; validacion(MethodArgumentNotValidException ex) {
+<span class="fc" id="L34">        Map&lt;String, String&gt; campos = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        for (FieldError error : ex.getBindingResult().getFieldErrors()) {</span>
+<span class="fc" id="L36">            campos.merge(error.getField(), error.getDefaultMessage(), (a, b) -&gt; a + &quot;; &quot; + b);</span>
+<span class="fc" id="L37">        }</span>
+<span class="fc" id="L38">        return responder(HttpStatus.BAD_REQUEST, &quot;La solicitud tiene campos inválidos&quot;, campos);</span>
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; validacionParametros(HandlerMethodValidationException ex) {
+<span class="nc" id="L43">        Map&lt;String, String&gt; campos = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L44">        ex.getParameterValidationResults().forEach(r -&gt; r.getResolvableErrors().forEach(e -&gt;</span>
+<span class="nc" id="L45">                campos.merge(r.getMethodParameter().getParameterName(), e.getDefaultMessage(), (a, b) -&gt; a + &quot;; &quot; + b)));</span>
+<span class="nc" id="L46">        return responder(HttpStatus.BAD_REQUEST, &quot;La solicitud tiene parámetros inválidos&quot;, campos);</span>
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; restricciones(ConstraintViolationException ex) {
+<span class="nc" id="L51">        Map&lt;String, String&gt; campos = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L52">        ex.getConstraintViolations().forEach(v -&gt; campos.put(v.getPropertyPath().toString(), v.getMessage()));</span>
+<span class="nc" id="L53">        return responder(HttpStatus.BAD_REQUEST, &quot;La solicitud tiene parámetros inválidos&quot;, campos);</span>
+    }
+
+    @ExceptionHandler(ParametroInvalidoException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; parametroInvalido(ParametroInvalidoException ex) {
+<span class="fc" id="L58">        return responder(HttpStatus.BAD_REQUEST, ex.getMessage(), Map.of(ex.getParametro(), ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; parametroFaltante(MissingServletRequestParameterException ex) {
+<span class="fc" id="L63">        return responder(HttpStatus.BAD_REQUEST, &quot;Falta el parámetro obligatorio '&quot; + ex.getParameterName() + &quot;'&quot;,</span>
+<span class="fc" id="L64">                Map.of(ex.getParameterName(), &quot;es obligatorio&quot;));</span>
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; tipoIncorrecto(MethodArgumentTypeMismatchException ex) {
+<span class="fc" id="L69">        return responder(HttpStatus.BAD_REQUEST, &quot;El valor '&quot; + ex.getValue() + &quot;' no es válido para '&quot; + ex.getName() + &quot;'&quot;,</span>
+<span class="fc" id="L70">                Map.of(ex.getName(), &quot;formato inválido&quot;));</span>
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; jsonIlegible(HttpMessageNotReadableException ex) {
+<span class="fc" id="L75">        return responder(HttpStatus.BAD_REQUEST, &quot;El cuerpo de la solicitud no es un JSON válido&quot;, Map.of());</span>
+    }
+
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; noEncontrado(RecursoNoEncontradoException ex) {
+<span class="fc" id="L80">        return responder(HttpStatus.NOT_FOUND, ex.getMessage(), Map.of());</span>
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; rutaInexistente(NoResourceFoundException ex) {
+<span class="fc" id="L85">        return responder(HttpStatus.NOT_FOUND, &quot;La ruta /&quot; + ex.getResourcePath() + &quot; no existe&quot;, Map.of());</span>
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; metodoNoPermitido(HttpRequestMethodNotSupportedException ex) {
+<span class="fc" id="L90">        return responder(HttpStatus.METHOD_NOT_ALLOWED, &quot;El método &quot; + ex.getMethod() + &quot; no está permitido en esta ruta&quot;, Map.of());</span>
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; mediaNoSoportada(HttpMediaTypeNotSupportedException ex) {
+<span class="nc" id="L95">        return responder(HttpStatus.UNSUPPORTED_MEDIA_TYPE, &quot;El contenido debe enviarse como application/json&quot;, Map.of());</span>
+    }
+
+    @ExceptionHandler(ConflictoException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; conflicto(ConflictoException ex) {
+<span class="fc" id="L100">        return responder(HttpStatus.CONFLICT, ex.getMessage(), Map.of());</span>
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; integridad(DataIntegrityViolationException ex) {
+<span class="nc" id="L105">        log.warn(&quot;Violación de integridad: {}&quot;, ex.getMostSpecificCause().getMessage());</span>
+<span class="nc" id="L106">        return responder(HttpStatus.CONFLICT, &quot;La operación entra en conflicto con datos existentes&quot;, Map.of());</span>
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ErrorResponse&gt; generico(Exception ex) {
+<span class="fc" id="L111">        log.error(&quot;Error no controlado&quot;, ex);</span>
+<span class="fc" id="L112">        return responder(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Ocurrió un error interno. Intenta nuevamente más tarde.&quot;, Map.of());</span>
+    }
+
+    private ResponseEntity&lt;ErrorResponse&gt; responder(HttpStatus status, String mensaje, Map&lt;String, String&gt; campos) {
+<span class="fc" id="L116">        ErrorResponse cuerpo = new ErrorResponse(OffsetDateTime.now(), status.value(), status.getReasonPhrase(), mensaje, campos);</span>
+<span class="fc" id="L117">        return ResponseEntity.status(status).body(cuerpo);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,136 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > CacheClima</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.clima</a>
+</div>
+
+<h1>Coverage Summary for Class: CacheClima (cl.uc.cimuce.data.clima)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">CacheClima</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.clima
+&nbsp;
+&nbsp;import android.content.Context
+&nbsp;import androidx.datastore.core.DataStore
+&nbsp;import androidx.datastore.preferences.core.Preferences
+&nbsp;import androidx.datastore.preferences.core.edit
+&nbsp;import androidx.datastore.preferences.core.emptyPreferences
+&nbsp;import androidx.datastore.preferences.core.longPreferencesKey
+&nbsp;import androidx.datastore.preferences.core.stringPreferencesKey
+&nbsp;import androidx.datastore.preferences.preferencesDataStore
+&nbsp;import cl.uc.cimuce.domain.clima.Ciudad
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;import kotlinx.coroutines.flow.catch
+&nbsp;import kotlinx.coroutines.flow.first
+&nbsp;import kotlinx.coroutines.flow.map
+&nbsp;import java.io.IOException
+&nbsp;
+&nbsp;/** Última respuesta de Open-Meteo de una ciudad (JSON tal cual) y cuándo se descargó. */
+&nbsp;data class PronosticoGuardado(val json: String, val descargadoEn: Long)
+&nbsp;
+&nbsp;/** Caché del clima, separado de Room y de los datos de los microservicios. */
+&nbsp;interface CacheClima {
+&nbsp;    val ciudad: Flow&lt;Ciudad&gt;
+&nbsp;    suspend fun guardarCiudad(ciudad: Ciudad)
+&nbsp;    suspend fun guardar(ciudad: Ciudad, pronostico: PronosticoGuardado)
+&nbsp;    suspend fun leer(ciudad: Ciudad): PronosticoGuardado?
+&nbsp;}
+&nbsp;
+&nbsp;private val Context.climaDataStore: DataStore&lt;Preferences&gt; by preferencesDataStore(name = &quot;clima_prefs&quot;)
+&nbsp;
+&nbsp;class CacheClimaDataStore(private val dataStore: DataStore&lt;Preferences&gt;) : CacheClima {
+&nbsp;
+&nbsp;    constructor(context: Context) : this(context.applicationContext.climaDataStore)
+&nbsp;
+&nbsp;    private val datos = dataStore.data.catch { e -&gt; if (e is IOException) emit(emptyPreferences()) else throw e }
+&nbsp;
+&nbsp;    override val ciudad: Flow&lt;Ciudad&gt; = datos.map { prefs -&gt;
+&nbsp;        prefs[CLAVE_CIUDAD]?.let { nombre -&gt; Ciudad.entries.find { it.name == nombre } } ?: Ciudad.SANTIAGO
+&nbsp;    }
+&nbsp;
+&nbsp;    override suspend fun guardarCiudad(ciudad: Ciudad) {
+&nbsp;        dataStore.edit { it[CLAVE_CIUDAD] = ciudad.name }
+&nbsp;    }
+&nbsp;
+&nbsp;    override suspend fun guardar(ciudad: Ciudad, pronostico: PronosticoGuardado) {
+&nbsp;        dataStore.edit {
+&nbsp;            it[claveJson(ciudad)] = pronostico.json
+&nbsp;            it[claveFecha(ciudad)] = pronostico.descargadoEn
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    override suspend fun leer(ciudad: Ciudad): PronosticoGuardado? {
+&nbsp;        val prefs = datos.first()
+&nbsp;        val json = prefs[claveJson(ciudad)] ?: return null
+&nbsp;        return PronosticoGuardado(json, prefs[claveFecha(ciudad)] ?: 0L)
+&nbsp;    }
+&nbsp;
+&nbsp;    private companion object {
+&nbsp;        val CLAVE_CIUDAD = stringPreferencesKey(&quot;ciudad&quot;)
+&nbsp;        fun claveJson(c: Ciudad) = stringPreferencesKey(&quot;pronostico_${c.name}&quot;)
+&nbsp;        fun claveFecha(c: Ciudad) = longPreferencesKey(&quot;descargado_${c.name}&quot;)
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

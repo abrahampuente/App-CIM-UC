@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TextoNormalizado.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-catalogo</a> &gt; <a href="index.source.html" class="el_package">cl.uc.cimuce.catalogo.service</a> &gt; <span class="el_source">TextoNormalizado.java</span></div><h1>TextoNormalizado.java</h1><pre class="source lang-java linenums">package cl.uc.cimuce.catalogo.service;
+
+import cl.uc.cimuce.catalogo.exception.ParametroInvalidoException;
+
+import java.text.Normalizer;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+/** Normaliza texto para comparar sin distinguir mayúsculas ni tildes (igual que la app). */
+public final class TextoNormalizado {
+
+<span class="fc" id="L12">    private static final Pattern MARCAS = Pattern.compile(&quot;\\p{Mn}+&quot;);</span>
+
+    private TextoNormalizado() {
+    }
+
+    public static String normalizar(String texto) {
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (texto == null) {</span>
+<span class="fc" id="L19">            return &quot;&quot;;</span>
+        }
+<span class="fc" id="L21">        String sinTildes = MARCAS.matcher(Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)).replaceAll(&quot;&quot;);</span>
+<span class="fc" id="L22">        return sinTildes.toLowerCase(Locale.ROOT);</span>
+    }
+
+    /** Convierte un texto al enum indicado, ignorando mayúsculas; lanza ParametroInvalido si no existe. */
+    public static &lt;E extends Enum&lt;E&gt;&gt; E aEnum(Class&lt;E&gt; tipo, String valor, String parametro) {
+<span class="fc" id="L27">        String buscado = normalizar(valor).replace(' ', '_');</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        for (E constante : tipo.getEnumConstants()) {</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            if (constante.name().toLowerCase(Locale.ROOT).equals(buscado)) {</span>
+<span class="fc" id="L30">                return constante;</span>
+            }
+        }
+<span class="fc" id="L33">        StringBuilder permitidos = new StringBuilder();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (E constante : tipo.getEnumConstants()) {</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            permitidos.append(permitidos.isEmpty() ? &quot;&quot; : &quot;, &quot;).append(constante.name());</span>
+        }
+<span class="fc" id="L37">        throw new ParametroInvalidoException(parametro,</span>
+                &quot;El valor '&quot; + valor + &quot;' no es válido para '&quot; + parametro + &quot;'. Valores permitidos: &quot; + permitidos);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SolicitudRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-vinculacion</a> &gt; <a href="index.source.html" class="el_package">cl.uc.cimuce.vinculacion.dto</a> &gt; <span class="el_source">SolicitudRequest.java</span></div><h1>SolicitudRequest.java</h1><pre class="source lang-java linenums">package cl.uc.cimuce.vinculacion.dto;
+
+import cl.uc.cimuce.vinculacion.entity.EstadoSolicitud;
+import cl.uc.cimuce.vinculacion.entity.Formatos;
+import cl.uc.cimuce.vinculacion.entity.PerfilUsuario;
+import cl.uc.cimuce.vinculacion.validation.ValorEnum;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
+/** Cuerpo de POST y PUT /solicitudes. */
+<span class="fc" id="L15">public record SolicitudRequest(</span>
+
+        @Schema(example = &quot;Camila Fuentes&quot;)
+        @NotBlank(message = &quot;es obligatorio&quot;)
+        @Size(min = 2, max = 80, message = &quot;debe tener entre 2 y 80 caracteres&quot;)
+        String nombre,
+
+        @Schema(example = &quot;Constructora Ñuble Sur&quot;)
+        @NotBlank(message = &quot;es obligatoria&quot;)
+        @Size(min = 2, max = 120, message = &quot;debe tener entre 2 y 120 caracteres&quot;)
+        String organizacion,
+
+        @Schema(example = &quot;camila.fuentes@ejemplo.cl&quot;)
+        @NotBlank(message = &quot;es obligatorio&quot;)
+        @Size(max = 120, message = &quot;no puede superar 120 caracteres&quot;)
+        @Email(regexp = Formatos.REGEX_EMAIL, message = &quot;debe ser un email válido&quot;)
+        String email,
+
+        @Schema(example = &quot;EMPRESA&quot;, allowableValues = {&quot;EMPRESA&quot;, &quot;ACADEMIA&quot;, &quot;SECTOR_PUBLICO&quot;})
+        @NotBlank(message = &quot;es obligatorio&quot;)
+        @ValorEnum(enumClass = PerfilUsuario.class)
+        String perfil,
+
+        @Schema(example = &quot;Nos interesa conocer los ensayos de uniones mecánicas para CLT.&quot;)
+        @NotBlank(message = &quot;es obligatorio&quot;)
+        @Size(min = 10, max = 1000, message = &quot;debe tener entre 10 y 1000 caracteres&quot;)
+        String mensaje,
+
+        @Schema(example = &quot;1&quot;, description = &quot;Opcional; debe existir en ms-catalogo&quot;)
+        @Positive(message = &quot;debe ser un id positivo&quot;)
+        Long idProyecto,
+
+        @Schema(example = &quot;PENDIENTE&quot;, description = &quot;Opcional. Al crear: PENDIENTE por defecto. En PUT: conserva el actual si se omite.&quot;,
+                allowableValues = {&quot;PENDIENTE&quot;, &quot;EN_REVISION&quot;, &quot;RESPONDIDA&quot;})
+        @ValorEnum(enumClass = EstadoSolicitud.class)
+        String estado,
+
+        @Schema(example = &quot;3f2b8c1e-9a4d-4e7b-8c21-5d6f7a8b9c0d&quot;)
+        @NotBlank(message = &quot;es obligatorio&quot;)
+        @Pattern(regexp = Formatos.REGEX_UUID, message = Formatos.MENSAJE_UUID)
+        String dispositivoId
+) {
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,116 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > MonitorConexion</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.red</a>
+</div>
+
+<h1>Coverage Summary for Class: MonitorConexion (cl.uc.cimuce.data.red)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">MonitorConexion</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.red
+&nbsp;
+&nbsp;import android.content.Context
+&nbsp;import android.net.ConnectivityManager
+&nbsp;import android.net.Network
+&nbsp;import android.net.NetworkCapabilities
+&nbsp;import kotlinx.coroutines.channels.awaitClose
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;import kotlinx.coroutines.flow.callbackFlow
+&nbsp;import kotlinx.coroutines.flow.distinctUntilChanged
+&nbsp;import kotlinx.coroutines.flow.onEach
+&nbsp;import android.util.Log
+&nbsp;
+&nbsp;/** Emite true/false cuando el dispositivo gana o pierde red (para refrescar al recuperar conexión). */
+&nbsp;interface MonitorConexion {
+&nbsp;    val conectado: Flow&lt;Boolean&gt;
+&nbsp;}
+&nbsp;
+&nbsp;class MonitorConexionAndroid(context: Context) : MonitorConexion {
+&nbsp;
+&nbsp;    private val connectivity = context.getSystemService(ConnectivityManager::class.java)
+&nbsp;
+&nbsp;    override val conectado: Flow&lt;Boolean&gt; = callbackFlow {
+&nbsp;        val callback = object : ConnectivityManager.NetworkCallback() {
+&nbsp;            override fun onAvailable(network: Network) {
+&nbsp;                trySend(true)
+&nbsp;            }
+&nbsp;
+&nbsp;            // Con registerDefaultNetworkCallback, onLost = se perdió la red por defecto. Se emite false
+&nbsp;            // de inmediato: consultar activeNetwork aquí puede seguir diciendo &quot;true&quot; un instante y la
+&nbsp;            // transición se perdería en distinctUntilChanged. Si otra red toma el relevo, llega onAvailable.
+&nbsp;            override fun onLost(network: Network) {
+&nbsp;                trySend(false)
+&nbsp;            }
+&nbsp;        }
+&nbsp;        trySend(hayRed())
+&nbsp;        connectivity.registerDefaultNetworkCallback(callback)
+&nbsp;        awaitClose { connectivity.unregisterNetworkCallback(callback) }
+&nbsp;    }.distinctUntilChanged().onEach { Log.d(&quot;MonitorConexion&quot;, &quot;conectado=$it&quot;) }
+&nbsp;
+&nbsp;    private fun hayRed(): Boolean = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+&nbsp;        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

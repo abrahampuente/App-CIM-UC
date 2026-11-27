@@ -1,0 +1,210 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > Converters</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.local</a>
+</div>
+
+<h1>Coverage Summary for Class: Converters (cl.uc.cimuce.data.local)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">Converters</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (115/115)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Converters$Companion</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    85.7%
+  </span>
+  <span class="absValue">
+    (6/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    87.5%
+  </span>
+  <span class="absValue">
+    (7/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    99.1%
+  </span>
+  <span class="absValue">
+    (115/116)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.local
+&nbsp;
+&nbsp;import androidx.room.TypeConverter
+&nbsp;import cl.uc.cimuce.data.model.PerfilUsuario
+&nbsp;import kotlinx.serialization.builtins.MapSerializer
+&nbsp;import kotlinx.serialization.builtins.serializer
+&nbsp;import kotlinx.serialization.json.Json
+&nbsp;
+&nbsp;/** Los enums simples los guarda Room como texto; las listas de perfiles van como &quot;EMPRESA,ACADEMIA&quot;. */
+<b class="fc">&nbsp;class Converters {</b>
+&nbsp;
+&nbsp;    private companion object {
+<b class="pc">&nbsp;        val SERIALIZADOR_MAPA = MapSerializer(String.serializer(), String.serializer())</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @TypeConverter
+<b class="fc">&nbsp;    fun perfilesATexto(perfiles: List&lt;PerfilUsuario&gt;): String = perfiles.joinToString(&quot;,&quot;) { it.name }</b>
+&nbsp;
+&nbsp;    @TypeConverter
+<b class="fc">&nbsp;    fun mapaATexto(mapa: Map&lt;String, String&gt;): String = Json.encodeToString(SERIALIZADOR_MAPA, mapa)</b>
+&nbsp;
+&nbsp;    @TypeConverter
+&nbsp;    fun textoAMapa(texto: String): Map&lt;String, String&gt; =
+<b class="fc">&nbsp;        runCatching { Json.decodeFromString(SERIALIZADOR_MAPA, texto) }.getOrDefault(emptyMap())</b>
+&nbsp;
+&nbsp;    @TypeConverter
+&nbsp;    fun textoAPerfiles(texto: String): List&lt;PerfilUsuario&gt; =
+<b class="fc">&nbsp;        texto.split(&#39;,&#39;).filter { it.isNotBlank() }.mapNotNull { nombre -&gt;</b>
+<b class="fc">&nbsp;            PerfilUsuario.entries.find { it.name == nombre }</b>
+&nbsp;        }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:02</div>
+</div>
+</body>
+</html>

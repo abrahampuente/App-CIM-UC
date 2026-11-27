@@ -1,0 +1,270 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ClimaRepositoryImpl</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.clima</a>
+</div>
+
+<h1>Coverage Summary for Class: ClimaRepositoryImpl (cl.uc.cimuce.data.clima)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ClimaRepositoryImpl</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (12/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (34/34)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    96.8%
+  </span>
+  <span class="absValue">
+    (307/317)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">ClimaRepositoryImpl$desdeCache$1</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">ClimaRepositoryImpl$obtener$1</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">ClimaRepositoryImpl$obtener$r$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (33/33)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">ClimaRepositoryImpl$WhenMappings</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (12/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (35/35)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    97.1%
+  </span>
+  <span class="absValue">
+    (340/350)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.clima
+&nbsp;
+&nbsp;import cl.uc.cimuce.data.remote.ApiError
+&nbsp;import cl.uc.cimuce.data.remote.Resultado
+&nbsp;import cl.uc.cimuce.data.remote.TipoError
+&nbsp;import cl.uc.cimuce.data.remote.externo.OpenMeteoApi
+&nbsp;import cl.uc.cimuce.data.remote.externo.PronosticoDto
+&nbsp;import cl.uc.cimuce.data.remote.llamar
+&nbsp;import cl.uc.cimuce.domain.clima.CalculadoraHumedadMadera
+&nbsp;import cl.uc.cimuce.domain.clima.Ciudad
+&nbsp;import cl.uc.cimuce.domain.clima.ClimaMadera
+&nbsp;import cl.uc.cimuce.domain.clima.CodigosClima
+&nbsp;import cl.uc.cimuce.domain.clima.PuntoHorario
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;import kotlinx.serialization.json.Json
+&nbsp;
+&nbsp;/** Condiciones para la madera desde Open-Meteo, con caché propio para trabajar sin conexión. */
+&nbsp;interface ClimaRepository {
+&nbsp;    /** Ciudad elegida (persiste en clima_prefs). */
+&nbsp;    val ciudad: Flow&lt;Ciudad&gt;
+&nbsp;    suspend fun cambiarCiudad(ciudad: Ciudad)
+&nbsp;
+&nbsp;    /** Exito con datos frescos o, si falla la red, con el caché marcado como desactualizado. */
+&nbsp;    suspend fun obtener(ciudad: Ciudad): Resultado&lt;ClimaMadera&gt;
+&nbsp;}
+&nbsp;
+&nbsp;class ClimaRepositoryImpl(
+<b class="fc">&nbsp;    private val api: OpenMeteoApi,</b>
+<b class="fc">&nbsp;    private val cache: CacheClima,</b>
+<b class="fc">&nbsp;    private val json: Json,</b>
+<b class="fc">&nbsp;    private val reloj: () -&gt; Long = System::currentTimeMillis</b>
+&nbsp;) : ClimaRepository {
+&nbsp;
+<b class="fc">&nbsp;    override val ciudad: Flow&lt;Ciudad&gt; = cache.ciudad</b>
+&nbsp;
+<b class="fc">&nbsp;    override suspend fun cambiarCiudad(ciudad: Ciudad) = cache.guardarCiudad(ciudad)</b>
+&nbsp;
+&nbsp;    override suspend fun obtener(ciudad: Ciudad): Resultado&lt;ClimaMadera&gt; =
+<b class="fc">&nbsp;        when (val r = llamar(json) { api.pronostico(ciudad.latitud, ciudad.longitud) }) {</b>
+<b class="fc">&nbsp;            is Resultado.Exito -&gt; {</b>
+<b class="fc">&nbsp;                val ahora = reloj()</b>
+<b class="fc">&nbsp;                cache.guardar(ciudad, PronosticoGuardado(json.encodeToString(PronosticoDto.serializer(), r.datos), ahora))</b>
+<b class="fc">&nbsp;                Resultado.Exito(aClima(ciudad, r.datos, ahora, desactualizado = false))</b>
+&nbsp;            }
+<b class="fc">&nbsp;            is Resultado.Error -&gt; desdeCache(ciudad) ?: Resultado.Error(errorAmigable(r.error))</b>
+&nbsp;        }
+&nbsp;
+&nbsp;    private suspend fun desdeCache(ciudad: Ciudad): Resultado&lt;ClimaMadera&gt;? {
+<b class="fc">&nbsp;        val guardado = cache.leer(ciudad) ?: return null</b>
+<b class="pc">&nbsp;        val dto = runCatching { json.decodeFromString(PronosticoDto.serializer(), guardado.json) }.getOrNull() ?: return null</b>
+<b class="fc">&nbsp;        return Resultado.Exito(aClima(ciudad, dto, guardado.descargadoEn, desactualizado = true))</b>
+&nbsp;    }
+&nbsp;
+<b class="fc">&nbsp;    private fun errorAmigable(error: ApiError): ApiError = when (error.tipo) {</b>
+<b class="fc">&nbsp;        TipoError.SIN_CONEXION -&gt; error.copy(mensaje = &quot;Sin conexión: aún no hay datos del clima guardados&quot;)</b>
+<b class="fc">&nbsp;        else -&gt; error.copy(tipo = TipoError.SERVIDOR, mensaje = &quot;No pudimos obtener el clima. Intenta nuevamente.&quot;)</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private fun aClima(ciudad: Ciudad, dto: PronosticoDto, descargadoEn: Long, desactualizado: Boolean): ClimaMadera {
+<b class="fc">&nbsp;        val actual = dto.current</b>
+<b class="fc">&nbsp;        val che = CalculadoraHumedadMadera.calcularCHE(actual.temperatura, actual.humedadRelativa)</b>
+<b class="fc">&nbsp;        val serie = dto.hourly.time.indices.mapNotNull { i -&gt;</b>
+<b class="pc">&nbsp;            val humedad = dto.hourly.humedadRelativa.getOrNull(i) ?: return@mapNotNull null</b>
+<b class="pc">&nbsp;            val temperatura = dto.hourly.temperatura.getOrNull(i) ?: return@mapNotNull null</b>
+<b class="fc">&nbsp;            PuntoHorario(hora = dto.hourly.time[i].substringAfter(&#39;T&#39;).take(2), humedad = humedad, temperatura = temperatura)</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return ClimaMadera(</b>
+<b class="fc">&nbsp;            ciudad = ciudad,</b>
+<b class="fc">&nbsp;            temperatura = actual.temperatura,</b>
+<b class="fc">&nbsp;            humedad = actual.humedadRelativa,</b>
+<b class="fc">&nbsp;            che = che,</b>
+<b class="fc">&nbsp;            clasificacion = CalculadoraHumedadMadera.clasificar(che),</b>
+<b class="fc">&nbsp;            condicion = CodigosClima.describir(actual.codigoClima),</b>
+<b class="fc">&nbsp;            serieHoraria = serie,</b>
+<b class="fc">&nbsp;            actualizadoEn = descargadoEn,</b>
+<b class="fc">&nbsp;            desactualizado = desactualizado</b>
+&nbsp;        )
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

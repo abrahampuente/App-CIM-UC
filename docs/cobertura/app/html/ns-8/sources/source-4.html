@@ -1,0 +1,225 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > LlamadaSeguraKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.uc.cimuce.data.remote</a>
+</div>
+
+<h1>Coverage Summary for Class: LlamadaSeguraKt (cl.uc.cimuce.data.remote)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">LlamadaSeguraKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    81.1%
+  </span>
+  <span class="absValue">
+    (30/37)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95.5%
+  </span>
+  <span class="absValue">
+    (21/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98.1%
+  </span>
+  <span class="absValue">
+    (262/267)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">LlamadaSeguraKt$llamar$1</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">LlamadaSeguraKt$llamarSinCuerpo$1</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">LlamadaSeguraKt$WhenMappings</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    81.1%
+  </span>
+  <span class="absValue">
+    (30/37)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95.5%
+  </span>
+  <span class="absValue">
+    (21/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98.1%
+  </span>
+  <span class="absValue">
+    (262/267)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.uc.cimuce.data.remote
+&nbsp;
+&nbsp;import cl.uc.cimuce.data.remote.dto.ErrorDto
+&nbsp;import kotlinx.coroutines.CancellationException
+&nbsp;import kotlinx.serialization.SerializationException
+&nbsp;import kotlinx.serialization.json.Json
+&nbsp;import retrofit2.HttpException
+&nbsp;import retrofit2.Response
+&nbsp;import java.io.IOException
+&nbsp;
+&nbsp;/**
+&nbsp; * Ejecuta una llamada de Retrofit y la convierte en [Resultado]:
+&nbsp; * - IOException (sin red, servidor apagado, timeout) → SIN_CONEXION
+&nbsp; * - HTTP 400/404/409 → VALIDACION / NO_ENCONTRADO / CONFLICTO, con el {mensaje, campos} del backend
+&nbsp; * - cualquier otro HTTP o JSON inesperado → SERVIDOR
+&nbsp; */
+&nbsp;suspend fun &lt;T&gt; llamar(json: Json, bloque: suspend () -&gt; T): Resultado&lt;T&gt; = try {
+<b class="fc">&nbsp;    Resultado.Exito(bloque())</b>
+&nbsp;} catch (e: CancellationException) {
+&nbsp;    throw e
+&nbsp;} catch (e: HttpException) {
+<b class="pc">&nbsp;    Resultado.Error(errorDeHttp(json, e.code(), e.response()?.errorBody()?.string()))</b>
+&nbsp;} catch (e: IOException) {
+<b class="fc">&nbsp;    Resultado.Error(ApiError(TipoError.SIN_CONEXION, MENSAJE_SIN_CONEXION))</b>
+&nbsp;} catch (e: SerializationException) {
+<b class="fc">&nbsp;    Resultado.Error(ApiError(TipoError.SERVIDOR, MENSAJE_RESPUESTA_INVALIDA))</b>
+&nbsp;} catch (e: IllegalArgumentException) {
+&nbsp;    // kotlinx.serialization lanza IllegalArgumentException en algunos errores de formato
+<b class="fc">&nbsp;    Resultado.Error(ApiError(TipoError.SERVIDOR, MENSAJE_RESPUESTA_INVALIDA))</b>
+&nbsp;}
+&nbsp;
+&nbsp;/** Para endpoints sin cuerpo (DELETE → 204): un código no exitoso también es error. */
+&nbsp;suspend fun llamarSinCuerpo(json: Json, bloque: suspend () -&gt; Response&lt;Unit&gt;): Resultado&lt;Unit&gt; =
+<b class="fc">&nbsp;    when (val r = llamar(json, bloque)) {</b>
+<b class="fc">&nbsp;        is Resultado.Error -&gt; r</b>
+<b class="fc">&nbsp;        is Resultado.Exito -&gt; if (r.datos.isSuccessful) Resultado.Exito(Unit)</b>
+<b class="fc">&nbsp;        else Resultado.Error(errorDeHttp(json, r.datos.code(), r.datos.errorBody()?.string()))</b>
+&nbsp;    }
+&nbsp;
+&nbsp;/** Traduce el cuerpo de error uniforme del backend a [ApiError]. */
+&nbsp;fun errorDeHttp(json: Json, codigo: Int, cuerpo: String?): ApiError {
+<b class="pc">&nbsp;    val dto = cuerpo?.takeIf { it.isNotBlank() }?.let {</b>
+<b class="fc">&nbsp;        runCatching { json.decodeFromString(ErrorDto.serializer(), it) }.getOrNull()</b>
+&nbsp;    }
+<b class="pc">&nbsp;    val tipo = when (codigo) {</b>
+<b class="fc">&nbsp;        400, 422 -&gt; TipoError.VALIDACION</b>
+<b class="fc">&nbsp;        404 -&gt; TipoError.NO_ENCONTRADO</b>
+<b class="fc">&nbsp;        409 -&gt; TipoError.CONFLICTO</b>
+<b class="fc">&nbsp;        else -&gt; TipoError.SERVIDOR</b>
+&nbsp;    }
+<b class="pc">&nbsp;    val mensaje = dto?.mensaje?.takeIf { it.isNotBlank() } ?: when (tipo) {</b>
+<b class="fc">&nbsp;        TipoError.VALIDACION -&gt; &quot;Revisa los datos ingresados&quot;</b>
+<b class="fc">&nbsp;        TipoError.NO_ENCONTRADO -&gt; &quot;No encontramos lo que buscabas&quot;</b>
+<b class="nc">&nbsp;        TipoError.CONFLICTO -&gt; &quot;La operación no se puede completar&quot;</b>
+<b class="fc">&nbsp;        else -&gt; MENSAJE_SERVIDOR</b>
+&nbsp;    }
+<b class="fc">&nbsp;    return ApiError(tipo, mensaje, dto?.campos.orEmpty(), codigo)</b>
+&nbsp;}
+&nbsp;
+&nbsp;const val MENSAJE_SIN_CONEXION = &quot;Sin conexión con el servidor&quot;
+&nbsp;const val MENSAJE_SERVIDOR = &quot;El servidor tuvo un problema. Intenta nuevamente.&quot;
+&nbsp;private const val MENSAJE_RESPUESTA_INVALIDA = &quot;Respuesta inesperada del servidor&quot;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-11-27 01:01</div>
+</div>
+</body>
+</html>

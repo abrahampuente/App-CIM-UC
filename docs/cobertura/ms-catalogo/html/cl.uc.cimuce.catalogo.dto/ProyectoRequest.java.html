@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProyectoRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-catalogo</a> &gt; <a href="index.source.html" class="el_package">cl.uc.cimuce.catalogo.dto</a> &gt; <span class="el_source">ProyectoRequest.java</span></div><h1>ProyectoRequest.java</h1><pre class="source lang-java linenums">package cl.uc.cimuce.catalogo.dto;
+
+import cl.uc.cimuce.catalogo.entity.Catalogos;
+import cl.uc.cimuce.catalogo.entity.PerfilUsuario;
+import cl.uc.cimuce.catalogo.entity.TipoContenido;
+import cl.uc.cimuce.catalogo.validation.ValorEnum;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+import java.util.List;
+
+/** Datos de entrada para crear o reemplazar un ítem del catálogo. */
+<span class="fc" id="L19">public record ProyectoRequest(</span>
+
+        @Schema(example = &quot;Sistema de Uniones Mecánicas para CLT en Zonas Sísmicas&quot;)
+        @NotBlank(message = &quot;es obligatorio&quot;)
+        @Size(min = 5, max = 150, message = &quot;debe tener entre 5 y 150 caracteres&quot;)
+        String titulo,
+
+        @NotBlank(message = &quot;es obligatoria&quot;)
+        @Size(max = 300, message = &quot;no puede superar 300 caracteres&quot;)
+        String descripcionBreve,
+
+        @NotBlank(message = &quot;es obligatoria&quot;)
+        @Size(max = 2000, message = &quot;no puede superar 2000 caracteres&quot;)
+        String descripcionDetallada,
+
+        @Schema(example = &quot;PROYECTO&quot;, allowableValues = {&quot;PROYECTO&quot;, &quot;CAPACIDAD_ID&quot;, &quot;PUBLICACION&quot;})
+        @NotBlank(message = &quot;es obligatorio&quot;)
+        @ValorEnum(enumClass = TipoContenido.class)
+        String tipoContenido,
+
+        @Schema(example = &quot;Ingeniería Estructural&quot;)
+        @NotBlank(message = &quot;es obligatoria&quot;)
+        @Pattern(regexp = Catalogos.REGEX_AREA,
+                message = &quot;debe ser Ingeniería Estructural, Construcción Industrializada, Sustentabilidad o Normalización&quot;)
+        String areaTematica,
+
+        @Schema(example = &quot;2025&quot;)
+        @NotNull(message = &quot;es obligatorio&quot;)
+        @Min(value = 2000, message = &quot;debe ser igual o posterior a 2000&quot;)
+        @Max(value = 2100, message = &quot;debe ser igual o anterior a 2100&quot;)
+        Integer anoEjecucion,
+
+        @Schema(example = &quot;En curso&quot;)
+        @NotBlank(message = &quot;es obligatorio&quot;)
+        @Pattern(regexp = Catalogos.REGEX_ESTADO, message = &quot;debe ser En curso, Finalizado o Publicado&quot;)
+        String estadoProyecto,
+
+        @Schema(example = &quot;img_madera_1&quot;)
+        @NotBlank(message = &quot;es obligatoria&quot;)
+        @Pattern(regexp = Catalogos.REGEX_IMAGEN_KEY, message = &quot;solo admite minúsculas, dígitos y guion bajo&quot;)
+        String imagenKey,
+
+        @Schema(example = &quot;CIMUC-P-027&quot;, description = &quot;Opcional. Si se omite en un PROYECTO se genera automáticamente.&quot;)
+        @Pattern(regexp = Catalogos.REGEX_CODIGO_QR, message = &quot;debe tener el formato CIMUC-P-000&quot;)
+        String codigoQr,
+
+        @Schema(example = &quot;[\&quot;EMPRESA\&quot;, \&quot;ACADEMIA\&quot;]&quot;)
+        @NotEmpty(message = &quot;debe incluir al menos un perfil&quot;)
+        @Size(max = 3, message = &quot;admite como máximo 3 perfiles&quot;)
+        List&lt;@NotBlank(message = &quot;no puede estar vacío&quot;) @ValorEnum(enumClass = PerfilUsuario.class) String&gt; perfilesAfines
+) {
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

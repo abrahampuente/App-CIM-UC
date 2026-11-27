@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RelacionService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-catalogo</a> &gt; <a href="index.source.html" class="el_package">cl.uc.cimuce.catalogo.service</a> &gt; <span class="el_source">RelacionService.java</span></div><h1>RelacionService.java</h1><pre class="source lang-java linenums">package cl.uc.cimuce.catalogo.service;
+
+import cl.uc.cimuce.catalogo.dto.RelacionResponse;
+import cl.uc.cimuce.catalogo.repository.ParProyectoIntegrante;
+import cl.uc.cimuce.catalogo.repository.ProyectoIntegranteRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Todas las relaciones Proyecto - Integrante en una sola respuesta (evita N+1 en la app). */
+@Service
+@Transactional(readOnly = true)
+public class RelacionService {
+
+    private final ProyectoIntegranteRepository relacionRepository;
+
+<span class="fc" id="L21">    public RelacionService(ProyectoIntegranteRepository relacionRepository) {</span>
+<span class="fc" id="L22">        this.relacionRepository = relacionRepository;</span>
+<span class="fc" id="L23">    }</span>
+
+    /** Las filas llegan ordenadas por proyecto y por id de relación; orden se numera dentro de cada proyecto. */
+    public List&lt;RelacionResponse&gt; listar() {
+<span class="fc" id="L27">        List&lt;ParProyectoIntegrante&gt; pares = relacionRepository.findParesOrdenados();</span>
+<span class="fc" id="L28">        Map&lt;Long, Integer&gt; siguiente = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L29">        List&lt;RelacionResponse&gt; relaciones = new ArrayList&lt;&gt;(pares.size());</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (ParProyectoIntegrante par : pares) {</span>
+<span class="fc" id="L31">            int orden = siguiente.merge(par.idProyecto(), 1, Integer::sum) - 1;</span>
+<span class="fc" id="L32">            relaciones.add(new RelacionResponse(par.idProyecto(), par.idIntegrante(), orden));</span>
+<span class="fc" id="L33">        }</span>
+<span class="fc" id="L34">        return relaciones;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
