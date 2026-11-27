@@ -107,10 +107,11 @@ fun BannerSinConexion(onReintentar: () -> Unit, modifier: Modifier = Modifier) {
         Icon(Icons.Filled.CloudOff, contentDescription = null, tint = Etiqueta, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(
-            text = "Sin conexión · mostrando datos guardados",
+            text = "Sin conexión · datos guardados",
             fontFamily = SansCuerpo,
             fontSize = 13.sp,
             color = TextoSecundario,
+            maxLines = 1,
             modifier = Modifier.weight(1f)
         )
         TextButton(onClick = onReintentar) {

@@ -1,11 +1,9 @@
 package cl.uc.cimuce.ui.screens.contacto
 
-import cl.uc.cimuce.ui.theme.Link
-import cl.uc.cimuce.ui.AppViewModelProvider
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -21,64 +18,77 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BookmarkRemove
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.uc.cimuce.data.model.DatosSolicitud
+import cl.uc.cimuce.data.model.EstadoSolicitud
 import cl.uc.cimuce.data.model.PerfilUsuario
 import cl.uc.cimuce.data.model.Proyecto
+import cl.uc.cimuce.data.model.Solicitud
 import cl.uc.cimuce.data.seed.SeedLocal
+import cl.uc.cimuce.ui.AppViewModelProvider
+import cl.uc.cimuce.ui.UiState
 import cl.uc.cimuce.ui.components.DialogExito
 import cl.uc.cimuce.ui.components.EncabezadoPestana
 import cl.uc.cimuce.ui.components.EtiquetaSeccion
+import cl.uc.cimuce.ui.components.ListaCargando
 import cl.uc.cimuce.ui.components.TarjetaRecienteHorizontal
+import cl.uc.cimuce.ui.components.TarjetaSolicitud
+import cl.uc.cimuce.ui.screens.solicitud.AperturaFormulario
+import cl.uc.cimuce.ui.screens.solicitud.FormularioSolicitudSheet
+import cl.uc.cimuce.ui.screens.solicitud.ResultadoFormulario
 import cl.uc.cimuce.ui.theme.Blanco
-import cl.uc.cimuce.ui.theme.BordeChip
 import cl.uc.cimuce.ui.theme.BordeSuave
 import cl.uc.cimuce.ui.theme.CIMUCETheme
 import cl.uc.cimuce.ui.theme.Caramelo
 import cl.uc.cimuce.ui.theme.Crema
 import cl.uc.cimuce.ui.theme.Etiqueta
+import cl.uc.cimuce.ui.theme.Link
 import cl.uc.cimuce.ui.theme.SansCuerpo
 import cl.uc.cimuce.ui.theme.SerifTitulos
 import cl.uc.cimuce.ui.theme.TextoCuerpo
 import cl.uc.cimuce.ui.theme.TextoSecundario
 import cl.uc.cimuce.ui.theme.TextoSobreVerde
 import cl.uc.cimuce.ui.theme.VerdeOscuro
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContactoScreen(
     perfilOnboarding: PerfilUsuario?,
@@ -88,45 +98,92 @@ fun ContactoScreen(
     onCambiarPerfil: () -> Unit,
     viewModel: ContactoViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
-    LaunchedEffect(perfilOnboarding) { viewModel.precargarPerfil(perfilOnboarding) }
-    val formulario by viewModel.formulario.collectAsStateWithLifecycle()
+    val solicitudes by viewModel.solicitudes.collectAsStateWithLifecycle()
+    val refrescando by viewModel.refrescando.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
-    ContactoContenido(
-        formulario = formulario,
-        guardados = guardados,
-        onNombre = viewModel::cambiarNombre,
-        onOrganizacion = viewModel::cambiarOrganizacion,
-        onPerfil = viewModel::cambiarPerfil,
-        onMensaje = viewModel::cambiarMensaje,
-        onEnviar = viewModel::enviar,
-        onQuitarFavorito = onQuitarFavorito,
-        onAbrirDetalle = onAbrirDetalle,
-        perfilActual = perfilOnboarding,
-        onCambiarPerfil = onCambiarPerfil
-    )
+    var apertura by rememberSaveable { mutableStateOf<AperturaFormulario?>(null) }
+    var resultado by rememberSaveable { mutableStateOf<ResultadoFormulario?>(null) }
+    var porEliminar by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    if (formulario.enviado) {
-        DialogExito(
-            titulo = "¡Solicitud enviada con éxito!",
-            mensaje = "El equipo de CIM UC revisará tu requerimiento",
-            onCerrar = viewModel::cerrarExito
+    // Cada vez que se entra a Contacto se traen los cambios del servidor (p. ej. estados desde Postman).
+    LaunchedEffect(Unit) { viewModel.alEntrar() }
+    LaunchedEffect(Unit) { viewModel.avisos.collect { snackbar.showSnackbar(it, duration = SnackbarDuration.Long) } }
+
+    Box(Modifier.fillMaxSize()) {
+        PullToRefreshBox(isRefreshing = refrescando, onRefresh = viewModel::refrescar, modifier = Modifier.fillMaxSize()) {
+            ContactoContenido(
+                solicitudes = (solicitudes as? UiState.Exito)?.datos.orEmpty(),
+                cargandoSolicitudes = solicitudes is UiState.Cargando,
+                guardados = guardados,
+                perfilActual = perfilOnboarding,
+                onNuevaSolicitud = { apertura = AperturaFormulario() },
+                onEditar = { apertura = AperturaFormulario(localIdEdicion = it) },
+                onEliminar = { porEliminar = it },
+                onQuitarFavorito = onQuitarFavorito,
+                onAbrirDetalle = onAbrirDetalle,
+                onCambiarPerfil = onCambiarPerfil
+            )
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp)) { datos ->
+            // "Deshacer" en caramelo (el acento de la app) en vez del morado por defecto de Material.
+            Snackbar(datos, actionColor = Caramelo)
+        }
+    }
+
+    apertura?.let { a ->
+        FormularioSolicitudSheet(
+            apertura = a,
+            onCerrar = { apertura = null },
+            onTerminado = {
+                apertura = null
+                resultado = it
+            }
+        )
+    }
+    resultado?.let { DialogExito(titulo = it.titulo, mensaje = it.mensaje, onCerrar = { resultado = null }) }
+
+    porEliminar?.let { localId ->
+        AlertDialog(
+            onDismissRequest = { porEliminar = null },
+            containerColor = Blanco,
+            title = { Text("¿Eliminar solicitud?", fontFamily = SerifTitulos, fontWeight = FontWeight.Bold) },
+            text = { Text("También se eliminará del servidor del CIM UC.", fontFamily = SansCuerpo) },
+            confirmButton = {
+                TextButton(onClick = {
+                    porEliminar = null
+                    viewModel.eliminarConDeshacer(localId)
+                    scope.launch {
+                        // Indefinite + timeout: el "Deshacer" dura exactamente lo que espera el ViewModel (5 s).
+                        val accion = withTimeoutOrNull(ContactoViewModel.ESPERA_DESHACER_MS) {
+                            snackbar.showSnackbar("Solicitud eliminada", actionLabel = "Deshacer", duration = SnackbarDuration.Indefinite)
+                        }
+                        if (accion == SnackbarResult.ActionPerformed) viewModel.deshacer(localId)
+                    }
+                }) { Text("Eliminar", fontFamily = SansCuerpo, fontWeight = FontWeight.SemiBold, color = Link) }
+            },
+            dismissButton = {
+                TextButton(onClick = { porEliminar = null }) {
+                    Text("Cancelar", fontFamily = SansCuerpo, color = TextoSecundario)
+                }
+            }
         )
     }
 }
 
 @Composable
 fun ContactoContenido(
-    formulario: FormularioContacto,
+    solicitudes: List<SolicitudItem>,
+    cargandoSolicitudes: Boolean,
     guardados: List<Proyecto>,
-    onNombre: (String) -> Unit,
-    onOrganizacion: (String) -> Unit,
-    onPerfil: (PerfilUsuario) -> Unit,
-    onMensaje: (String) -> Unit,
-    onEnviar: () -> Unit,
+    perfilActual: PerfilUsuario?,
+    onNuevaSolicitud: () -> Unit,
+    onEditar: (Long) -> Unit,
+    onEliminar: (Long) -> Unit,
     onQuitarFavorito: (Int) -> Unit,
     onAbrirDetalle: (Int) -> Unit,
-    perfilActual: PerfilUsuario? = null,
-    onCambiarPerfil: () -> Unit = {}
+    onCambiarPerfil: () -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(Crema).statusBarsPadding(),
@@ -136,21 +193,28 @@ fun ContactoContenido(
         item { EncabezadoPestana("Contacto", "Conecta con el Centro UC de Innovación en Madera") }
         item { TarjetaDatosContacto() }
         item { FilaPerfil(perfilActual, onCambiarPerfil) }
-        item {
-            Formulario(formulario, onNombre, onOrganizacion, onPerfil, onMensaje, onEnviar)
-        }
-        item { EtiquetaSeccion("Mis guardados", Modifier.padding(top = 8.dp)) }
-        if (guardados.isEmpty()) {
-            item {
-                Text(
-                    text = "Guarda proyectos con ♡ o con el Modo Feria",
-                    fontFamily = SansCuerpo,
-                    fontSize = 14.sp,
-                    color = TextoSecundario
+        item { TarjetaNuevaSolicitud(onNuevaSolicitud) }
+
+        item { EtiquetaSeccion("Mis solicitudes", Modifier.padding(top = 8.dp)) }
+        when {
+            cargandoSolicitudes -> item { ListaCargando(cantidad = 2) }
+            solicitudes.isEmpty() -> item { TextoVacio("Aún no has enviado solicitudes") }
+            else -> items(solicitudes, key = { "solicitud-${it.solicitud.localId}" }) { item ->
+                TarjetaSolicitud(
+                    solicitud = item.solicitud,
+                    tituloProyecto = item.tituloProyecto,
+                    onEditar = { onEditar(item.solicitud.localId) },
+                    onEliminar = { onEliminar(item.solicitud.localId) },
+                    modifier = Modifier.animateItem()
                 )
             }
+        }
+
+        item { EtiquetaSeccion("Mis guardados", Modifier.padding(top = 8.dp)) }
+        if (guardados.isEmpty()) {
+            item { TextoVacio("Guarda proyectos con ♡ o con el Modo Feria") }
         } else {
-            items(guardados, key = { it.idProyecto }) { p ->
+            items(guardados, key = { "guardado-${it.idProyecto}" }) { p ->
                 TarjetaRecienteHorizontal(
                     proyecto = p,
                     onClick = { onAbrirDetalle(p.idProyecto) },
@@ -162,6 +226,41 @@ fun ContactoContenido(
                     }
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun TextoVacio(texto: String) {
+    Text(text = texto, fontFamily = SansCuerpo, fontSize = 14.sp, color = TextoSecundario)
+}
+
+/** Reemplaza al formulario en línea: mismo estilo de tarjeta, el formulario se abre en un bottom sheet. */
+@Composable
+private fun TarjetaNuevaSolicitud(onNuevaSolicitud: () -> Unit) {
+    val forma = RoundedCornerShape(20.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Blanco, forma)
+            .border(1.dp, BordeSuave, forma)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("Envíanos tu solicitud", fontFamily = SerifTitulos, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = TextoCuerpo)
+        Text(
+            "Cuéntanos qué necesitas; puedes asociarla a un proyecto y seguir su estado aquí.",
+            fontFamily = SansCuerpo,
+            fontSize = 14.sp,
+            color = TextoSecundario
+        )
+        Button(
+            onClick = onNuevaSolicitud,
+            modifier = Modifier.fillMaxWidth().height(52.dp).padding(top = 4.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Caramelo, contentColor = Color.White)
+        ) {
+            Text("Nueva solicitud", fontFamily = SansCuerpo, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
     }
 }
@@ -215,161 +314,34 @@ private fun FilaDato(icono: ImageVector, texto: String) {
     }
 }
 
-@Composable
-private fun Formulario(
-    formulario: FormularioContacto,
-    onNombre: (String) -> Unit,
-    onOrganizacion: (String) -> Unit,
-    onPerfil: (PerfilUsuario) -> Unit,
-    onMensaje: (String) -> Unit,
-    onEnviar: () -> Unit
-) {
-    val forma = RoundedCornerShape(20.dp)
-    val errores = formulario.mostrarErrores
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Blanco, forma)
-            .border(1.dp, BordeSuave, forma)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            text = "Envíanos tu solicitud",
-            fontFamily = SerifTitulos,
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            color = TextoCuerpo
-        )
-        Campo("Nombre", formulario.nombre, onNombre, errores && formulario.nombreInvalido)
-        Campo("Organización", formulario.organizacion, onOrganizacion, errores && formulario.organizacionInvalida)
-        SelectorPerfil(formulario.perfil, onPerfil, errores && formulario.perfilInvalido)
-        Campo(
-            etiqueta = "Mensaje",
-            valor = formulario.mensaje,
-            onCambio = onMensaje,
-            conError = errores && formulario.mensajeInvalido,
-            multilinea = true
-        )
-        Button(
-            onClick = onEnviar,
-            modifier = Modifier.fillMaxWidth().height(52.dp).padding(top = 4.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Caramelo, contentColor = Color.White)
-        ) {
-            Text("Enviar solicitud", fontFamily = SansCuerpo, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-        }
-    }
-}
-
-private val EstiloCampo = TextStyle(fontFamily = SansCuerpo, fontSize = 15.sp, color = TextoCuerpo)
-
-@Composable
-private fun coloresCampo() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = VerdeOscuro,
-    unfocusedBorderColor = BordeChip,
-    focusedLabelColor = VerdeOscuro,
-    unfocusedLabelColor = TextoSecundario,
-    cursorColor = VerdeOscuro,
-    focusedContainerColor = Blanco,
-    unfocusedContainerColor = Blanco
-)
-
-@Composable
-private fun Campo(
-    etiqueta: String,
-    valor: String,
-    onCambio: (String) -> Unit,
-    conError: Boolean,
-    multilinea: Boolean = false
-) {
-    OutlinedTextField(
-        value = valor,
-        onValueChange = onCambio,
-        label = { Text(etiqueta, fontFamily = SansCuerpo) },
-        isError = conError,
-        supportingText = if (conError) {
-            { Text("Este campo es obligatorio", fontFamily = SansCuerpo) }
-        } else null,
-        singleLine = !multilinea,
-        minLines = if (multilinea) 4 else 1,
-        textStyle = EstiloCampo,
-        shape = RoundedCornerShape(12.dp),
-        colors = coloresCampo(),
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            imeAction = if (multilinea) ImeAction.Default else ImeAction.Next
-        ),
-        modifier = Modifier.fillMaxWidth().then(if (multilinea) Modifier.heightIn(min = 120.dp) else Modifier)
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SelectorPerfil(
-    perfil: PerfilUsuario?,
-    onPerfil: (PerfilUsuario) -> Unit,
-    conError: Boolean
-) {
-    var abierto by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = abierto, onExpandedChange = { abierto = it }) {
-        OutlinedTextField(
-            value = perfil?.etiqueta.orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text("Perfil", fontFamily = SansCuerpo) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = abierto) },
-            isError = conError,
-            supportingText = if (conError) {
-                { Text("Elige un perfil", fontFamily = SansCuerpo) }
-            } else null,
-            textStyle = EstiloCampo,
-            shape = RoundedCornerShape(12.dp),
-            colors = coloresCampo(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-        )
-        ExposedDropdownMenu(
-            expanded = abierto,
-            onDismissRequest = { abierto = false },
-            containerColor = Blanco
-        ) {
-            PerfilUsuario.entries.forEach { opcion ->
-                DropdownMenuItem(
-                    text = { Text(opcion.etiqueta, fontFamily = SansCuerpo) },
-                    onClick = {
-                        onPerfil(opcion)
-                        abierto = false
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Preview(showBackground = true, widthDp = 360, heightDp = 1600)
+@Preview(showBackground = true, widthDp = 360, heightDp = 1700)
 @Composable
 private fun ContactoPreview() {
+    val datos = DatosSolicitud(
+        "Camila Fuentes", "Constructora Ñuble Sur", "camila@ejemplo.cl", PerfilUsuario.EMPRESA,
+        "Nos interesa conocer los ensayos de uniones mecánicas para CLT.", 1
+    )
     CIMUCETheme {
         ContactoContenido(
-            formulario = FormularioContacto(perfil = PerfilUsuario.ACADEMIA, mostrarErrores = true),
+            solicitudes = listOf(
+                SolicitudItem(Solicitud(1, 1, datos, EstadoSolicitud.EN_REVISION, 1_764_200_000_000, false), SeedLocal.getPorId(1)!!.titulo),
+                SolicitudItem(Solicitud(2, null, datos.copy(idProyecto = null), EstadoSolicitud.PENDIENTE, 1_764_300_000_000, true), null)
+            ),
+            cargandoSolicitudes = false,
             guardados = listOf(SeedLocal.getPorId(1)!!, SeedLocal.getPorId(21)!!),
-            onNombre = {}, onOrganizacion = {}, onPerfil = {}, onMensaje = {}, onEnviar = {},
-            onQuitarFavorito = {}, onAbrirDetalle = {}
+            perfilActual = PerfilUsuario.ACADEMIA,
+            onNuevaSolicitud = {}, onEditar = {}, onEliminar = {}, onQuitarFavorito = {}, onAbrirDetalle = {}, onCambiarPerfil = {}
         )
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 1200)
+@Preview(showBackground = true, widthDp = 360, heightDp = 900)
 @Composable
-private fun ContactoSinGuardadosPreview() {
+private fun ContactoVacioPreview() {
     CIMUCETheme {
         ContactoContenido(
-            formulario = FormularioContacto(),
-            guardados = emptyList(),
-            onNombre = {}, onOrganizacion = {}, onPerfil = {}, onMensaje = {}, onEnviar = {},
-            onQuitarFavorito = {}, onAbrirDetalle = {}
+            solicitudes = emptyList(), cargandoSolicitudes = false, guardados = emptyList(), perfilActual = null,
+            onNuevaSolicitud = {}, onEditar = {}, onEliminar = {}, onQuitarFavorito = {}, onAbrirDetalle = {}, onCambiarPerfil = {}
         )
     }
 }

@@ -1,5 +1,6 @@
 package cl.uc.cimuce.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -43,7 +44,11 @@ data class SolicitudEntity(
     /** epoch millis */
     val fechaCreacion: Long,
     val fechaActualizacion: Long,
-    val estadoSync: EstadoSyncSolicitud
+    val estadoSync: EstadoSyncSolicitud,
+    /** Mensaje del último rechazo del servidor (400/404); null si no hay nada que corregir. (v2) */
+    val errorSync: String? = null,
+    /** Errores por campo del backend ({"email": "debe ser un email válido"}). (v2) */
+    @ColumnInfo(defaultValue = "{}") val camposError: Map<String, String> = emptyMap()
 )
 
 @Entity(

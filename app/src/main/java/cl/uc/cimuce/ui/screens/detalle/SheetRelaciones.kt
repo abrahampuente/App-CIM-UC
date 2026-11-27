@@ -20,11 +20,7 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,7 +33,6 @@ import cl.uc.cimuce.data.model.Integrante
 import cl.uc.cimuce.data.model.Proyecto
 import cl.uc.cimuce.data.seed.SeedLocal
 import cl.uc.cimuce.ui.components.AvatarCirculo
-import cl.uc.cimuce.ui.components.DialogExito
 import cl.uc.cimuce.ui.components.EtiquetaSeccion
 import cl.uc.cimuce.ui.components.TarjetaRecienteHorizontal
 import cl.uc.cimuce.ui.theme.BordeChip
@@ -63,11 +58,11 @@ fun SheetRelaciones(
     iniciativas: List<Proyecto>,
     idProyectoActual: Int,
     onCerrar: () -> Unit,
+    onContactar: () -> Unit,
     onAbrirIniciativa: (Int) -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 ) {
     val scope = rememberCoroutineScope()
-    var mostrarExito by rememberSaveable { mutableStateOf(false) }
 
     // Anima el cierre antes de quitar el sheet de la composición.
     fun cerrarY(accion: () -> Unit) {
@@ -85,17 +80,10 @@ fun SheetRelaciones(
             indiceColor = indiceColor,
             iniciativas = iniciativas,
             idProyectoActual = idProyectoActual,
-            onContactar = { mostrarExito = true },
+            // Cierra este sheet con animación y abre el formulario de solicitud (mensaje prellenado).
+            onContactar = { cerrarY(onContactar) },
             onCerrar = { cerrarY(onCerrar) },
             onAbrirIniciativa = { id -> cerrarY { onAbrirIniciativa(id) } }
-        )
-    }
-
-    if (mostrarExito) {
-        DialogExito(
-            titulo = "¡Solicitud enviada con éxito!",
-            mensaje = "Tu solicitud a ${integrante.nombreCorto} fue enviada",
-            onCerrar = { mostrarExito = false }
         )
     }
 }

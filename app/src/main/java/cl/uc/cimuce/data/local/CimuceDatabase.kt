@@ -1,6 +1,7 @@
 package cl.uc.cimuce.data.local
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -17,7 +18,7 @@ import cl.uc.cimuce.data.local.entity.ProyectoEntity
 import cl.uc.cimuce.data.local.entity.ProyectoIntegranteEntity
 import cl.uc.cimuce.data.local.entity.SolicitudEntity
 
-/** Base local v1: todas las tablas (catálogo + vinculación) definidas desde ya para evitar migraciones. */
+/** Base local (v1 → v2): todas las tablas (catálogo + vinculación) definidas desde ya para evitar migraciones. */
 @Database(
     entities = [
         ProyectoEntity::class,
@@ -28,8 +29,10 @@ import cl.uc.cimuce.data.local.entity.SolicitudEntity
         SolicitudEntity::class,
         EscaneoEntity::class
     ],
-    version = 1,
-    exportSchema = true
+    version = 2,
+    exportSchema = true,
+    // v2 (Fase 4): solicitud.errorSync y solicitud.camposError. Solo agrega columnas → migración automática.
+    autoMigrations = [AutoMigration(from = 1, to = 2)]
 )
 @TypeConverters(Converters::class)
 abstract class CimuceDatabase : RoomDatabase() {

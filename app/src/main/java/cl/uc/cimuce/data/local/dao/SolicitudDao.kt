@@ -25,8 +25,14 @@ interface SolicitudDao {
     @Query("SELECT * FROM solicitud WHERE estadoSync != 'SINCRONIZADO' ORDER BY localId")
     suspend fun pendientes(): List<SolicitudEntity>
 
+    @Query("SELECT * FROM solicitud")
+    suspend fun todas(): List<SolicitudEntity>
+
     @Insert
     suspend fun insertar(solicitud: SolicitudEntity): Long
+
+    @Insert
+    suspend fun insertarTodas(solicitudes: List<SolicitudEntity>)
 
     @Update
     suspend fun actualizar(solicitud: SolicitudEntity)

@@ -1,5 +1,8 @@
 package cl.uc.cimuce.ui.screens.detalle
 
+import cl.uc.cimuce.ui.screens.solicitud.ResultadoFormulario
+import cl.uc.cimuce.ui.screens.solicitud.FormularioSolicitudSheet
+import cl.uc.cimuce.ui.screens.solicitud.AperturaFormulario
 import cl.uc.cimuce.ui.components.BloqueCargando
 import cl.uc.cimuce.ui.UiState
 import cl.uc.cimuce.ui.AppViewModelProvider
@@ -134,8 +137,10 @@ fun DetalleContenido(
     iniciativasDe: (Int) -> List<Proyecto>,
     onAbrirIniciativa: (Int) -> Unit
 ) {
-    var mostrarExito by rememberSaveable { mutableStateOf(false) }
     var idIntegranteAbierto by rememberSaveable { mutableStateOf<Int?>(null) }
+    // Formulario real (F4): reemplaza al pop-up simulado; el DialogExito se muestra al terminar.
+    var apertura by rememberSaveable { mutableStateOf<AperturaFormulario?>(null) }
+    var resultado by rememberSaveable { mutableStateOf<ResultadoFormulario?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(Crema),
@@ -213,16 +218,20 @@ fun DetalleContenido(
             )
         }
 
-        item { TarjetaColaborar(onContactar = { mostrarExito = true }) }
+        item { TarjetaColaborar(onContactar = { apertura = AperturaFormulario(idProyecto = proyecto.idProyecto) }) }
     }
 
-    if (mostrarExito) {
-        DialogExito(
-            titulo = "¡Solicitud enviada con éxito!",
-            mensaje = "El equipo de CIM UC revisará tu requerimiento",
-            onCerrar = { mostrarExito = false }
+    apertura?.let { a ->
+        FormularioSolicitudSheet(
+            apertura = a,
+            onCerrar = { apertura = null },
+            onTerminado = {
+                apertura = null
+                resultado = it
+            }
         )
     }
+    resultado?.let { DialogExito(titulo = it.titulo, mensaje = it.mensaje, onCerrar = { resultado = null }) }
 
     // Relaciones del integrante (F3): bottom sheet en vez de una pantalla nueva (NF2).
     val indice = integrantes.indexOfFirst { it.idIntegrante == idIntegranteAbierto }
@@ -234,6 +243,13 @@ fun DetalleContenido(
             iniciativas = iniciativasDe(integrante.idIntegrante),
             idProyectoActual = proyecto.idProyecto,
             onCerrar = { idIntegranteAbierto = null },
+            onContactar = {
+                idIntegranteAbierto = null
+                apertura = AperturaFormulario(
+                    idProyecto = proyecto.idProyecto,
+                    mensaje = "Me interesa colaborar con ${integrante.nombreCorto}…"
+                )
+            },
             onAbrirIniciativa = { id ->
                 idIntegranteAbierto = null
                 onAbrirIniciativa(id)

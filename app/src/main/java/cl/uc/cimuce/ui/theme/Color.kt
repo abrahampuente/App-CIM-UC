@@ -34,3 +34,10 @@ val ChipVerdeFondo = Color(0xFFE6EFE6)
 val ChipVerdeTexto = Color(0xFF2F6B3E)
 val ChipCafeFondo = Color(0xFFF5E6DA)
 val ChipCafeTexto = Color(0xFF8A5A3A)
+
+// Fase 4: estados de solicitud y errores de formulario
+val ChipAmbarFondo = Color(0xFFFBEBC8) // PENDIENTE
+val ChipAmbarTexto = Color(0xFF7A5200)
+val ChipAzulFondo = Color(0xFFE3ECF6) // EN_REVISION
+val ChipAzulTexto = Color(0xFF2E5A88)
+val TextoError = Color(0xFFB3261E)

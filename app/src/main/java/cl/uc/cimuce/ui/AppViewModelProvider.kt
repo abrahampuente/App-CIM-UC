@@ -1,5 +1,6 @@
 package cl.uc.cimuce.ui
 
+import cl.uc.cimuce.ui.screens.solicitud.FormularioSolicitudViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
@@ -18,13 +19,20 @@ object AppViewModelProvider {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
             val c = contenedor()
-            AppViewModel(c.catalogoRepository, c.favoritoRepository, c.feriaRepository, c.preferencias)
+            AppViewModel(c.catalogoRepository, c.favoritoRepository, c.feriaRepository, c.preferencias, c.vinculacionRepository)
         }
         initializer { InicioViewModel(contenedor().catalogoRepository) }
         initializer { ExplorarViewModel(createSavedStateHandle(), contenedor().catalogoRepository) }
         initializer { DetalleViewModel(createSavedStateHandle(), contenedor().catalogoRepository) }
         initializer { NovedadesViewModel(contenedor().catalogoRepository) }
-        initializer { ContactoViewModel() }
+        initializer {
+            val c = contenedor()
+            ContactoViewModel(c.vinculacionRepository, c.catalogoRepository, c.scopeApp)
+        }
+        initializer {
+            val c = contenedor()
+            FormularioSolicitudViewModel(c.vinculacionRepository, c.catalogoRepository, c.preferencias)
+        }
     }
 }
 

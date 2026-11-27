@@ -23,6 +23,9 @@ interface FavoritoDao {
     @Query("UPDATE favorito SET estadoSync = :estado WHERE idProyecto = :idProyecto")
     suspend fun cambiarEstado(idProyecto: Int, estado: EstadoSyncFavorito)
 
+    @Query("SELECT * FROM favorito")
+    suspend fun todos(): List<FavoritoEntity>
+
     @Upsert
     suspend fun guardar(favorito: FavoritoEntity)
 

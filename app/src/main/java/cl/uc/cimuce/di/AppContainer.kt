@@ -1,5 +1,12 @@
 package cl.uc.cimuce.di
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
+import cl.uc.cimuce.data.sync.ProgramadorWorkManager
+import cl.uc.cimuce.data.sync.TransaccionadorRoom
+import cl.uc.cimuce.data.sync.VinculacionRepositoryImpl
+import cl.uc.cimuce.data.sync.VinculacionRepository
 import android.content.Context
 import androidx.room.withTransaction
 import cl.uc.cimuce.BuildConfig
@@ -28,11 +35,17 @@ interface AppContainer {
     val catalogoRepository: CatalogoRepository
     val favoritoRepository: FavoritoRepository
     val feriaRepository: FeriaRepository
+    val vinculacionRepository: VinculacionRepository
+
+    /** Vive mientras viva el proceso (sincronizaciones que no dependen de una pantalla). */
+    val scopeApp: CoroutineScope
 }
 
 class AppContainerImpl(context: Context) : AppContainer {
 
     private val appContext = context.applicationContext
+
+    override val scopeApp: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val okHttp by lazy { ClienteRed.okHttp() }
 
@@ -67,6 +80,20 @@ class AppContainerImpl(context: Context) : AppContainer {
             escaneoDao = database.escaneoDao(),
             favoritos = favoritoRepository,
             enTransaccion = { bloque -> database.withTransaction { bloque() } }
+        )
+    }
+
+    override val vinculacionRepository: VinculacionRepository by lazy {
+        VinculacionRepositoryImpl(
+            api = vinculacionApi,
+            solicitudDao = database.solicitudDao(),
+            favoritoDao = database.favoritoDao(),
+            escaneoDao = database.escaneoDao(),
+            preferencias = preferencias,
+            transaccion = TransaccionadorRoom(database),
+            programador = ProgramadorWorkManager(appContext),
+            json = ClienteRed.json,
+            scope = scopeApp
         )
     }
 }

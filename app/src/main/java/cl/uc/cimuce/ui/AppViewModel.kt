@@ -1,5 +1,6 @@
 package cl.uc.cimuce.ui
 
+import cl.uc.cimuce.data.sync.VinculacionRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.uc.cimuce.data.model.PerfilUsuario
@@ -27,7 +28,8 @@ class AppViewModel(
     private val catalogo: CatalogoRepository,
     private val favoritosRepo: FavoritoRepository,
     private val feria: FeriaRepository,
-    private val preferencias: PreferenciasRepository
+    private val preferencias: PreferenciasRepository,
+    private val vinculacion: VinculacionRepository
 ) : ViewModel() {
 
     val sesion: StateFlow<EstadoSesion> = preferencias.perfil
@@ -56,6 +58,8 @@ class AppViewModel(
     init {
         // Refresco al abrir la app; si falla y Room está vacío, el repositorio carga el seed local.
         viewModelScope.launch { catalogo.refrescar() }
+        // Y sube/baja solicitudes, favoritos y escaneos pendientes.
+        vinculacion.sincronizarEnSegundoPlano()
     }
 
     fun elegirPerfil(perfil: PerfilUsuario) {
@@ -63,7 +67,10 @@ class AppViewModel(
     }
 
     fun toggleFavorito(id: Int) {
-        viewModelScope.launch { favoritosRepo.alternar(id) }
+        viewModelScope.launch {
+            favoritosRepo.alternar(id) // Room primero: la UI responde al instante
+            vinculacion.sincronizar() // luego al servidor (si no hay red queda pendiente)
+        }
     }
 
     /**
@@ -75,7 +82,10 @@ class AppViewModel(
             .filter { it.codigoQr != null && it.idProyecto !in favoritos.value }
             .randomOrNull()
             ?: return null
-        viewModelScope.launch { feria.registrarEscaneo(elegido) }
+        viewModelScope.launch {
+            feria.registrarEscaneo(elegido)
+            vinculacion.sincronizar() // POST /escaneos; el favoritoCreado del servidor se reconcilia sin duplicar
+        }
         return elegido
     }
 }

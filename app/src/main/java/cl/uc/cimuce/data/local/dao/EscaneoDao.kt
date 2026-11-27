@@ -16,8 +16,14 @@ interface EscaneoDao {
     @Query("SELECT * FROM escaneo WHERE estadoSync = 'PENDIENTE_CREAR' ORDER BY localId")
     suspend fun pendientes(): List<EscaneoEntity>
 
+    @Query("SELECT * FROM escaneo")
+    suspend fun todos(): List<EscaneoEntity>
+
     @Insert
     suspend fun insertar(escaneo: EscaneoEntity): Long
+
+    @Query("DELETE FROM escaneo WHERE localId = :localId")
+    suspend fun eliminar(localId: Long)
 
     @Query("UPDATE escaneo SET remoteId = :remoteId, estadoSync = :estado WHERE localId = :localId")
     suspend fun marcarSincronizado(localId: Long, remoteId: Long, estado: EstadoSyncEscaneo = EstadoSyncEscaneo.SINCRONIZADO)

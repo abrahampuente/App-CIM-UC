@@ -1,0 +1,512 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "6d9f5a312d4dac7b044991c1f88ba892",
+    "entities": [
+      {
+        "tableName": "proyecto",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`idProyecto` INTEGER NOT NULL, `titulo` TEXT NOT NULL, `descripcionBreve` TEXT NOT NULL, `descripcionDetallada` TEXT NOT NULL, `tipoContenido` TEXT NOT NULL, `areaTematica` TEXT NOT NULL, `anoEjecucion` INTEGER NOT NULL, `estadoProyecto` TEXT NOT NULL, `imagenKey` TEXT NOT NULL, `codigoQr` TEXT, `perfilesAfines` TEXT NOT NULL, `textoBusqueda` TEXT NOT NULL, PRIMARY KEY(`idProyecto`))",
+        "fields": [
+          {
+            "fieldPath": "idProyecto",
+            "columnName": "idProyecto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titulo",
+            "columnName": "titulo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descripcionBreve",
+            "columnName": "descripcionBreve",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descripcionDetallada",
+            "columnName": "descripcionDetallada",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipoContenido",
+            "columnName": "tipoContenido",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "areaTematica",
+            "columnName": "areaTematica",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anoEjecucion",
+            "columnName": "anoEjecucion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estadoProyecto",
+            "columnName": "estadoProyecto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "imagenKey",
+            "columnName": "imagenKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "codigoQr",
+            "columnName": "codigoQr",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "perfilesAfines",
+            "columnName": "perfilesAfines",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "textoBusqueda",
+            "columnName": "textoBusqueda",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "idProyecto"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_proyecto_tipoContenido",
+            "unique": false,
+            "columnNames": [
+              "tipoContenido"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_proyecto_tipoContenido` ON `${TABLE_NAME}` (`tipoContenido`)"
+          },
+          {
+            "name": "index_proyecto_areaTematica",
+            "unique": false,
+            "columnNames": [
+              "areaTematica"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_proyecto_areaTematica` ON `${TABLE_NAME}` (`areaTematica`)"
+          },
+          {
+            "name": "index_proyecto_codigoQr",
+            "unique": true,
+            "columnNames": [
+              "codigoQr"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_proyecto_codigoQr` ON `${TABLE_NAME}` (`codigoQr`)"
+          }
+        ]
+      },
+      {
+        "tableName": "integrante",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`idIntegrante` INTEGER NOT NULL, `nombreCompleto` TEXT NOT NULL, `nombreCorto` TEXT NOT NULL, `rolCargo` TEXT NOT NULL, `organizacionAsociada` TEXT NOT NULL, PRIMARY KEY(`idIntegrante`))",
+        "fields": [
+          {
+            "fieldPath": "idIntegrante",
+            "columnName": "idIntegrante",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombreCompleto",
+            "columnName": "nombreCompleto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombreCorto",
+            "columnName": "nombreCorto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rolCargo",
+            "columnName": "rolCargo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "organizacionAsociada",
+            "columnName": "organizacionAsociada",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "idIntegrante"
+          ]
+        }
+      },
+      {
+        "tableName": "proyecto_integrante",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`idProyecto` INTEGER NOT NULL, `idIntegrante` INTEGER NOT NULL, `orden` INTEGER NOT NULL, PRIMARY KEY(`idProyecto`, `idIntegrante`), FOREIGN KEY(`idProyecto`) REFERENCES `proyecto`(`idProyecto`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`idIntegrante`) REFERENCES `integrante`(`idIntegrante`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "idProyecto",
+            "columnName": "idProyecto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idIntegrante",
+            "columnName": "idIntegrante",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "orden",
+            "columnName": "orden",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "idProyecto",
+            "idIntegrante"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_proyecto_integrante_idProyecto",
+            "unique": false,
+            "columnNames": [
+              "idProyecto"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_proyecto_integrante_idProyecto` ON `${TABLE_NAME}` (`idProyecto`)"
+          },
+          {
+            "name": "index_proyecto_integrante_idIntegrante",
+            "unique": false,
+            "columnNames": [
+              "idIntegrante"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_proyecto_integrante_idIntegrante` ON `${TABLE_NAME}` (`idIntegrante`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "proyecto",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "idProyecto"
+            ],
+            "referencedColumns": [
+              "idProyecto"
+            ]
+          },
+          {
+            "table": "integrante",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "idIntegrante"
+            ],
+            "referencedColumns": [
+              "idIntegrante"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "novedad",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`idNovedad` INTEGER NOT NULL, `titulo` TEXT NOT NULL, `resumen` TEXT NOT NULL, `fecha` TEXT NOT NULL, `imagenKey` TEXT NOT NULL, PRIMARY KEY(`idNovedad`))",
+        "fields": [
+          {
+            "fieldPath": "idNovedad",
+            "columnName": "idNovedad",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titulo",
+            "columnName": "titulo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resumen",
+            "columnName": "resumen",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "imagenKey",
+            "columnName": "imagenKey",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "idNovedad"
+          ]
+        }
+      },
+      {
+        "tableName": "favorito",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`idProyecto` INTEGER NOT NULL, `fechaCreacion` INTEGER NOT NULL, `estadoSync` TEXT NOT NULL, PRIMARY KEY(`idProyecto`))",
+        "fields": [
+          {
+            "fieldPath": "idProyecto",
+            "columnName": "idProyecto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaCreacion",
+            "columnName": "fechaCreacion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estadoSync",
+            "columnName": "estadoSync",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "idProyecto"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_favorito_estadoSync",
+            "unique": false,
+            "columnNames": [
+              "estadoSync"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_favorito_estadoSync` ON `${TABLE_NAME}` (`estadoSync`)"
+          }
+        ]
+      },
+      {
+        "tableName": "solicitud",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`localId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `remoteId` INTEGER, `nombre` TEXT NOT NULL, `organizacion` TEXT NOT NULL, `email` TEXT NOT NULL, `perfil` TEXT NOT NULL, `mensaje` TEXT NOT NULL, `idProyecto` INTEGER, `estado` TEXT NOT NULL, `dispositivoId` TEXT NOT NULL, `fechaCreacion` INTEGER NOT NULL, `fechaActualizacion` INTEGER NOT NULL, `estadoSync` TEXT NOT NULL, `errorSync` TEXT, `camposError` TEXT NOT NULL DEFAULT '{}')",
+        "fields": [
+          {
+            "fieldPath": "localId",
+            "columnName": "localId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "remoteId",
+            "columnName": "remoteId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "organizacion",
+            "columnName": "organizacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "email",
+            "columnName": "email",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "perfil",
+            "columnName": "perfil",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mensaje",
+            "columnName": "mensaje",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idProyecto",
+            "columnName": "idProyecto",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivoId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaCreacion",
+            "columnName": "fechaCreacion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaActualizacion",
+            "columnName": "fechaActualizacion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estadoSync",
+            "columnName": "estadoSync",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "errorSync",
+            "columnName": "errorSync",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "camposError",
+            "columnName": "camposError",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'{}'"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "localId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_solicitud_remoteId",
+            "unique": true,
+            "columnNames": [
+              "remoteId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_solicitud_remoteId` ON `${TABLE_NAME}` (`remoteId`)"
+          },
+          {
+            "name": "index_solicitud_estadoSync",
+            "unique": false,
+            "columnNames": [
+              "estadoSync"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_solicitud_estadoSync` ON `${TABLE_NAME}` (`estadoSync`)"
+          }
+        ]
+      },
+      {
+        "tableName": "escaneo",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`localId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `remoteId` INTEGER, `codigoQr` TEXT NOT NULL, `idProyecto` INTEGER NOT NULL, `fechaEscaneo` INTEGER NOT NULL, `estadoSync` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "localId",
+            "columnName": "localId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "remoteId",
+            "columnName": "remoteId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "codigoQr",
+            "columnName": "codigoQr",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idProyecto",
+            "columnName": "idProyecto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaEscaneo",
+            "columnName": "fechaEscaneo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estadoSync",
+            "columnName": "estadoSync",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "localId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_escaneo_remoteId",
+            "unique": true,
+            "columnNames": [
+              "remoteId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_escaneo_remoteId` ON `${TABLE_NAME}` (`remoteId`)"
+          },
+          {
+            "name": "index_escaneo_estadoSync",
+            "unique": false,
+            "columnNames": [
+              "estadoSync"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_escaneo_estadoSync` ON `${TABLE_NAME}` (`estadoSync`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6d9f5a312d4dac7b044991c1f88ba892')"
+    ]
+  }
+}
