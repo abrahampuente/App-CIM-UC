@@ -1,0 +1,1311 @@
+{
+  "info": {
+    "name": "CIM UC Explora - Microservicios",
+    "description": "ms-catalogo (8081) y ms-vinculacion (8082). Datos sintéticos (NF3). Seleccionar el environment 'CIMUCE local' y ejecutar las carpetas en orden.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Catálogo",
+      "item": [
+        {
+          "name": "Health ms-catalogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/actuator/health"
+          }
+        },
+        {
+          "name": "Listar catálogo completo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"26 ítems del seed (o más)\", function () { pm.expect(pm.response.json().length).to.be.at.least(26); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos"
+          }
+        },
+        {
+          "name": "Filtrar por tipo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos?tipo=PROYECTO"
+          }
+        },
+        {
+          "name": "Filtrar por área (sin tildes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos?area=ingenieria estructural"
+          }
+        },
+        {
+          "name": "Buscar texto (sin tildes ni mayúsculas)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos?q=SISMICA"
+          }
+        },
+        {
+          "name": "Filtros combinados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos?tipo=PUBLICACION&area=Sustentabilidad&q=carbono"
+          }
+        },
+        {
+          "name": "Obtener proyecto 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos/1"
+          }
+        },
+        {
+          "name": "Integrantes del proyecto 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos/1/integrantes"
+          }
+        },
+        {
+          "name": "Recomendados para EMPRESA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos/recomendados?perfil=EMPRESA"
+          }
+        },
+        {
+          "name": "Resolver QR CIMUC-P-001",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos/qr/CIMUC-P-001"
+          }
+        },
+        {
+          "name": "Listar integrantes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/integrantes"
+          }
+        },
+        {
+          "name": "Obtener integrante 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/integrantes/1"
+          }
+        },
+        {
+          "name": "Proyectos del integrante 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/integrantes/1/proyectos"
+          }
+        },
+        {
+          "name": "Listar novedades",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/novedades"
+          }
+        },
+        {
+          "name": "Crear proyecto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"idProyectoCreado\", pm.response.json().idProyecto);",
+                  "pm.test(\"Header Location\", function () { pm.response.to.have.header(\"Location\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Pasarela Peatonal Prefabricada en Madera Laminada\",\n  \"descripcionBreve\": \"Prototipo de pasarela modular para parques urbanos.\",\n  \"descripcionDetallada\": \"Proyecto sintético de demostración: diseño, fabricación en planta y montaje de una pasarela de madera laminada con uniones mecánicas.\",\n  \"tipoContenido\": \"PROYECTO\",\n  \"areaTematica\": \"Construcción Industrializada\",\n  \"anoEjecucion\": 2026,\n  \"estadoProyecto\": \"En curso\",\n  \"imagenKey\": \"img_madera_5\",\n  \"perfilesAfines\": [\n    \"EMPRESA\",\n    \"SECTOR_PUBLICO\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Actualizar proyecto creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos/{{idProyectoCreado}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Pasarela Peatonal Prefabricada en Madera Laminada\",\n  \"descripcionBreve\": \"Prototipo de pasarela modular para parques urbanos.\",\n  \"descripcionDetallada\": \"Proyecto sintético de demostración: diseño, fabricación en planta y montaje de una pasarela de madera laminada con uniones mecánicas.\",\n  \"tipoContenido\": \"PROYECTO\",\n  \"areaTematica\": \"Construcción Industrializada\",\n  \"anoEjecucion\": 2026,\n  \"estadoProyecto\": \"Finalizado\",\n  \"imagenKey\": \"img_madera_5\",\n  \"perfilesAfines\": [\n    \"EMPRESA\",\n    \"SECTOR_PUBLICO\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar proyecto creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos/{{idProyectoCreado}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Solicitudes",
+      "item": [
+        {
+          "name": "Crear solicitud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"idSolicitud\", pm.response.json().idSolicitud);",
+                  "pm.test(\"Estado inicial PENDIENTE\", function () { pm.expect(pm.response.json().estado).to.eql(\"PENDIENTE\"); });",
+                  "pm.test(\"Header Location\", function () { pm.response.to.have.header(\"Location\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Camila Fuentes Ñúñez\",\n  \"organizacion\": \"Constructora Ñuble Sur\",\n  \"email\": \"camila.fuentes@ejemplo.cl\",\n  \"perfil\": \"EMPRESA\",\n  \"mensaje\": \"Nos interesa conocer los ensayos de uniones mecánicas para CLT en zonas sísmicas.\",\n  \"idProyecto\": 1,\n  \"dispositivoId\": \"{{dispositivoId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar solicitudes del dispositivo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes?dispositivoId={{dispositivoId}}"
+          }
+        },
+        {
+          "name": "Obtener solicitud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes/{{idSolicitud}}"
+          }
+        },
+        {
+          "name": "Editar solicitud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes/{{idSolicitud}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Camila Fuentes Ñúñez\",\n  \"organizacion\": \"Constructora Ñuble Sur\",\n  \"email\": \"camila.fuentes@ejemplo.cl\",\n  \"perfil\": \"EMPRESA\",\n  \"mensaje\": \"Además, quisiéramos agendar una visita al laboratorio de ensayos.\",\n  \"idProyecto\": 1,\n  \"dispositivoId\": \"{{dispositivoId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cambiar estado a EN_REVISION",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes/{{idSolicitud}}/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_REVISION\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cambiar estado a RESPONDIDA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes/{{idSolicitud}}/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RESPONDIDA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar solicitud RESPONDIDA (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes/{{idSolicitud}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Camila Fuentes Ñúñez\",\n  \"organizacion\": \"Constructora Ñuble Sur\",\n  \"email\": \"camila.fuentes@ejemplo.cl\",\n  \"perfil\": \"EMPRESA\",\n  \"mensaje\": \"Nos interesa conocer los ensayos de uniones mecánicas para CLT en zonas sísmicas.\",\n  \"idProyecto\": 1,\n  \"dispositivoId\": \"{{dispositivoId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar solicitud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes/{{idSolicitud}}"
+          }
+        },
+        {
+          "name": "Obtener solicitud eliminada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes/{{idSolicitud}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Favoritos",
+      "item": [
+        {
+          "name": "Agregar favorito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/favoritos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivoId\": \"{{dispositivoId}}\",\n  \"idProyecto\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Agregar favorito duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/favoritos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivoId\": \"{{dispositivoId}}\",\n  \"idProyecto\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar favoritos del dispositivo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/favoritos?dispositivoId={{dispositivoId}}"
+          }
+        },
+        {
+          "name": "Consultar un favorito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/favoritos/{{dispositivoId}}/3"
+          }
+        },
+        {
+          "name": "Quitar favorito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/favoritos/{{dispositivoId}}/3"
+          }
+        },
+        {
+          "name": "Quitar favorito inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/favoritos/{{dispositivoId}}/3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Escaneos",
+      "item": [
+        {
+          "name": "Registrar escaneo CIMUC-P-002",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"idEscaneo\", pm.response.json().idEscaneo);",
+                  "pm.test(\"Resuelve el proyecto 2\", function () { pm.expect(pm.response.json().idProyecto).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/escaneos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivoId\": \"{{dispositivoId}}\",\n  \"codigoQr\": \"CIMUC-P-002\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Repetir escaneo (favorito idempotente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"No duplica el favorito\", function () { pm.expect(pm.response.json().favoritoCreado).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/escaneos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivoId\": \"{{dispositivoId}}\",\n  \"codigoQr\": \"cimuc-p-002\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Historial de escaneos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/escaneos?dispositivoId={{dispositivoId}}"
+          }
+        },
+        {
+          "name": "Obtener escaneo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/escaneos/{{idEscaneo}}"
+          }
+        },
+        {
+          "name": "Limpieza: quitar el favorito creado por el escaneo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/favoritos/{{dispositivoId}}/2",
+            "description": "Deja la colección re-ejecutable con el mismo dispositivoId."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Errores de validación",
+      "item": [
+        {
+          "name": "Catálogo: proyecto inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos/999"
+          }
+        },
+        {
+          "name": "Catálogo: tipo inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos?tipo=NOTICIA"
+          }
+        },
+        {
+          "name": "Catálogo: QR inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos/qr/CIMUC-P-999"
+          }
+        },
+        {
+          "name": "Catálogo: recomendados sin perfil (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos/recomendados"
+          }
+        },
+        {
+          "name": "Catálogo: crear proyecto inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"\",\n  \"tipoContenido\": \"NOTICIA\",\n  \"areaTematica\": \"Astronomía\",\n  \"anoEjecucion\": 1800,\n  \"estadoProyecto\": \"Cancelado\",\n  \"imagenKey\": \"IMG MADERA\",\n  \"perfilesAfines\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Catálogo: QR duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlCatalogo}}/api/v1/proyectos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Pasarela Peatonal Prefabricada en Madera Laminada\",\n  \"descripcionBreve\": \"Prototipo de pasarela modular para parques urbanos.\",\n  \"descripcionDetallada\": \"Proyecto sintético de demostración: diseño, fabricación en planta y montaje de una pasarela de madera laminada con uniones mecánicas.\",\n  \"tipoContenido\": \"PROYECTO\",\n  \"areaTematica\": \"Construcción Industrializada\",\n  \"anoEjecucion\": 2026,\n  \"estadoProyecto\": \"En curso\",\n  \"imagenKey\": \"img_madera_5\",\n  \"perfilesAfines\": [\n    \"EMPRESA\",\n    \"SECTOR_PUBLICO\"\n  ],\n  \"codigoQr\": \"CIMUC-P-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Solicitud inválida (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"A\",\n  \"organizacion\": \"\",\n  \"email\": \"no-es-email\",\n  \"perfil\": \"ESTUDIANTE\",\n  \"mensaje\": \"corto\",\n  \"estado\": \"CERRADA\",\n  \"dispositivoId\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Solicitud con proyecto inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Camila Fuentes Ñúñez\",\n  \"organizacion\": \"Constructora Ñuble Sur\",\n  \"email\": \"camila.fuentes@ejemplo.cl\",\n  \"perfil\": \"EMPRESA\",\n  \"mensaje\": \"Nos interesa conocer los ensayos de uniones mecánicas para CLT en zonas sísmicas.\",\n  \"idProyecto\": 999,\n  \"dispositivoId\": \"{{dispositivoId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Solicitudes sin dispositivoId (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes"
+          }
+        },
+        {
+          "name": "Solicitudes con dispositivoId no UUID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes?dispositivoId=abc"
+          }
+        },
+        {
+          "name": "Estado de solicitud inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/solicitudes/1/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ARCHIVADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Favorito de proyecto inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/favoritos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivoId\": \"{{dispositivoId}}\",\n  \"idProyecto\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Escaneo con QR inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/escaneos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivoId\": \"{{dispositivoId}}\",\n  \"codigoQr\": \"CIMUC-P-999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Escaneo con formato de QR inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error con formato uniforme\", function () { const j = pm.response.json(); pm.expect(j).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"mensaje\", \"campos\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": "{{baseUrlVinculacion}}/api/v1/escaneos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dispositivoId\": \"{{dispositivoId}}\",\n  \"codigoQr\": \"https://qr.falso/abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "idSolicitud",
+      "value": ""
+    },
+    {
+      "key": "idProyectoCreado",
+      "value": ""
+    },
+    {
+      "key": "idEscaneo",
+      "value": ""
+    }
+  ]
+}
