@@ -218,6 +218,10 @@ la configuración **app** (▶), o instala por terminal:
 ./gradlew connectedDebugAndroidTest
 ```
 
+> **Antes de `mvnw verify`, detén el backend H2** (`backend\scripts\stop.bat`): `verify` vuelve a empaquetar el jar
+> en `target/`, y Windows no deja reemplazar el jar que está en ejecución (*"Unable to rename … ms-catalogo-1.0.0.jar"*).
+> Con el backend en Docker no hace falta, porque los contenedores tienen su propia copia.
+
 ```powershell
 cd backend/ms-catalogo; ./mvnw verify; cd ../..
 ```
