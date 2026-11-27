@@ -14,31 +14,33 @@ Entorno: Windows 11, AGP 9.4.1, Kotlin 2.2.10, Gradle 9.6.0, JDK 21 (backend), D
 | `ms-vinculacion: mvnw test` | ✅ **59 tests**, JaCoCo 95,9 % de líneas / 96,2 % de ramas (service 100 %) |
 | Kover (al agregarlo, mismos filtros que los finales) | **76,8 % de líneas / 64,2 % de ramas** de la lógica de la app. Sin tests: los ViewModels de Explorar, Inicio, Detalle, Novedades y Contacto, y `AppViewModel` |
 
-## 2. Matriz de cumplimiento
+## 2. Matriz de cumplimiento (corregida en la Fase 8)
 
-> Los textos de NF1, HU1 y HU2 no están en el repositorio. Su fila se armó con lo que se deduce del código y de CLAUDE.md, y conviene compararla con el documento de requerimientos.
+> La primera versión (Fase 7) dedujo NF1, HU1 y HU2 del código. Esta versión usa los textos oficiales de
+> `docs/requisitos/REQUERIMIENTOS.md`, y cada fila se volvió a comprobar en el emulador (2026-11-27). OK = verificado.
 
 | Criterio | Dónde se cumple | Cómo se verificó | Estado |
 |---|---|---|---|
-| **IE 3.1.1** Pantallas, formularios y flujos sin errores | Onboarding, Inicio, Explorar, Detalle (+ sheet de integrante), Novedades, Contacto (+ formulario en `FormularioSolicitudSheet`), Modo Feria / escáner | `assembleDebug`, lint sin errores, smoke test con adb (sección 6) y logcat sin `FATAL` | OK |
-| **IE 3.1.2** Microservicios Spring Boot con BD activa | `backend/ms-catalogo` (8081) y `backend/ms-vinculacion` (8082), MySQL 8.4 en Docker (H2 en archivo como perfil por defecto) | `docker ps` (3 contenedores *healthy*), `curl` a los 26 endpoints de `/v3/api-docs`, 67 + 59 tests | OK |
-| **IE 3.1.3** CRUD completo desde la UI | Solicitudes: crear, listar, editar y eliminar (Contacto → "Mis solicitudes"). Favoritos (♡) y escaneos sincronizados con ms-vinculacion | Smoke test (crear, editar y eliminar desde la UI) + access log de Tomcat (`POST`/`PUT`/`DELETE /api/v1/solicitudes`) | OK |
-| **IE 3.1.4** API externa con Retrofit, integrada y sin interferir | Open-Meteo: `data/remote/externo` (Retrofit y OkHttp propios), `ClimaRepository`, tarjeta "Condiciones para la madera hoy" en Inicio | `ClienteOpenMeteoTest` y `ClimaRepositoryImplTest` (MockWebServer con la respuesta real), smoke test (tarjeta con datos en vivo) | OK |
-| **IE 3.2.1** JUnit + MockK con cobertura ≥ 80 % (ViewModel y Repository) | `app/src/test` (187 tests), Kover con regla en `check` | `koverVerifyDebug`: **98,6 % de líneas / 87,8 % de ramas**. 3 corridas seguidas sin fallas | OK |
-| **IE 3.3.1** APK release firmado con .jks | — | No hay `signingConfigs` ni `.jks` (es la Fase 8) | **Falta** |
-| **IE 3.3.2** GitHub con commits técnicos | 19 commits con Conventional Commits (más el MVP inicial); remoto `origin` configurado | `git log`; `main` va **19 commits adelante y 2 atrás** (contando este) de `origin/main` (el remoto tiene un `README.md` subido desde la web) | **Parcial**: falta integrar el README remoto y hacer push (requiere tu autorización) |
-| F1 Explorar con filtros | `ExplorarViewModel` + `CatalogoDao.observarFiltrados` (tipo + área + texto sin tildes, con `instr`) | `ExplorarViewModelTest` (10 tests) + smoke test | OK |
-| F2 Detalle | `DetalleScreen`/`DetalleViewModel` (id por argumento de navegación) | `DetalleViewModelTest` + smoke test | OK |
-| F3 Navegación relacional | `SheetRelaciones` (integrante → sus iniciativas, en un bottom sheet) | `DetalleViewModelTest` (iniciativas por integrante) + smoke test | OK |
-| F4 Contacto con confirmación | `FormularioSolicitudSheet` + `DialogExito` | `FormularioSolicitudViewModelTest` + smoke test | OK |
-| NF1 (texto no disponible; se asume robustez y disponibilidad: la app nunca vacía ni caída sin backend) | Offline-first: Room + seed local + banner "Sin conexión" + WorkManager | `CatalogoRepositoryImplTest` (seed con Room vacío), `VinculacionRepositoryImplTest` (sin conexión) | OK (por confirmar contra el requerimiento) |
-| NF2 Navegación poco profunda | Máx. Inicio > Explorar > Detalle; formularios y relaciones en bottom sheets (`Rutas.kt`, `AppNavHost`) | Revisión de código + smoke test | OK |
-| NF3 Solo datos ficticios | Seeds sintéticos (26 ítems, 8 integrantes, 4 novedades); credenciales de desarrollo documentadas (D2.1) | Revisión del seed y del historial de git (sin secretos reales) | OK |
-| HU1 (inferida: el visitante ve contenido afín a su perfil) | Onboarding "Matchmaking" → recomendados en Inicio (`observarRecomendados`) | `InicioViewModelTest` (recomendados por perfil) + smoke test | OK (por confirmar) |
-| HU2 (inferida: el visitante contacta al equipo de un proyecto) | CTA "Contactar →" en Detalle y en el sheet del integrante → formulario precargado | Smoke test | OK (por confirmar) |
-| Onboarding Matchmaking | `OnboardingScreen` + `PreferenciasRepository` (perfil en DataStore) | `DataStorePreferenciasTest`, `AppViewModelTest` + smoke test | OK |
-| Modo Feria con QR real | CameraX 1.6 + ML Kit 17.3 (`VistaCamaraQr`), `QrParser`, `EscanerQrViewModel`, ingreso manual | `DecodificacionQrMlKitTest` (decodificación real con ML Kit), `EscanerQrViewModelTest`, `QrParserTest` + smoke test (ingreso manual) | OK (la cámara del emulador no encuadra el póster virtual; ver D6.10) |
-| Persistencia local Room | `CimuceDatabase` v2 (AutoMigration 1→2) | **Nuevo** `MigracionCimuceDatabaseTest` (instrumentado) | OK |
+| **IE 3.1.1** Pantallas, formularios y flujos sin errores | Onboarding, Inicio, Explorar, Detalle (+ sheet de integrante), Novedades, Contacto (+ formulario), Modo Feria / escáner | `assembleDebug`, lint sin errores, smoke test con adb y logcat sin `FATAL` | OK |
+| **IE 3.1.2** Microservicios Spring Boot con BD activa | ms-catalogo (8081) y ms-vinculacion (8082) con MySQL 8.4, un usuario por servicio (B5) | 3 contenedores *healthy*, `/v3/api-docs` con `ErrorResponse` (B2), Postman 57/57 contra el backend real, `mvnw verify` | OK |
+| **IE 3.1.3** CRUD completo desde la UI | Solicitudes (crear, listar, editar, eliminar) **idempotentes con `idCliente`** (A2); favoritos y escaneos sincronizados | Smoke test + access log; un timeout simulado tras guardar no deja duplicados (`IdempotenciaBackendRealTest` contra el backend real) | OK |
+| **IE 3.1.4** API externa con Retrofit, integrada y sin interferir | Open-Meteo con su propio Retrofit y OkHttp; tarjeta en Inicio | MockWebServer con la respuesta real + tarjeta con datos en vivo en el emulador | OK |
+| **IE 3.2.1** JUnit + MockK con cobertura ≥ 80 % | 192 tests JVM; Kover en `check` | `koverVerifyDebug`: 98,6 % de líneas / 87,8 % de ramas. Backend: JaCoCo ≥ 85 % | OK |
+| **IE 3.3.1** APK release firmado con .jks | `keystore/cimuce-release.jks` + `signingConfigs.release` | Ver `docs/firma/FIRMA.md` (Fase 8B) | Fase 8B |
+| **IE 3.3.2** GitHub con commits técnicos | Conventional Commits en `main` | `main` diverge de `origin/main` (README subido desde la web); falta el merge y el push (requieren tu autorización) | Parcial |
+| **NF1** Kotlin nativo, optimizado para Android | 139 `.kt` / 0 `.java`, Compose, minSdk 26 | Conteo de fuentes; arranque en frío de 1,6–2,4 s (debug); R8 en release | OK |
+| **NF2** Máximo 3 niveles (Inicio > Listado > Detalle) | Pestañas + Detalle; sheets y diálogos no suman niveles; la navegación cruzada reemplaza el detalle | Emulador: Detalle → sheet → otra iniciativa → BACK vuelve a Explorar | OK |
+| **NF3** Solo datos ficticios, sin bases productivas | Seeds sintéticos, MySQL local, credenciales de desarrollo | Revisión del seed, del historial y de `docker-compose.yml` | OK |
+| **HU1** Filtrar por categorías rápidas (constructora) | Chips de área en Explorar | Perfil Empresa: "Construcción Industrializada" → 7, "Sustentabilidad" → 6 | OK |
+| **HU2** Ver integrantes y contactar (investigador) | Avatares → sheet del integrante → Contactar | Dr. Andrés Iturriaga, "Coinvestigador · Escuela de Ingeniería UC", 10 iniciativas → formulario precargado | OK |
+| **F1** Buscar y filtrar con categorías rápidas | Explorar | 26 → 12 → 3 → 1 | OK |
+| **F2** Detalle con título, imagen, descripción, año, estado e integrantes | `DetalleScreen` | Los 6 elementos visibles en el emulador | OK |
+| **F3** Navegación cruzada proyecto ↔ integrantes | `SheetRelaciones` | Emulador + `DetalleViewModelTest` | OK |
+| **F4** Contacto institucional al presionar colaborar | "Contactar →" y "Contactar" → formulario → DialogExito | POST 201 / PUT 200 / DELETE 204 | OK |
+| Diferenciador: onboarding Matchmaking | `OnboardingScreen` + recomendados | Emulador + tests | OK |
+| Diferenciador: navegación relacional (grafo) | Proyecto ↔ integrantes ↔ iniciativas | Emulador | OK |
+| Diferenciador: Modo Feria con QR | CameraX + ML Kit + ingreso manual | `DecodificacionQrMlKitTest` + ingreso manual en el emulador | OK |
+| Persistencia local Room | `CimuceDatabase` v3 (1→2→3) | `MigracionCimuceDatabaseTest`: 1→2, 2→3 y 1→3 | OK |
 
 ## 3. Contratos
 
@@ -72,11 +74,12 @@ Ninguno.
 
 - *Pendiente (configuración del sistema, decide el usuario)*: limitar la VM de WSL (`%UserProfile%\.wslconfig` con `memory=4GB`) o liberar RAM (Android Studio + emulador + Gradle ocupan la mayor parte).
 
-**A2 — `POST /solicitudes` no es idempotente: si un timeout ocurre después de que el servidor guardó, el reintento crea un duplicado** · ⚠️ Mitigado; la corrección completa cambia el contrato
+**A2 — `POST /solicitudes` no es idempotente: si un timeout ocurre después de que el servidor guardó, el reintento crea un duplicado** · ✅ Corregido en la Fase 8 (`6e19de0`, con tu aprobación)
 - *Evidencia*: `VinculacionRepositoryImpl.empujarSolicitudes`: si `crearSolicitud` lanza `IOException` (timeout de lectura), la fila sigue `PENDIENTE_CREAR`, y la próxima pasada vuelve a hacer `POST`. El servidor ya la había creado, así que el pull trae las dos. Con los favoritos esto no pasa gracias al 409 (D6.9), pero con las solicitudes no hay restricción única.
 - *Impacto*: una solicitud duplicada en "Mis solicitudes" y en el backend.
 - *Mitigación aplicada*: A1 deja el peor caso del servidor (~11 s) bajo el timeout de lectura de la app (15 s).
-- *Corrección propuesta (requiere tu aprobación, cambia el contrato de la API)*: un campo opcional `idCliente` (UUID generado al crear la fila local) en `SolicitudRequest` con índice único `(dispositivoId, idCliente)`. Un `POST` repetido devolvería la solicitud existente (200) en vez de crear otra.
+- *Corrección (Fase 8)*: campo opcional `idCliente` (UUID generado al crear la fila local, Room v3) en `SolicitudRequest`/`Response`, con índice único `(dispositivo_id, id_cliente)`. Un `POST` repetido devuelve la existente con 200 (la primera vez, 201); sin `idCliente` todo funciona como antes. Si el usuario editó entre el POST perdido y el reintento, la app enlaza la fila y envía la edición como PUT.
+- *Verificación*: `IdempotenciaBackendRealTest` (proxy delante del ms-vinculacion real que pierde la respuesta del primer POST): 2 POST (201 y 200), **1 sola solicitud** en el backend y la fila local SINCRONIZADA. También con `curl` contra MySQL (201 → 200 → 200, mismo `idSolicitud`) y en la carpeta "Idempotencia" de Postman.
 
 ### Medio
 
@@ -100,13 +103,13 @@ Ninguno.
 | # | Hallazgo | Recomendación |
 |---|---|---|
 | B1 | ✅ Código muerto: `observarProyectoConIntegrantes`/`ProyectoConIntegrantes`, `observarPorTipo`, `SolicitudDao.obtenerPorRemoteId`, `Resultado.map` | Eliminados (`bfa801a`) |
-| B2 | `ErrorResponse` no está documentado en OpenAPI | `@ApiResponse(responseCode="400", content=@Content(schema=@Schema(implementation=ErrorResponse.class)))` o un `OpenApiCustomizer` global |
+| B2 | ✅ (Fase 8) `ErrorResponse` no estaba documentado en OpenAPI | `@ApiResponse(responseCode="400", content=@Content(schema=@Schema(implementation=ErrorResponse.class)))` o un `OpenApiCustomizer` global |
 | B3 | Swagger UI y `/v3/api-docs` activos también en el perfil `mysql` | Si se despliega fuera del laboratorio: `springdoc.api-docs.enabled=false` en ese perfil |
 | B4 | El `dispositivoId` (seudónimo, no es un dato personal) aparece en URLs del access log de Tomcat y del logging BASIC de OkHttp (solo en debug), y en el mensaje de violación de integridad (`Duplicate entry '<uuid>-3'`) | Enmascarar la query en el access log y registrar solo la restricción violada |
-| B5 | Un solo usuario MySQL (`cimuce`) con `ALL` sobre `catalogo_db` y `vinculacion_db` | Un usuario por microservicio, cada uno solo con su base (mínimo privilegio) |
-| B6 | Plantillas `ExampleUnitTest` y `ExampleInstrumentedTest` sin valor | Eliminarlas (no se borraron: no se crearon en esta sesión) |
-| B7 | Lint: `ModifierParameter` en `EstadosCarga.kt:86` y 22 sugerencias de versiones | Reordenar el parámetro; las versiones no se suben a propósito (D3.1, D6.1) |
-| B8 | Release sin R8 (`optimization.enable = false`) | Activar minify + shrink en la Fase 8 (las reglas de kotlinx.serialization y Retrofit vienen en sus AAR) |
+| B5 | ✅ (Fase 8) Un solo usuario MySQL (`cimuce`) con `ALL` sobre `catalogo_db` y `vinculacion_db` | Un usuario por microservicio, cada uno solo con su base (mínimo privilegio) |
+| B6 | ✅ (Fase 8) Plantillas `ExampleUnitTest` y `ExampleInstrumentedTest` sin valor | Eliminarlas (no se borraron: no se crearon en esta sesión) |
+| B7 | ✅ (Fase 8, el `ModifierParameter`) Lint: `ModifierParameter` en `EstadosCarga.kt:86` y 22 sugerencias de versiones | Reordenar el parámetro; las versiones no se suben a propósito (D3.1, D6.1) |
+| B8 | Release sin R8 (`optimization.enable = false`) → se aborda en la Fase 8B | Activar minify + shrink en la Fase 8 (las reglas de kotlinx.serialization y Retrofit vienen en sus AAR) |
 | B9 | El cleartext a 10.0.2.2/localhost/`api.host` también llega a release | Necesario para la demo con backend local; en un despliegue real, HTTPS y sacar el `domain-config` del release |
 | B10 | Sin escaneo automático de dependencias vulnerables | Dependabot u OWASP dependency-check en CI. Las versiones actuales (Boot 3.5.16, springdoc 2.10.1, OkHttp 4.12, Retrofit 3) no tienen CVE evidentes conocidos |
 | B11 | `main` diverge de `origin/main` (README subido desde la web) | `git pull --no-rebase origin main` (merge sin conflictos esperados) antes del push de la Fase 9 |
@@ -137,3 +140,15 @@ Ninguno.
 ## 6. Regresión final
 
 Todo en verde: `./gradlew clean check connectedDebugAndroidTest` (187 JVM + 3 instrumentados, Kover OK, lint sin errores), `mvnw verify` en los dos servicios (67 + 59) y smoke test en el emulador con CRUD real contra el backend y logcat sin `FATAL`. El detalle está en `docs/COBERTURA.md`, sección "Regresión final".
+
+## 7. Fase 8A — cierre de hallazgos y observaciones
+
+| Hallazgo | Corrección | Verificación |
+|---|---|---|
+| A2 | `idCliente` + índice único + Room v3 (ver arriba) | Test de punta a punta contra el backend real, `curl`, Postman 57/57 |
+| B2 | `ErrorResponseOpenApiCustomizer` en ambos servicios: schema `ErrorResponse` y respuestas 400/404/409/500 (+503 en las escrituras de ms-vinculacion) | `ErrorResponseOpenApiCustomizerTest` lee `/v3/api-docs` |
+| B5 | Usuarios `cimuce_catalogo` → `catalogo_db` y `cimuce_vinculacion` → `vinculacion_db`; volumen recreado | `SHOW GRANTS`, y cada usuario recibe `ERROR 1142` al leer la base del otro |
+| B6 | Plantillas eliminadas | Los borrados quedaron en el commit `6e19de0` (feat) y no en `d01fdc9` (fix), porque ya estaban en el índice; no se reescribió el historial |
+| B7 | `ListaCargando(modifier, cantidad)` | Lint: 23 advertencias, ninguna `ModifierParameter` |
+
+**Observación: ANR "Application does not have a focused window" en el emulador.** Durante la verificación aparecieron dos ANR: uno en el primer arranque y otro al volver de Detalle a Explorar después de cerrar un bottom sheet. En los logs, WindowManager informaba una ventana enfocada mientras InputDispatcher no veía ninguna (`Waiting because no window has focus`). Al mismo tiempo, Google Play Services (`com.google.android.gms`) también registraba ANR y SystemUI saltaba frames. El emulador llevaba 23 h 34 min encendido en un host sin RAM libre (D7.1). Después de reiniciar el emulador, la misma secuencia (Detalle → integrante → Contactar → BACK → BACK) se repitió 3 veces sin ningún ANR, con el foco pasando bien sheet → formulario → actividad. Conclusión: es un problema del emulador degradado, no de la app. Recomendación para la demo: reiniciar el emulador antes de presentar.
